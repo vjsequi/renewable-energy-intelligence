@@ -1,0 +1,41 @@
+# Portfolio requirements review
+
+[Specification](../spec.md) · Discovery in progress
+
+## Confirmed scope
+
+- [x] Identify the three users and the decisions they face.
+- [x] Agree on public weather data, fictional assets and simulated generation.
+- [x] Define the portfolio location, size and reporting cadence.
+- [x] R7 · Agree on the 60-second limit from receipt to availability across the dashboard, chatbot and MCP server under normal operating conditions.
+- [x] R8 · Show “Unavailable” for a missing site report and clearly mark the last known value and timestamp as outdated.
+- [x] R9 · Allow two minutes after scheduled arrival before marking a report as missing.
+- [x] R10 · Restore late readings to their original intervals, recalculate affected metrics and retain a record of late arrivals.
+- [x] R11 · Count identical readings once per site and interval and record duplicates for monitoring.
+- [x] R12 · Use the latest figure when a site corrects a reading for the same interval.
+- [x] R13 · Place each reading in its five-minute interval using the measurement timestamp, regardless of arrival order or delay.
+- [x] R14 · Use the last value received for conflicting readings with the same site and measurement timestamp. Keep the previous value for audit.
+- [x] R15 · Sum the available readings for a partial interval, show “Partial” and site coverage, and name the missing sites.
+- [x] R16 · Show “Unavailable” and “No data” at 0 of 6 sites and mark the last known total with its timestamp as outdated.
+- [x] R17 · Show “No previous reading” and “—” for the last known value and timestamp when no history exists.
+- [x] R18 · Report average power in MW over the preceding five minutes and calculate interval energy in MWh.
+- [x] R19 · Sum available interval energy for incomplete hours, label partial totals with coverage and recalculate when missing readings arrive.
+- [x] R20 · Use Europe/Madrid local midnight boundaries for daily totals and next-day forecasts. Account for skipped and repeated hours.
+- [x] R21 · Sum available daily energy across all sites, show coverage for the local day and recalculate partial totals when readings arrive.
+- [x] R22 · Keep weather observations visible with their timestamp and label them “Outdated” after 15 minutes.
+- [x] R23 · Prioritize free weather APIs and limit consideration of paid options to very low costs.
+- [x] R24 · Keep generation visible and pause new weather-based solar warnings until current observations return.
+
+## Before design
+
+- [ ] Decide how to handle an existing solar warning when observations become outdated.
+- [ ] Define freshness targets for forecasts.
+- [ ] Verify provider coverage, publication delay, permitted use, attribution and costs across the six sites.
+- [ ] Confirm solar investigation criteria and the treatment of planned outages.
+- [ ] Confirm wind task, duration, constraints and forecast revisions.
+- [ ] Define forecast issue time, energy intervals, coverage and accuracy measurement.
+- [ ] Agree on role visibility, interfaces and operating limits.
+- [ ] Validate normal and exceptional examples for each decision.
+- [ ] Record the reviewed revision and explicit business approval.
+
+Checked items reflect discovery answers. Approval for design remains pending.

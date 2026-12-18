@@ -1,0 +1,36 @@
+# Renewable Energy Intelligence
+
+Use the repository's **delivery-protocol** skill for project work. Begin with
+[the protocol](.agents/skills/delivery-protocol/SKILL.md) and
+[the constitution](.specify/memory/constitution.md). Use the in-app browser
+first if browser interaction is needed.
+
+## Requirements discovery
+
+Read the [draft](specs/001-portfolio-operations/spec.md) and its
+[checklist](specs/001-portfolio-operations/checklists/requirements.md).
+[Issue 1](https://github.com/vjsequi/renewable-energy-intelligence/issues/1)
+tracks shared decisions. Issues 2 through 4 cover solar, wind and the portfolio
+outlook. State any discrepancy between GitHub and the selected revision.
+Keep later decisions separate when reviewing a fixed snapshot.
+
+For an independent requirements review, use the quality criteria in
+[speckit-checklist](.agents/skills/speckit-checklist/SKILL.md) in read-only mode.
+Report findings in the chat with requirement IDs, evidence, impact and an example.
+Distinguish contradictions from decisions that are still open. Recommend one
+question at a time. Leave files, issues, status fields and approvals unchanged.
+
+Approval is required before each design stage and before implementation.
+No deployment, paid resources or live credentials are needed for this review.
+
+## Working in a fresh checkout
+
+The project skills are under `.agents/skills/`. Spec Kit 1.5.1 uses PowerShell 7
+and Python 3. To resolve this feature without writing a local pointer, set
+`SPECIFY_FEATURE_DIRECTORY=specs/001-portfolio-operations` and
+`SPECIFY_FEATURE_NO_PERSIST=1` for the command. From the repository root, run
+`pwsh -NoProfile -File .specify/scripts/powershell/check-prerequisites.ps1 -Json -PathsOnly`.
+A document review can read the paths above directly.
+
+Keep this snapshot private. Check third-party skill licenses and attribution
+before any public release. Keep personal configuration and credentials out of Git.

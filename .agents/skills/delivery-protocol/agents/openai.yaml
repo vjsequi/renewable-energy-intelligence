@@ -1,0 +1,4 @@
+interface:
+  display_name: "Renewable Energy Delivery Protocol"
+  short_description: "Review renewable energy requirements and delivery stages"
+  default_prompt: "Use $delivery-protocol to resume discovery for the renewable energy portfolio at its current decision."
