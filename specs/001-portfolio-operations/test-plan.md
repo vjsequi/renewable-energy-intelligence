@@ -62,6 +62,16 @@
 | C29 · Invalid mapping | Try an overlap, a five-minute gap, an unknown station, priority 2 and a change at 10:02 in separate candidate revisions. Also remove a mapping during an isolated read. | Reject each invalid revision before activation. An unresolved read signals a configuration error. Generation remains visible and the assessment cannot silently choose another station. |
 | C30 · Shared station | Assign S01 and S02 to the same primary for one slot. Supply 6 MW each, fresh temperature and radiation older than 15 minutes. A different station has fresh radiation. Query those two sites only. | One station sample per variable, two distinct site slots, 12 MW total, 1 MWh and 2/2 generation coverage. Preserve radiation age. Both solar assessments report insufficient current weather with no new warnings or automatic fallback. |
 
+## Schema evolution
+
+**Priority P0.** Use isolated fixtures for [schema evolution](contracts/events.md#schema-evolution). Enable the hypothetical generation major 2 only for the migration and replay cases.
+
+| Case | Arrange and exercise | Required result |
+| --- | --- | --- |
+| C31 · Additive change | Submit consecutive schema 1 slots at 4.2 MW. Omit the optional temperature in the first and include 42.5 °C in the second. Read both with the prior and updated mappings. | Both readers return 0.350 MWh per slot and 0.700 MWh total. The updated mapping sees null then 42.5. Both raw envelopes are preserved. |
+| C32 · Coexistence and correction | For S01 at 10:05 submit A (v1, 4.2 MW), then B (v2, 3,900 kW), then retry A. For S02 at the same end submit v1 at 6 MW. Query those two sites. Finally send a distinct S01 correction C (v1, 4.2 MW). | After retry, S01 contributes 0.325 MWh once. The pair gives 9.9 MW, 0.825 MWh and 2/2 coverage. C restores 4.2 MW for S01 despite its lower schema version. Reusing B's ID with a changed body is a conflict. |
+| C33 · Retirement and replay | Try missing and unknown majors. After all live v1 generation senders migrate and retries drain, retire that live major. Submit a new v1 generation report, a supported v1 observation and a v2 generation report. Replay archived C32 inputs in reverse storage order, then repeat without the v1 decoder. | Missing, unknown and retired live majors yield 400 with a reason and create no valid slot. Other enabled pairs remain accepted. Full replay reproduces C32 with unchanged clocks, coverage and revisions. Without the decoder, flag incomplete recovery and block promotion. |
+
 ## Load protocol and evidence
 
 1. Replay the six-site trial with ten viewers, including 60 accepted reports in one minute. Use prior-period corrections to create bursts without adding demo sites. Then isolate 500 synthetic sites and viewers for one hour per path. Send 500 reports within five seconds at a five-minute boundary. Include cold start, synchronized reconnect, late correction and 500 distinct filters or grant sets. Stagger ordinary polling.

@@ -9,7 +9,7 @@ The pilot answers three questions. Which solar plant needs investigation? Which 
 
 ## Owner decisions during D1 review · 19 December 2026
 
-The project owner selected lightweight intake with downstream duplicate resolution and ordering, long-format weather staging with wide analytical views, and a [weather station dimension and versioned bridge](data-model.md#station-assignments). Each active pilot site has one primary station. Automatic fallback is disabled. The detailed timing and validation rules below remain part of the D1 draft.
+The project owner selected lightweight intake with downstream duplicate resolution and ordering, long-format weather staging with wide analytical views, and a [weather station dimension and versioned bridge](data-model.md#station-assignments). Each active pilot site has one primary station. Automatic fallback is disabled. The owner also accepted [backward-compatible schema evolution](contracts/events.md#schema-evolution) with concurrent versions during migration. The detailed timing, rollout and validation rules remain part of the D1 draft.
 
 ## Review map
 

@@ -42,6 +42,23 @@ Collect each station sample once even when several sites share it. Preserve the 
 
 Store a provider's raw units, timestamp conventions and validity alongside normalized values. Convert preceding-hour accumulations to the correct start instant. Reject ambiguous local instants, negative wind speeds, incompatible units and off-grid generation. Valid subzero temperatures are allowed. If a provider omits issue time use null and label age as inferred. A repeated provider version with a changed body requires a distinct revision. Identify runs without published IDs by source, model, location, validity and canonical content, excluding retrieval metadata.
 
+## Schema evolution
+
+The owner selected backward compatibility and coexistence during migration. D1 proposes the following contract. The `v1` in `/v1/submissions` identifies the HTTP envelope version. The positive integer `schema` identifies the major version of the payload for its `kind`. The payloads above are major version 1. Generation, observation and forecast can evolve independently.
+
+| Change | Version rule | Worked example |
+| --- | --- | --- |
+| Add an optional field while preserving existing meanings and valid messages | Keep the current major version. Older readers ignore the addition and the archive preserves it. A missing optional value stays null. | An optional `inverter_temperature_c` can accompany `power_mw` under schema 1. Its absence never implies 0 °C. |
+| Require a new field, remove or rename an existing field, or change its type, unit or interpretation | Assign a new major version and provide a separate mapping to the common model. | A hypothetical generation schema 2 replaces `power_mw` with `power_kw`. Staging converts 4,200 kW to 4.2 MW. |
+
+These examples are compatibility fixtures only. The pilot starts with schema 1. No new sensor or sender upgrade is required.
+
+1. **Prepare readers first.** Maintain a versioned list of supported (kind, major) pairs, validators and dbt mappings. Validate old and new fixtures against the same units, time boundaries and coverage before enabling a major. Reject missing, malformed, unsupported or retired live versions with `400` and an explicit reason before publishing. Never guess a unit from the value or retry against a different schema. Unknown optional payload fields cannot override identity, time, permissions or required fields.
+2. **Migrate producers independently.** Accept enabled majors together. Preserve each original envelope and receipt. Select the matching staging mapping, then apply one set of receipt, correction and slot rules across versions. A retry preserves the original body, major and submission ID. A changed reading requires a new submission ID. A higher schema version never takes precedence over a later valid correction. Never key a generation slot by schema.
+3. **Retire live versions separately from replay.** Track submissions and rejections by producer, kind and major. Switch new submissions back to the prior supported version if validation fails. Keep both readers for outstanding retries. Retire a live major only after producers migrate and pending sends drain. Retain its decoder and release references for the lifetime of replayable evidence. Replay retains original receipt times and identities. If a mapping is missing, isolate the affected inputs and flag incomplete recovery.
+
+See [C31–C33](../test-plan.md#schema-evolution) for the proposed checks.
+
 ## Acknowledgment and correction order
 
 1. At entry, capture the immutable UTC receipt instant and unique attempt ID. Validate the caller and body. Never accept a client-supplied receipt clock. Record invalid authenticated inputs separately, including reason and identity.
