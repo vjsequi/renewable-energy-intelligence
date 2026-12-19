@@ -12,7 +12,7 @@ energy supply. These three decisions are in scope. Their detailed rules are stil
 
 ## Reading this revision
 
-The project owner confirmed **R1–R24 and R50–R52**. **R25–R49 are proposals** used to exercise the detailed design. R51 takes precedence over R45 for capacity and defines the authorized coverage denominator. Six remains the pilot portfolio size. Examples are review material. Approval of the architecture leaves those examples, proposals and D1 open.
+The project owner confirmed **R1–R24 and R50–R52**. Within R25–R49, the owner confirmed the **R26 default performance factor of 0.85 and its per-plant configuration** during D1 review. The remaining B1 settings are proposals. R51 takes precedence over R45 for capacity and defines the authorized coverage denominator. Six remains the pilot portfolio size. Examples are review material. Approval of the architecture leaves those examples, proposals and D1 open.
 
 The [18 December baseline](https://github.com/vjsequi/renewable-energy-intelligence/blob/17a5bf240b8970935f1a72e04e0250013a7fa483/specs/001-portfolio-operations/spec.md) preserves the original review. The clarification notes and early examples below reflect that session. The B1 sections give the later candidate answers. The test plan and independent checks are required before the relevant delivery gates.
 
@@ -150,7 +150,7 @@ The owner added this decision after the B1 proposals in issues #1 and #2. The [D
 #### Solar investigations · #2
 
 - **R25 · Existing warnings.** Keep an open warning visible as **Pending reassessment** when weather or generation becomes unusable. Show its last assessment time. Resume automatically with current evidence. A data gap alone can never clear it.
-- **R26 · Expected output.** Use a simple daylight benchmark for fictional sites. Expected MW = rated MW × observed solar radiation in W/m² ÷ 1,000 × 0.85, capped at rated MW. Compare only in daylight when expected power is at least 10% of capacity. Show the benchmark and its inputs.
+- **R26 · Expected output.** The owner confirmed a default performance factor of **0.85**, independently configurable for each solar plant. This refines the fixed value in the original B1 proposal. The proposed daylight benchmark uses expected MW = rated MW × observed solar radiation in W/m² ÷ 1,000 × the plant's performance factor, capped at rated MW. Compare only in daylight when expected power is at least 10% of capacity. Show the benchmark and its inputs.
 - **R27 · Open and clear.** Open one warning per site after **three consecutive five-minute readings at least 20% below expected**. Rank by current percentage shortfall, then duration. Clear after two consecutive readings less than 10% below expected. Between these thresholds retain the current state.
 - **R28 · Gaps and exceptions.** A measured zero counts. Missing output, darkness, low expected output, invalid or outdated weather and scheduled outages interrupt consecutive readings. Show the reason. Keep previous warnings pending until reassessment. A fresh assessment either restores an active warning or applies R27 recovery. Use observations available by evaluation time, never a forecast in place of an observation.
 - **R29 · History.** Use the latest eligible observation at or before the interval end. A later correction updates the affected history and derived state with a revision note. Retain what operators originally saw and suppress duplicate warnings during replay. Show warnings in the product only.

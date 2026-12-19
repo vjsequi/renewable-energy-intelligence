@@ -6,7 +6,7 @@ Six fictional sites in mainland Spain support three decisions. Operators investi
 
 | Start here | What to review |
 | --- | --- |
-| [Requirements](specs/001-portfolio-operations/spec.md) | Confirmed R1–R24 and R50–R52, proposed R25–R49 |
+| [Requirements](specs/001-portfolio-operations/spec.md) | Confirmed R1–R24, R50–R52 and the R26 performance factor. Remaining B1 settings are proposed. |
 | [Architecture and decisions](specs/001-portfolio-operations/architecture.md) | How H3 reconciles the GitHub record and earlier repository snapshot |
 | [Low-level design](specs/001-portfolio-operations/plan.md) | Data, decisions, serving, failures and permissions |
 | [Validation walkthrough](specs/001-portfolio-operations/quickstart.md) | Follow the three outcomes using worked examples |

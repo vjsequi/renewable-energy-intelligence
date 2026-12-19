@@ -2,7 +2,7 @@
 
 [Requirements](../spec.md) · [Data model](../data-model.md) · [Worked examples](../quickstart.md)
 
-**Review status.** R1–R24 and R50–R52 are confirmed. R52 confirms the two detectors, configurable dbt rules, separate BigQuery history, the frozen sensor opening and recovery defaults and lower confidence at zero or rated capacity. B1 rules R25–R49 remain proposals. Examples illustrate simulated decisions only. They convey no operating safety limits.
+**Review status.** R1–R24 and R50–R52 are confirmed. R52 confirms the two detectors, configurable dbt rules, separate BigQuery history, the frozen sensor opening and recovery defaults and lower confidence at zero or rated capacity. Within R25–R49 the owner confirmed the R26 default of 0.85 with per-plant overrides. Other B1 settings remain proposals. Examples illustrate simulated decisions only. They convey no operating safety limits.
 
 ## Shared calendar and evidence
 
@@ -17,7 +17,7 @@ For each active solar site, process slots in measurement order. Resolve the [pri
 - Live eligibility uses actual assessment time minus observation time. At exactly 900 seconds it is current. Beyond 900 seconds mark it **Outdated**, show the time, suspend new warnings and show **Insufficient current weather data**. No eligible observation means insufficient evidence. A newer observation after the interval cannot explain that interval.
 - For historical reassessment use the original slot evaluation clock for the freshness test and separately record the correction time. A retrospective result is labelled revised. Live resumption requires eligible current evidence. A renewed download cannot extend age.
 - Propose daylight when the solar elevation at the site at slot midpoint is above zero, derived with versioned site coordinates and a fixed astronomical calculation. Treat missing position as ineligible. A planned outage overlapping a slot excludes it. Show the exclusion reason.
-- Expected MW = min(rating, rating × observed W/m² ÷ 1,000 × 0.85). Require at least 10% of rating. Shortfall = (expected − actual) ÷ expected. A valid zero counts. Rank active warnings by descending shortfall, then longest qualifying duration, then stable site ID.
+- Expected MW = min(rating, rating × observed W/m² ÷ 1,000 × site performance factor). Use the [factor effective at slot start](../data-model.md#logical-entities), default 0.85. Show the factor with the calculation. Require at least 10% of rating. Shortfall = (expected − actual) ÷ expected. A valid zero counts. Rank active warnings by descending shortfall, then longest qualifying duration, then stable site ID.
 
 | Prior state | Eligible new evidence or event | Result |
 | --- | --- | --- |
@@ -82,7 +82,7 @@ Freeze one estimate for the next local day at 16:00 Europe/Madrid. The job check
 
 **As-of selection.** For each site, use the newest eligible run by issue time, then first retrieval, from the approved location. When issue is missing, label first seen and unknown model age. Require issue if present, retrieval and confirmed availability all ≤ cutoff. Use the same six-hour eligibility bound as live planning. Use one run per site, retain the list of contributing runs and leave uncovered hours missing. Reject future issues. If a job runs late, reconstruct only from contemporaneous evidence. Where the original state cannot be demonstrated, return unavailable. Later updates use a distinct latest estimate.
 
-**Candidate projection assumptions.** Use mean forecast radiation and the R26 benchmark for solar. Apply physical zero at darkness only when the required input is available. For wind use forecast hub-height wind in m/s. Propose this illustrative curve for all three fictional farms, subject to owner review.
+**Candidate projection assumptions.** Use mean forecast radiation and the R26 benchmark for solar. D1 proposes using the factor effective for each delivery interval from the configuration known at the forecast cutoff. If it changes within an hour, weight each segment by elapsed available time. Preserve that configuration with the frozen estimate. Later changes can inform a new estimate. Apply physical zero at darkness only when the required input is available. For wind use forecast hub-height wind in m/s. Propose this illustrative curve for all three fictional farms, subject to owner review.
 
 | Hub-height speed v | Fraction of installed MW |
 | --- | --- |

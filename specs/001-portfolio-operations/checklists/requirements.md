@@ -38,13 +38,14 @@ Unchecked items retain the discovery record. B1 proposes answers. Validate them 
 - [ ] Define forecast issue time, energy intervals, coverage and accuracy measurement.
 - [ ] Agree on role visibility, interfaces and operating limits.
 - [ ] Validate normal and exceptional examples for each decision.
-- [ ] Record explicit business acceptance of R25–R49 and the reviewed examples.
+- [ ] Record explicit business acceptance of the remaining R25–R49 settings and reviewed examples.
 
 ## Later decisions
 
 - [x] R50 · Owner confirmed dbt and MetricFlow in [issue #1](https://github.com/vjsequi/renewable-energy-intelligence/issues/1).
 - [x] R51 · Owner confirmed six pilot sites, design for 500 sites and at least 500 concurrent viewers. Coverage follows active assignments.
 - [x] The owner approved [H3 and ADRs 0003–0006](https://github.com/vjsequi/renewable-energy-intelligence/issues/5#issuecomment-7865844523) for detailed design on 19 December 2026.
+- [x] R26 · Owner confirmed a default solar performance factor of 0.85, configurable separately for each plant. The other R26 conditions remain open.
 - [x] R52 · During D1 review the owner selected a separate BigQuery anomaly history table and configurable dbt rules for solar underperformance and frozen sensors. Valid readings still count.
 - [x] R52 · Owner confirmed two independently configurable [frozen sensor opening thresholds](../contracts/decisions.md#anomaly-detection). Require six identical consecutive five-minute readings (30 minutes) and a solar radiation range of at least 200 W/m² in that window.
 - [x] R52 · Retain detection at zero and rated capacity with lower confidence in the suspected sensor fault. Assess underperformance independently.

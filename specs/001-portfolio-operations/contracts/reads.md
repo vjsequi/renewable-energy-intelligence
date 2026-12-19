@@ -10,7 +10,7 @@ All adapters call the same read service. Use `POST /v1/decisions/query` over HTT
 | --- | --- | --- |
 | `generation_overview` | `end` or latest due instant, optional site list and technology | Power, coverage, missing sites, prior reading, current status and ordered detail pages |
 | `generation_energy` | Local `from_day` and inclusive `to_day`, `grain` hour or day | MWh, counts and percentage at each elapsed grain |
-| `solar_investigations` | Authorized solar subset, time, optional evidence reference | Ranked warnings, state, expected and actual MW, shortfall, radiation time, streaks, exclusions and [anomaly reasons](decisions.md#anomaly-detection) |
+| `solar_investigations` | Authorized solar subset, time, optional evidence reference | Ranked warnings, state, expected and actual MW, site performance factor, shortfall, radiation time, streaks, exclusions and [anomaly reasons](decisions.md#anomaly-detection) |
 | `wind_windows` | One wind site, comparison time, optional pinned comparison ID and explicit refresh | Local windows with offsets, margins, failure hour, gaps, rank, run time, age and revision change |
 | `portfolio_outlook` | Target local day, frozen or latest, case, authorized scope | Solar, wind and combined MWh, site-hours, missing hours, issue and retrieval times, cutoff and sensitivity labels |
 | `forecast_accuracy` | Last completed local day, technology or portfolio | Eligible counts, exclusions, MAE, signed bias, persistence comparison and actual revision |

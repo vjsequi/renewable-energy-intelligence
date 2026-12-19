@@ -31,17 +31,17 @@ Follow a row from the requirement to its principal design section, one or more i
 | R23 | Confirmed | [Weather cost and rights](research.md) | C25, C26 | T003, T038 |
 | R24 | Confirmed | [Pause new solar warnings](contracts/decisions.md) | C10, C12, C29, C30, C37, C39 | T005, T011, T012, T018, T021, T022 |
 | R25 | Proposed | [Pending reassessment](contracts/decisions.md) | C12 | T019, T021, T022 |
-| R26 | Proposed | [Expected power](contracts/decisions.md) | C11 | T019, T021 |
-| R27 | Proposed | [Open, rank and clear](contracts/decisions.md) | C11, C12, C38, C41, C42 | T019, T021, T022, T023 |
+| R26 | Factor confirmed, other settings proposed | [Expected power](contracts/decisions.md) | C11, C43, C44 | T003, T017, T019, T021, T022, T023 |
+| R27 | Proposed | [Open, rank and clear](contracts/decisions.md) | C11, C12, C38, C41, C42, C43 | T019, T021, T022, T023 |
 | R28 | Proposed | [Solar exclusions](contracts/decisions.md) | C12, C13, C27, C37, C41 | T008, T019, T021 |
-| R29 | Proposed | [Revised warning history](contracts/decisions.md) | C13, C28 | T005, T011, T012, T015, T017, T021, T023 |
+| R29 | Proposed | [Revised warning history](contracts/decisions.md) | C13, C28, C44 | T005, T011, T012, T015, T017, T021, T023 |
 | R30 | Proposed | [Fictional inspection](contracts/decisions.md) | C14, C15 | T024, T026, T027 |
 | R31 | Proposed | [Inclusive limits](contracts/decisions.md) | C14 | T024, T026 |
 | R32 | Proposed | [Comparison history](contracts/decisions.md) | C14, C15 | T025, T027, T028 |
 | R33 | Proposed | [Source suitability](research.md) | C25, C27, C28, C29 | T003, T005, T009, T011, T012, T038 |
 | R34 | Proposed | [Forecast age](contracts/decisions.md) | C15, C16 | T005, T009, T026, T031 |
-| R35 | Proposed | [Frozen 16:00 estimate](contracts/decisions.md) | C16, C17 | T029, T031, T034 |
-| R36 | Proposed | [Projection and sensitivities](contracts/decisions.md) | C17 | T029, T031, T032 |
+| R35 | Proposed | [Frozen 16:00 estimate](contracts/decisions.md) | C16, C17, C44 | T029, T031, T034 |
+| R36 | Proposed | [Projection and sensitivities](contracts/decisions.md) | C17, C44 | T003, T029, T031, T032 |
 | R37 | Proposed | [Partial forecast](contracts/decisions.md) | C17 | T030, T031, T032, T033 |
 | R38 | Proposed | [Accuracy and persistence](contracts/decisions.md) | C18 | T029, T032, T034 |
 | R39 | Proposed | [Repeatable simulation](contracts/events.md) | C27 | T002, T004, T008 |
@@ -49,7 +49,7 @@ Follow a row from the requirement to its principal design section, one or more i
 | R41 | Proposed | [Read-only chat and MCP](contracts/reads.md) | C19, C20 | T006, T016, T035 |
 | R42 | Proposed | [Site isolation](contracts/reads.md) | C19, C21, C23, C38 | T006, T014, T016, T017, T035 |
 | R43 | Proposed | [Invalid values and gaps](contracts/events.md#data-quarantine) | C02, C07, C08, C09, C33, C34, C35 | T004, T007, T011, T012 |
-| R44 | Proposed | [One meaning across channels](contracts/reads.md) | C20, C21, C22, C38, C41, C42 | T013, T015, T016, T017, T018, T035 |
+| R44 | Proposed | [One meaning across channels](contracts/reads.md) | C20, C21, C22, C38, C41, C42, C43 | T013, T015, T016, T017, T018, T035 |
 | R45 | Proposed | [Pilot load and response speed](contracts/operations.md) | C23 | T018, T036 |
 | R46 | Proposed | [Recovery and availability](contracts/operations.md) | C21, C24, C33, C34 | T004, T007, T010, T011, T017, T037 |
 | R47 | Proposed | [Retention and minimization](contracts/operations.md) | C20, C26 | T015, T037, T038 |

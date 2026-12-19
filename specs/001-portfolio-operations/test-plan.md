@@ -99,6 +99,15 @@
 
 During qualification compare detections with hidden fault labels, including legitimate constant output. Report false alarms per site-day, detection delay, missed faults and windows with insufficient evidence separately.
 
+## Solar performance factor
+
+**Priority P0.** R26 confirms the 0.85 default and separate overrides per solar plant. The bounds, version selection, solar warning thresholds and forecast treatment below are D1 proposals. Use fictional factors for these checks only.
+
+| Case | Arrange and exercise | Required result |
+| --- | --- | --- |
+| C43 · Per-plant benchmark | Start clear. Repeat C11 with S01 at 5.44 MW under 800 W/m² for three slots. First omit the override, then run separately with S01 set to 0.80. Leave S02 at its default under 600 W/m². Compare the three channels. Try 0, −0.1 and 1.1 as explicit overrides. | S01 expects 6.8 MW at 0.85 and 6.4 MW at 0.80. Only the 20% shortfall opens on slot three under proposed R27. The other shortfall is 15%. Show the applied factor. Both runs yield 1.36 MWh and 3/3 for S01. S02 still expects 6.12 MW. Reject invalid overrides before activation. |
+| C44 · Effective time and replay | Set S01 to 0.80 from 10:30, previously 0.85. Deliver the slot ending 10:30 after the one ending 10:35 at 800 W/m². Replay both after a later update. Separately freeze a 10:00–11:00 daylight forecast with 800 W/m² throughout, no outage and only 0.85 known by cutoff. Add the 10:30 change after cutoff and recompute the latest estimate. | The two slots use 0.85 and 0.80 respectively, including on replay. The frozen hour stays at 6.8 MWh. Under proposed R36 the new estimate gives 0.5 × 6.8 + 0.5 × 6.4 = 6.6 MWh. Preserve both revisions. |
+
 ## Load protocol and evidence
 
 1. Replay the six-site trial with ten viewers, including 60 accepted reports in one minute. Use prior-period corrections to create bursts without adding demo sites. Then isolate 500 synthetic sites and viewers for one hour per path. Send 500 reports within five seconds at a five-minute boundary. Include cold start, synchronized reconnect, late correction and 500 distinct filters or grant sets. Stagger ordinary polling.
