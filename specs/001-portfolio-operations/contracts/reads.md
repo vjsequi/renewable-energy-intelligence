@@ -10,12 +10,14 @@ All adapters call the same read service. Use `POST /v1/decisions/query` over HTT
 | --- | --- | --- |
 | `generation_overview` | `end` or latest due instant, optional site list and technology | Power, coverage, missing sites, prior reading, current status and ordered detail pages |
 | `generation_energy` | Local `from_day` and inclusive `to_day`, `grain` hour or day | MWh, counts and percentage at each elapsed grain |
-| `solar_investigations` | Authorized solar subset, time, optional evidence reference | Ranked warnings, state, expected and actual MW, shortfall, radiation time, streaks and exclusions |
+| `solar_investigations` | Authorized solar subset, time, optional evidence reference | Ranked warnings, state, expected and actual MW, shortfall, radiation time, streaks, exclusions and [anomaly reasons](decisions.md#anomaly-detection) |
 | `wind_windows` | One wind site, comparison time, optional pinned comparison ID and explicit refresh | Local windows with offsets, margins, failure hour, gaps, rank, run time, age and revision change |
 | `portfolio_outlook` | Target local day, frozen or latest, case, authorized scope | Solar, wind and combined MWh, site-hours, missing hours, issue and retrieval times, cutoff and sensitivity labels |
 | `forecast_accuracy` | Last completed local day, technology or portfolio | Eligible counts, exclusions, MAE, signed bias, persistence comparison and actual revision |
 
 Default dashboard period is today in Europe/Madrid. The overview reads the latest due interval and states its actual covered period, including the preceding day at midnight. Support site selection and date ranges. Propose at most 31 days per history request, with narrower periods on rejection. Default page size 25, maximum 50. Opaque page tokens bind scope, normalized request, order, version and expiry. Reject a mismatched token. On expiry restart from a newly authorized first page.
+
+For `solar_investigations`, propose one entry per authorized affected site. Keep the existing shortfall ranking and append sensor-only sites in site ID order. Return each reason with its own status, time, rule version, measured values and evidence reference. A sensor-only case needs no shortfall warning. Describe the meter as **Suspected frozen sensor** and show the duration, observed radiation range and `sensor_confidence`. Explain lower confidence with the relevant reason, such as “The plant may have stopped generating” at zero or “The plant may have reached its output limit” at rated capacity. Show confidence only on the meter reason. Keep the independent shortfall visible. A reference to earlier evidence remains subject to current grants.
 
 ## Response contract
 

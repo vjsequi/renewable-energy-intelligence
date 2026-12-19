@@ -45,6 +45,12 @@ Unchecked items retain the discovery record. B1 proposes answers. Validate them 
 - [x] R50 · Owner confirmed dbt and MetricFlow in [issue #1](https://github.com/vjsequi/renewable-energy-intelligence/issues/1).
 - [x] R51 · Owner confirmed six pilot sites, design for 500 sites and at least 500 concurrent viewers. Coverage follows active assignments.
 - [x] The owner approved [H3 and ADRs 0003–0006](https://github.com/vjsequi/renewable-energy-intelligence/issues/5#issuecomment-7865844523) for detailed design on 19 December 2026.
+- [x] R52 · During D1 review the owner selected a separate BigQuery anomaly history table and configurable dbt rules for solar underperformance and frozen sensors. Valid readings still count.
+- [x] R52 · Owner confirmed two independently configurable [frozen sensor opening thresholds](../contracts/decisions.md#anomaly-detection). Require six identical consecutive five-minute readings (30 minutes) and a solar radiation range of at least 200 W/m² in that window.
+- [x] R52 · Retain detection at zero and rated capacity with lower confidence in the suspected sensor fault. Assess underperformance independently.
+- [x] R52 · Resolve a frozen sensor warning on the first eligible reading that differs from the frozen value by default. Keep the required recovery count independently configurable.
+- [x] R52 · For a higher recovery count, require consecutive eligible slots that differ from the original frozen value. Count retries only once per slot.
+- [ ] Review eligible sensors and weather and outage conditions.
 - [ ] Owner accepts [D1](../plan.md), [test plan](../test-plan.md) and selected [tasks](../tasks.md) before implementation.
 
 A recorded decision does not establish operational performance. Preserve failed trials and repeat the agreed checks independently.

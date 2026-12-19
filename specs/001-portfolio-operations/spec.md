@@ -1,6 +1,6 @@
 # Renewable energy portfolio operations
 
-**B1 plus R50 and R51 · 19 December 2026 · H3 approved · detailed design under review**
+**B1 plus R50–R52 · 19 December 2026 · H3 approved · detailed design under review**
 [Decision record](https://github.com/vjsequi/renewable-energy-intelligence/issues/5#issuecomment-7865844523) · [Architecture](architecture.md) · [D1 design](plan.md) · [Traceability](traceability.md)
 
 [Portfolio issue](https://github.com/vjsequi/renewable-energy-intelligence/issues/1) · [Review checklist](checklists/requirements.md)
@@ -12,7 +12,7 @@ energy supply. These three decisions are in scope. Their detailed rules are stil
 
 ## Reading this revision
 
-The project owner confirmed **R1–R24 and R50–R51**. **R25–R49 are proposals** used to exercise the detailed design. R51 takes precedence over R45 for capacity and defines the authorized coverage denominator. Six remains the pilot portfolio size. Examples are review material. Approval of the architecture leaves those examples, proposals and D1 open.
+The project owner confirmed **R1–R24 and R50–R52**. **R25–R49 are proposals** used to exercise the detailed design. R51 takes precedence over R45 for capacity and defines the authorized coverage denominator. Six remains the pilot portfolio size. Examples are review material. Approval of the architecture leaves those examples, proposals and D1 open.
 
 The [18 December baseline](https://github.com/vjsequi/renewable-energy-intelligence/blob/17a5bf240b8970935f1a72e04e0250013a7fa483/specs/001-portfolio-operations/spec.md) preserves the original review. The clarification notes and early examples below reflect that session. The B1 sections give the later candidate answers. The test plan and independent checks are required before the relevant delivery gates.
 
@@ -130,6 +130,20 @@ Use dbt for transformations and MetricFlow for shared metrics on Google Cloud. T
 **Coverage.** Use the sites active for the selected interval and permitted for the caller. For example, a manager with one late site sees 499 of 500 and a partial total. An operator assigned ten sites including the late one sees 9 of 10. Restoring the same interval yields 500 of 500 and 10 of 10. An operator outside the affected group sees no unauthorized name or value. Keep the existing six-site examples for the pilot.
 
 The proposed €10 monthly target applies to the limited demo. Price sustained usage and the capacity test separately before any spending. The request changes the design target only.
+
+**R52 · Anomaly detection and history · owner decision during D1 review · 19 December 2026**
+
+Detect solar underperformance and suspected frozen sensors using configurable dbt rules. Keep a separate anomaly history table in BigQuery. A flag gives the operator a reason to investigate. Valid readings remain eligible for generation, energy and coverage even when both rules flag the same interval. Invalid records follow the separate quarantine process.
+
+**Approved frozen sensor defaults.** Flag a suspected frozen sensor when **six consecutive five-minute readings are identical** (30 minutes of generation) and the **solar radiation range is at least 200 W/m²** over those same intervals. Use the highest observation minus the lowest. Configure the reading count and minimum radiation range independently. The reporting cadence stays at five minutes under R3.
+
+**Approved confidence rule.** Apply the same frozen sensor test at zero and at the site's rated capacity. When the test passes at either value, report **lower confidence** in the suspected sensor fault. A real stop or a plant operating at its limit could explain the readings. This assessment applies only to the meter. Keep the independent underperformance assessment, production totals and coverage unchanged.
+
+**Approved frozen sensor recovery.** By default, resolve the warning as soon as the first subsequent valid, eligible reading differs from the frozen value. Configure the required number of recovery readings independently of the two opening thresholds. For a count above one, each consecutive eligible reading must differ from the original frozen value. The new readings may equal one another. A retry adds no credit. A return to the frozen value or a gap in eligible readings resets progress. Preserve the original case and its resolution in BigQuery. Resolving a meter warning has no effect on a solar underperformance warning.
+
+**Example for review.** A generation meter reports 4.2 MW in each of six consecutive slots. Radiation ranges from 400 to 600 W/m². The meter meets both defaults and the site still contributes 2.1 MWh with 6/6 coverage. The operator can check the meter before attributing a shortfall to the plant.
+
+The owner added this decision after the B1 proposals in issues #1 and #2. The [D1 proposals](contracts/decisions.md#anomaly-detection) for sensor scope, weather and outage eligibility and display still need review. R52 does not approve the candidate settings in R25–R29.
 
 ### B1 proposals · R25–R49
 

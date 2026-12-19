@@ -11,6 +11,10 @@ The pilot answers three questions. Which solar plant needs investigation? Which 
 
 The project owner selected lightweight intake with downstream duplicate resolution and ordering, long-format weather staging with wide analytical views, and a [weather station dimension and versioned bridge](data-model.md#station-assignments). Each active pilot site has one primary station. Automatic fallback is disabled. The owner also accepted [backward-compatible schema evolution](contracts/events.md#schema-evolution) with concurrent versions during migration. The detailed timing, rollout and validation rules remain part of the D1 draft.
 
+The owner agreed to [quarantine invalid records in BigQuery](contracts/events.md#data-quarantine), retain the original input and continue processing valid records. Individual validation rules and the proposed solar underperformance thresholds remain under review.
+
+The project owner confirmed R52 during this review. Use configurable dbt rules for solar underperformance and suspected frozen sensors, with a separate [BigQuery anomaly history](data-model.md#physical-organization-in-bigquery). Keep valid readings in all production metrics. The owner approved three independently configurable [frozen sensor defaults](contracts/decisions.md#anomaly-detection). Require six identical consecutive five-minute readings (30 minutes) and a solar radiation range of at least 200 W/m² over the same window. Resolve the warning on the first eligible reading that differs from the frozen value by default. If more than one reading is required, count consecutive eligible readings that each differ from the original frozen value. The recovery count is independent of the solar underperformance rule. The owner confirmed that readings at zero or rated capacity remain eligible. Report lower confidence in a suspected sensor fault at those two values.
+
 ## Review map
 
 | Review | Document | Main evidence |
@@ -59,6 +63,7 @@ These are proposed implementation locations. Only documentation exists in this c
 ## Choices requiring owner review
 
 - Adopt, amend or defer the B1 settings for each workflow before authorizing its tasks. In particular the proposed thresholds, exclusions, forecast cutoff, coverage and score definitions determine which actions users see.
+- Review the frozen sensor scope and weather and outage conditions in [C36–C42](test-plan.md#anomaly-detection). Check for false alarms when output is legitimately constant.
 - D1 proposes that a confirmed receipt awaiting publication appears as **Processing**. If intake status cannot be established at the two-minute boundary, signal a service delay. R9 still applies when a report is genuinely absent.
 - D1 proposes that a shortfall in eligible coverage yields a partial forecast and that accuracy uses only complete comparable days. The synthetic wind curve, outage handling and missing-evidence rules are explicit in [decision rules](contracts/decisions.md).
 - Resolve ordering ambiguity, generated metric SQL, deadline headroom, regional cost and provider rights with evidence. A failed assumption reopens the relevant decision.
@@ -71,6 +76,6 @@ These are proposed implementation locations. Only documentation exists in this c
 | Sources, time and freshness | Generation is simulated, stations and forecast runs are distinct | Event clocks, as-of selection, Madrid boundaries and expiry are defined |
 | Stage control | [Owner approved H3](https://github.com/vjsequi/renewable-energy-intelligence/issues/5#issuecomment-7865844523) | D1 and tests await human review. All tasks remain unchecked |
 | Privacy and evidence | Private review with no credentials or provider collection | Scoped reads, provenance, source qualification and retained failures specified |
-| Governance | GCP direction and R50–R51 confirmed | No change to principles. No implementation, spend, deployment or release authorization |
+| Governance | GCP direction and R50–R52 confirmed | No change to principles. No implementation, spend, deployment or release authorization |
 
 No constitutional exception is requested. This check assesses design coverage only.

@@ -19,9 +19,24 @@ Expect the feature directory and available documents including `tasks.md`. Revie
 | Step | Evidence to supply | Expected decision under the B1 proposals |
 | --- | --- | --- |
 | 1 · Solar | S01 is rated 10 MW. For three consecutive daylight slots with timely 800 W/m² observations supply 5.44 MW each time. | Expected 6.8 MW. The deficit equals 20%. Open one investigation on slot three. A comparable 10 MW fixture at 640 W/m² and 5.44 MW has no shortfall. |
-| 2 · Existing warning | Let the observation age past 15 minutes. Restore eligible observations with expected 6.8 MW and supply consecutive readings of 6.12, 6.2 and 6.2 MW. | Keep the pending warning with its last assessment. Exactly 10% below expected gives no recovery credit. The next two readings clear it. |
+| 2 · Existing warning | Let the observation age past 15 minutes. Restore eligible observations with expected 6.8 MW and supply consecutive readings of 6.12, 6.2 and 6.2 MW. | While weather is stale, keep the warning pending with its last assessment time. The fresh 6.12 MW reading restores active status. Exactly 10% below expected gives no recovery credit. The next two readings clear it. |
 | 3 · Wind | Fix one forecast version. Compare two nonoverlapping three-hour blocks. Use winds 7, 8, 6 m/s, rain 0.2, 0.5, 0 mm and gusts 10, 12, 11 m/s in both. Change only the second block's middle gust to 13. | The first qualifies. The second fails at hour two. Remove the first block's middle gust in a new run. On refresh that block becomes unknown and the old comparison remains reproducible. |
 | 4 · Outlook | At 16:00 use a complete 40 MWh solar and 60 MWh wind estimate. A replacement issued at 15:55 first appears at 16:01. | Preserve 100 MWh as the frozen total. Keep any later revision separate. For a 23-hour day with one missing forecast site-hour show 137/138 and Partial. |
+
+## Solar underperformance walkthrough
+
+Under the [proposed R25–R29 rules](contracts/decisions.md), assume daylight, no planned outage and a fresh primary station observation of 800 W/m² for each five-minute interval. For a 10 MW site, expected output is 10 × 800 ÷ 1,000 × 0.85 = 6.8 MW. Compare the shortfall against this weather benchmark. Recalculate it for every slot.
+
+| Interval ending in Madrid | Actual MW | Shortfall | Operator view |
+| --- | ---: | ---: | --- |
+| 10:05, 10:10 | 5.44 each | 20% each | Two qualifying intervals. No warning yet. |
+| 10:15 | 5.44 | 20% | The third consecutive interval opens one warning. |
+| 10:20 | 5.78 | 15% | Stay active. Improvement alone does not clear the warning. |
+| 10:25 | 6.12 | 10% | Still active. Recovery requires strictly less than 10% shortfall. |
+| 10:30 | 6.20 | 8.82% | First recovery interval. |
+| 10:35 | 6.46 | 5% | Second consecutive recovery interval. Clear the warning and retain the history. |
+
+Try the same 5.44 MW with 640 W/m². The benchmark drops to 5.44 MW, so the shortfall is zero. A change in sunlight can explain a change in production. A warning prompts investigation and leaves measured energy and coverage intact.
 
 ## Independent numerical cross-check
 

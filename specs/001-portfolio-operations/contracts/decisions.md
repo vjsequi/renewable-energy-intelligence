@@ -2,7 +2,7 @@
 
 [Requirements](../spec.md) · [Data model](../data-model.md) · [Worked examples](../quickstart.md)
 
-**Review status.** R1–R24 and R50–R51 are confirmed. The B1 rules in R25–R49 and the detailed choices below are candidates for the owner. Examples illustrate simulated decisions only. They convey no operating safety limits.
+**Review status.** R1–R24 and R50–R52 are confirmed. R52 confirms the two detectors, configurable dbt rules, separate BigQuery history, the frozen sensor opening and recovery defaults and lower confidence at zero or rated capacity. B1 rules R25–R49 remain proposals. Examples illustrate simulated decisions only. They convey no operating safety limits.
 
 ## Shared calendar and evidence
 
@@ -28,6 +28,44 @@ For each active solar site, process slots in measurement order. Resolve the [pri
 | Pending | First fresh eligible result | At ≥10% restore active. Below 10% retain pending with recovery count one. Clear only on a second consecutive result below 10%. |
 
 Advance at most once per slot, including when a screen is refreshed. On a correction, replay from the preceding stable state. Preserve the earlier warning, revised sequence and reasons. Prevent duplicate warnings on replay. Show evidence in the product only.
+
+## Anomaly detection
+
+**R52.** Use only the winning valid reading for each site and five-minute interval after corrections, duplicate handling and unit conversion. Every valid slot contributes to production once. A detector can flag it for investigation without changing eligibility, quarantine, coverage, forecasts or scores. Keep simulator fault labels outside the models.
+
+**Proposed configuration.** A versioned dbt seed supplies the enabled detectors, eligible technology and parameters. Select one version per rule and technology at the UTC slot start. Require aligned, non-overlapping effective periods, integer counts, explicit units and valid bounds before activating a release. Retain the last verified release on failure. Save the selected versions with each assessment. A new version starts a fresh window. Replay uses the original versions unless explicitly reassessing a new revision.
+
+**Approved frozen sensor defaults.** Both opening conditions must hold over the same rolling window. Configure the two opening thresholds and the recovery count independently in [the rule version](../data-model.md#physical-organization-in-bigquery).
+
+| dbt setting | Default | Meaning |
+| --- | ---: | --- |
+| `consecutive_readings` | 6 | Require this many consecutive five-minute slots with identical MW before display rounding. Six slots cover 30 minutes. Derive duration from count × five minutes. |
+| `min_radiation_range_w_m2` | 200 | The highest eligible radiation observation minus the lowest in those slots must reach or exceed this many W/m². The peak and minimum can occur anywhere in the window. |
+| `recovery_readings` | 1 | Resolve on the first subsequent eligible reading that differs from the frozen MW by default. Require a positive integer. |
+
+| Detector | Evidence | Operator action |
+| --- | --- | --- |
+| Solar underperformance | Use the existing US1 assessment above, including the proposed benchmark, 20% opening threshold over three slots, 10% recovery boundary over two slots and exclusions. Derive the history from its transitions. | Investigate why reported generation is below the weather benchmark. |
+| Suspected frozen sensor | Apply both opening conditions at each slot end, including zero and rated power. D1 proposes starting with solar generation meters. | Check the meter, reporting path and any output limit. A constant reading alone cannot establish a hardware fault. |
+
+**Confidence in a frozen sensor.** Once both conditions hold, compare the repeated MW before display rounding with zero and the site's rating effective for the measurement window. At exactly either value, assign **lower** confidence. A plant can stop generating or reach its output limit while sunlight varies. For readings between these values, D1 proposes the label **standard**. Neither label establishes a hardware fault. Record the reason alongside the label. Keep the same thresholds and warning visibility for both levels. Confidence has no effect on shortfall severity, ranking or energy.
+
+**Frozen sensor example for review.** S01 reports 4.2 MW in each interval ending 10:05 through 10:30. The first interval starts at 10:00. Fresh primary station readings are 400, 440, 480, 520, 560 and 600 W/m². The range is 200 W/m². Expected output changes from 3.4 to 5.1 MW. Flag the meter when the slot ending 10:30 is assessed. The largest shortfall is below 20%, so the shortfall warning stays clear. The six readings contribute 2.1 MWh.
+
+**Approved recovery.** For an active or pending case, compare each subsequent eligible slot with the frozen MW before rounding. With the default of one, a different value resolves the case immediately, including a change to or from zero or rated power. Recovery needs no new opening window or minimum radiation range. Record the resolving slot and retain the opening evidence. R27 governs solar shortfall recovery independently.
+
+For a recovery count above one, require consecutive eligible five-minute slots that each differ from the original frozen MW. They may equal each other. A return to the frozen value or a gap in eligible slots resets progress. Count each slot once, even on retry. For example, with a frozen value of 2.4 MW and a recovery count of two, readings of 5.1 MW in two successive slots resolve the case. Retrying the first slot cannot resolve it.
+
+**Proposed meter lifecycle**
+
+- Apply the same daylight, expected-power floor, outage and weather eligibility checks as US1. Require one primary station assignment and site configuration throughout the window. Each slot uses only observations eligible at its own assessment. Retrieving the same observation again cannot create a change in sunlight.
+- Before opening, a changed reading starts a new run. A gap, stale weather, exclusion or change of assignment breaks the run. An observed zero can qualify for underperformance as well as a lower-confidence meter warning. A missing reading cannot stand in for zero.
+- After opening, continuing evidence updates the same case. If the evidence becomes insufficient, retain it as pending and rebuild the qualifying window before reactivation. Check for recovery as soon as eligible evidence resumes. A gap alone cannot resolve the case. Track any new constant run from the first changed slot. A correction replaces the affected slot during replay.
+- Keep both rule results independent. When both apply, show one site with two reasons. At zero, explain that the plant could have stopped and the operator should check both plant status and the meter.
+
+**History for both rules.** Append transitions to the [history table](../data-model.md#physical-organization-in-bigquery). On correction, replay from the last stable state including the preceding window. Append a revision superseding any affected transition. Withdraw a disproven opening explicitly, preserve what the operator originally saw and invalidate affected summaries. Replaying unchanged evidence or polling a page cannot add a transition.
+
+The sensor scope and weather and outage conditions remain proposals in [C36–C42](../test-plan.md#anomaly-detection). Check how often the station feed can actually support the required window during provider qualification.
 
 ## US2 · Wind maintenance · R5, R20, R30–R34
 
