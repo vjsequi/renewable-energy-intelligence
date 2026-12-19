@@ -83,7 +83,7 @@
 
 ## Anomaly detection
 
-**Priority P0.** R52 confirms both detectors, separate history and the [frozen sensor defaults](contracts/decisions.md#anomaly-detection). Use the defaults unless a case overrides one parameter. Confidence is lower at zero and rated power. The default meter recovery count is one. For a higher recovery count, each consecutive eligible reading must differ from the original frozen value. Solar recovery and weather and outage eligibility remain proposals. Use S01 at 10 MW in daylight, one primary assignment and a fresh observation for each slot. Keep simulator labels hidden. Check both direct and cached paths against the same revision.
+**Priority P0.** R52 confirms both detectors, separate history and the [frozen sensor defaults](contracts/decisions.md#anomaly-detection). Use the defaults unless a case overrides one parameter. Confidence is lower at zero and rated power. The default meter recovery count is one. For a higher recovery count, each consecutive eligible reading must differ from the original frozen value. Solar recovery uses the separate R27 settings. Weather and outage eligibility remain proposals. Use S01 at 10 MW in daylight, one primary assignment and a fresh observation for each slot. Keep simulator labels hidden. Check both direct and cached paths against the same revision.
 
 | Case | Arrange and exercise | Required result |
 | --- | --- | --- |
@@ -93,7 +93,7 @@
 | C39 · Recovery and correction | After the first C36 run let radiation expire, then resume with fresh evidence and 4.3 MW. Separately replay that run with a later correction from 4.2 to 4.32 MW at 10:15. Replay the revised inputs twice. | Expiry makes the case pending. The new eligible value resolves it. In the correction run withdraw the original opening, preserve the prior result and revise the six-slot total to 2.11 MWh with 6/6. No duplicate transitions or reset of detection time. |
 | C40 · Rule revision | Repeat the first C36 run with just the minimum range changed to 201 W/m². Separately change only the count to seven and add a seventh 4.2 MW slot with 400 W/m² at 10:35. Replay the original revision. Try overlapping versions, a zero count and a negative minimum. | Neither override opens at slot six. The seven-slot version opens at 10:35 after 35 minutes with 2.45 MWh and 7/7. Original evidence still reproduces one opening at 10:30 under the six-slot and 200 W/m² defaults. All versions retain 2.1 MWh over the first six slots. Reject invalid configurations and retain the last verified version. |
 | C41 · Confidence at zero and rated power | Repeat the first C36 run at constant 0 MW, then separately at 10 MW. Compare with 4.2 MW and 9.9999 MW before rounding. Check history, dashboard, chat and MCP. Repeat at both limits with a 199 W/m² range. | At 200 W/m² each run opens one meter case on slot six. Only 0 and 10 MW have lower confidence, explained by a possible stop or output limit respectively. Both have 6/6 coverage, contributing 0 and 5 MWh respectively. Zero also opens the proposed shortfall warning on slot three with no sensor confidence on that reason. Rated output opens no shortfall. No meter case opens at 199 W/m². |
-| C42 · Independent recovery | Start with both C38 warnings at 10:30. Supply 5.1 MW and 600 W/m² at 10:35 and 10:40. Retry 10:35. Repeat with only `recovery_readings` set to 2 throughout. | With the default, the first change from 2.4 MW resolves the meter at 10:35. Under proposed R27 the shortfall stays active until 10:40. With two required, the retry adds no credit and the meter resolves at 10:40. Both slots differ from the frozen value. Each run preserves one meter opening and one resolution. Replay reproduces the same history and all channels agree. |
+| C42 · Independent recovery | Start with both C38 warnings at 10:30. Supply 5.1 MW and 600 W/m² at 10:35 and 10:40. Retry 10:35. Repeat with only `recovery_readings` set to 2 throughout. | With the default, the first change from 2.4 MW resolves the meter at 10:35. Under the R27 defaults the shortfall stays active until 10:40. With two required, the retry adds no credit and the meter resolves at 10:40. Both slots differ from the frozen value. Each run preserves one meter opening and one resolution. Replay reproduces the same history and all channels agree. |
 
 **C42 variants.** With two required, return to 2.4 MW at 10:40 or omit that slot. In either run 5.1 MW at 10:45 alone cannot resolve the case. A second eligible 5.1 MW at 10:50 resolves it. Reject zero, negative and fractional recovery counts before activating a rule version.
 
@@ -110,12 +110,21 @@ During qualification compare detections with hidden fault labels, including legi
 
 ## Solar warning detection
 
-**Priority P0.** Test the [R26–R27 opening settings](contracts/decisions.md#solar-detection-settings) independently of the proposed recovery rule. Start each run clear. Use S01 at 10 MW, a fixture factor of 0.80, daylight, fresh radiation, no outage and consecutive five-minute intervals.
+**Priority P0.** Test the [R26–R27 opening settings](contracts/decisions.md#solar-detection-settings) independently of the recovery settings. Start each run clear. Use S01 at 10 MW, a fixture factor of 0.80, daylight, fresh radiation, no outage and consecutive five-minute intervals.
 
 | Case | Arrange and exercise | Required result |
 | --- | --- | --- |
 | C45 · Exact boundaries | Supply 125 W/m² and 0.8 MW per slot. Retry the second slot before the third. In separate runs change only the middle slot to 124.99 W/m² with 0.79 MW, or keep 125 W/m² and use 0.8001 MW. | The baseline expects 1 MW, exactly 10% of rating, with a 20% shortfall. No warning after two slots or the retry. Open once after three. In the variants, 0.99992 MW expected falls below the floor despite a qualifying shortfall, and 0.8001 MW gives only 19.99% shortfall. Each breaks the sequence even if rounded for display. |
 | C46 · Independent overrides | Repeat the C45 baseline with only the minimum expected fraction raised to 0.11, then only the opening shortfall fraction raised to 0.21, then only the count raised to four. Replay the original revision. Test zero counts, fractional counts and fractions outside the proposed bounds. | Neither percentage override permits opening. With four required, open only after 20 minutes. The original revision still opens after 15 minutes. Solar recovery settings and the frozen sensor configuration remain unchanged. Reject invalid configurations before activation. |
+
+## Solar warning recovery
+
+**Priority P0.** Start each run with an active S01 shortfall warning. Use eligible five-minute slots with 6.8 MW expected throughout. Check the [R27 defaults](contracts/decisions.md#solar-detection-settings) against the full precision readings in the dashboard, chat and MCP evidence.
+
+| Case | Arrange and exercise | Required result |
+| --- | --- | --- |
+| C47 · Strict boundary | Supply 6.46, 6.12, 6.1201 and 6.46 MW in order. Retry slot three before delivering slot four. Replay the same evidence. | The first reading earns one recovery credit. Exactly 10% shortfall in slot two resets the count. Slot three qualifies before rounding, even though its displayed MW may equal slot two. The retry adds no credit. Clear once on slot four and retain one resolution on replay. |
+| C48 · Independent settings | Supply 6.46, 6.46, 6.8 and 6.8 MW. Compare the defaults with two separate rule versions. Change only the recovery threshold to 5% in one and only the solar recovery count to three in the other. | The default clears on slot two. With the 5% threshold, the first two readings are exactly on the boundary and the warning clears on slot four. With three required it clears on slot three. The opening settings, 10% minimum expected share of capacity and frozen sensor recovery count remain unchanged. |
 
 ## Load protocol and evidence
 

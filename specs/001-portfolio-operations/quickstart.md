@@ -25,7 +25,7 @@ Expect the feature directory and available documents including `tasks.md`. Revie
 
 ## Solar underperformance walkthrough
 
-Use the [approved solar detection defaults](contracts/decisions.md#solar-detection-settings) and the proposed recovery rule. Assume daylight, no planned outage and a fresh primary station observation of 800 W/m² for each five-minute interval. For a 10 MW site with the approved default performance factor, expected output is 10 × 800 ÷ 1,000 × 0.85 = 6.8 MW. Compare the shortfall against this weather benchmark. Recalculate it for every slot.
+Use the [approved solar detection and recovery defaults](contracts/decisions.md#solar-detection-settings). Assume daylight, no planned outage and a fresh primary station observation of 800 W/m² for each five-minute interval. For a 10 MW site with the approved default performance factor, expected output is 10 × 800 ÷ 1,000 × 0.85 = 6.8 MW. Compare the shortfall against this weather benchmark. Recalculate it for every slot.
 
 | Interval ending in Madrid | Actual MW | Shortfall | Operator view |
 | --- | ---: | ---: | --- |

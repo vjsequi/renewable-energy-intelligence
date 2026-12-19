@@ -2,7 +2,7 @@
 
 [Requirements](../spec.md) · [Data model](../data-model.md) · [Worked examples](../quickstart.md)
 
-**Review status.** R1–R24 and R50–R52 are confirmed. R52 confirms the two detectors, configurable dbt rules, separate BigQuery history, the frozen sensor opening and recovery defaults and lower confidence at zero or rated capacity. Within R25–R49 the owner confirmed the R26 default of 0.85 with per-plant overrides and the R26–R27 solar detection defaults. Other B1 settings remain proposals. Examples illustrate simulated decisions only. They convey no operating safety limits.
+**Review status.** R1–R24 and R50–R52 are confirmed. R52 confirms the two detectors, configurable dbt rules, separate BigQuery history, the frozen sensor opening and recovery defaults and lower confidence at zero or rated capacity. Within R25–R49 the owner confirmed the R26 default of 0.85 with per-plant overrides and the R26–R27 solar detection and recovery defaults. Other B1 settings remain proposals. Examples illustrate simulated decisions only. They convey no operating safety limits.
 
 ## Shared calendar and evidence
 
@@ -21,23 +21,25 @@ For each active solar site, process slots in measurement order. Resolve the [pri
 
 ### Solar detection settings
 
-The owner approved these three independently configurable defaults. Use the effective version of the solar rule. Compare unrounded values, count one winning reading per site and slot and retain the applied settings with the assessment.
+The owner approved these five independently configurable defaults. Use the effective version of the solar rule. Compare unrounded values, count one winning reading per site and slot and retain the applied settings with the assessment.
 
 | dbt setting | Default | Qualification |
 | --- | ---: | --- |
 | `min_expected_fraction` | 0.10 | Expected MW must be at least 10% of site rating. |
 | `opening_shortfall_fraction` | 0.20 | Actual MW must fall at least 20% below expected MW for the slot. |
 | `opening_readings` | 3 | Open once on the third consecutive qualifying slot. Duration is count × five minutes. |
+| `recovery_shortfall_fraction` | 0.10 | Count a slot toward recovery only when its shortfall is strictly below 10% of its expected MW. |
+| `recovery_readings` | 2 | Clear on the second consecutive qualifying slot (10 minutes). This count belongs to the solar rule and is independent of the frozen sensor count. |
 
-The expected power floor uses rated capacity as its denominator. The proposed recovery boundary uses expected power as its denominator. Changing one setting does not change the other. The table below uses the approved opening defaults and proposed recovery, pause and resumption rules.
+The expected power floor uses rated capacity as its denominator. Recovery uses the expected MW for each slot. Changing the floor leaves the recovery threshold unchanged. The table uses the approved opening and recovery defaults. Pause and resumption behaviour under R25 and R28 remains proposed.
 
 | Prior state | Eligible new evidence or event | Result |
 | --- | --- | --- |
 | Clear | Eligible slot | At or above the shortfall threshold, increment the opening count. Open once when the required count is reached. A smaller deficit resets the count. |
-| Active | Shortfall <10% | Increment recovery. Clear at two consecutive eligible readings. |
-| Active | Shortfall ≥10% | Reset recovery and stay active. Exactly 10% does not qualify for recovery. |
+| Active | Shortfall below the recovery threshold | Increment the recovery count once per eligible slot. Clear only when the configured count is reached. |
+| Active | Shortfall at or above the recovery threshold | Reset recovery to zero and stay active. Exactly 10% resets the count at the default setting. |
 | Clear or open | Missing generation, night, low expected power, outage or invalid/stale weather | Reset both counts. Keep an existing warning pending with its last assessment time. A gap cannot clear or create one. |
-| Pending | First fresh eligible result | At ≥10% restore active. Below 10% retain pending with recovery count one. Clear only on a second consecutive result below 10%. |
+| Pending | Fresh eligible result | At or above the recovery threshold restore active and reset recovery. Below it, increment the recovery count. Remain pending until the configured count is reached, then clear. |
 
 Advance at most once per slot, including when a screen is refreshed. On a correction, replay from the preceding stable state. Preserve the earlier warning, revised sequence and reasons. Prevent duplicate warnings on replay. Show evidence in the product only.
 
@@ -57,7 +59,7 @@ Advance at most once per slot, including when a screen is refreshed. On a correc
 
 | Detector | Evidence | Operator action |
 | --- | --- | --- |
-| Solar underperformance | Use the existing US1 assessment above, including the approved opening settings and proposed recovery and exclusions. Derive the history from its transitions. | Investigate why reported generation is below the weather benchmark. |
+| Solar underperformance | Use the existing US1 assessment above, including the approved opening and recovery settings and proposed exclusions. Derive the history from its transitions. | Investigate why reported generation is below the weather benchmark. |
 | Suspected frozen sensor | Apply both opening conditions at each slot end, including zero and rated power. D1 proposes starting with solar generation meters. | Check the meter, reporting path and any output limit. A constant reading alone cannot establish a hardware fault. |
 
 **Confidence in a frozen sensor.** Once both conditions hold, compare the repeated MW before display rounding with zero and the site's rating effective for the measurement window. At exactly either value, assign **lower** confidence. A plant can stop generating or reach its output limit while sunlight varies. For readings between these values, D1 proposes the label **standard**. Neither label establishes a hardware fault. Record the reason alongside the label. Keep the same thresholds and warning visibility for both levels. Confidence has no effect on shortfall severity, ranking or energy.
