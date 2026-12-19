@@ -12,7 +12,7 @@ Construct each day from Madrid midnight to the next Madrid midnight. Enumerate i
 
 ## US1 · Solar investigation · R4, R22, R24–R29
 
-For each active solar site, process slots in measurement order. Use the latest original valid radiation observation for its station measured at or before slot end and available by assessment. If a newer reading for that instant corrects an older one, use the valid correction at the requested revision. Never substitute forecast or synthetic driver data.
+For each active solar site, process slots in measurement order. Resolve the [primary station at slot start](../data-model.md#station-assignments). Use its latest original valid radiation observation measured at or before slot end and available by assessment. Another station or a fresher temperature reading cannot replace missing or outdated radiation. If a newer reading for that instant corrects an older one, use the valid correction at the requested revision. Never substitute forecast or synthetic driver data.
 
 - Live eligibility uses actual assessment time minus observation time. At exactly 900 seconds it is current. Beyond 900 seconds mark it **Outdated**, show the time, suspend new warnings and show **Insufficient current weather data**. No eligible observation means insufficient evidence. A newer observation after the interval cannot explain that interval.
 - For historical reassessment use the original slot evaluation clock for the freshness test and separately record the correction time. A retrospective result is labelled revised. Live resumption requires eligible current evidence. A renewed download cannot extend age.

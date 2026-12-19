@@ -7,6 +7,10 @@ The pilot answers three questions. Which solar plant needs investigation? Which 
 
 **Decision boundary.** H3 and ADRs 0003–0006 are approved. R25–R49 are proposed business rules. D1 uses them for worked cases and marks the assumptions below. Neither approval of H3 nor inclusion in a test grants permission to implement. Review the affected business rules, contracts, test plan and task selection first.
 
+## Owner decisions during D1 review · 19 December 2026
+
+The project owner selected lightweight intake with downstream duplicate resolution and ordering, long-format weather staging with wide analytical views, and a [weather station dimension and versioned bridge](data-model.md#station-assignments). Each active pilot site has one primary station. Automatic fallback is disabled. The detailed timing and validation rules below remain part of the D1 draft.
+
 ## Review map
 
 | Review | Document | Main evidence |

@@ -54,6 +54,14 @@
 | C26 · Cost and retention | P1. Review regional service compatibility and separately priced workloads. Use a virtual clock for expiry and shorter provider restrictions. | Pilot estimate and €5/€8/€10 warnings reported separately from capacity cost. Validate expiry across raw, archives, derived copies and logs. No hidden live calls. |
 | C27 · Reproducibility | P0. Repeat the same six-site scenario twice and compare independent inputs and expected decisions. Remove station evidence and inspect fault labels. | Reproducible inputs and results. Simulated power continues, labelled as simulated. Fault truth stays hidden. No synthetic observation enters live assessment. |
 
+## P0 · Station assignments
+
+| Case | Arrange and exercise | Required result |
+| --- | --- | --- |
+| C28 · Switch and replay | Change S01 from station A to B at 10:00. Supply distinct valid radiation readings at both stations. Deliver the slot ending 10:00 after the slot ending 10:05. Replay the original revision after a later reassignment. | The first interval uses A and the next uses B, regardless of arrival order. Evidence identifies each assignment revision. Replaying the original decisions reproduces both mappings. Revised evidence invalidates only affected summaries. |
+| C29 · Invalid mapping | Try an overlap, a five-minute gap, an unknown station, priority 2 and a change at 10:02 in separate candidate revisions. Also remove a mapping during an isolated read. | Reject each invalid revision before activation. An unresolved read signals a configuration error. Generation remains visible and the assessment cannot silently choose another station. |
+| C30 · Shared station | Assign S01 and S02 to the same primary for one slot. Supply 6 MW each, fresh temperature and radiation older than 15 minutes. A different station has fresh radiation. Query those two sites only. | One station sample per variable, two distinct site slots, 12 MW total, 1 MWh and 2/2 generation coverage. Preserve radiation age. Both solar assessments report insufficient current weather with no new warnings or automatic fallback. |
+
 ## Load protocol and evidence
 
 1. Replay the six-site trial with ten viewers, including 60 accepted reports in one minute. Use prior-period corrections to create bursts without adding demo sites. Then isolate 500 synthetic sites and viewers for one hour per path. Send 500 reports within five seconds at a five-minute boundary. Include cold start, synchronized reconnect, late correction and 500 distinct filters or grant sets. Stagger ordinary polling.

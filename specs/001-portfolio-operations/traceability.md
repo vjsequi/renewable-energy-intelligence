@@ -7,7 +7,7 @@ Follow a row from the requirement to its principal design section, one or more i
 | ID | Owner status | Design concern | Test cases | Tasks |
 | --- | --- | --- | --- | --- |
 | R1 | Confirmed | [Six pilot sites](data-model.md) | C01, C27 | T002, T003, T008 |
-| R2 | Confirmed | [Public weather and simulated output](contracts/events.md) | C10, C25, C27 | T003, T005, T008, T009, T038 |
+| R2 | Confirmed | [Public weather and simulated output](contracts/events.md) | C10, C25, C27, C28, C29, C30 | T003, T005, T008, T009, T011, T012, T038 |
 | R3 | Confirmed | [Five-minute cadence](contracts/events.md) | C01, C08 | T004, T008, T012 |
 | R4 | Confirmed | [Solar investigation](contracts/decisions.md) | C11, C12, C13 | T019, T020, T021, T022, T023 |
 | R5 | Confirmed | [Wind comparison](contracts/decisions.md) | C14, C15 | T024, T025, T026, T027, T028 |
@@ -27,18 +27,18 @@ Follow a row from the requirement to its principal design section, one or more i
 | R19 | Confirmed | [Site hour with gaps](data-model.md) | C07 | T012, T013 |
 | R20 | Confirmed | [Madrid day and clock changes](data-model.md) | C08, C15, C17 | T012, T026, T031 |
 | R21 | Confirmed | [Daily energy and backfill](data-model.md) | C07, C08 | T012, T013, T017 |
-| R22 | Confirmed | [Observation age](contracts/decisions.md) | C10, C22 | T005, T009, T018, T021 |
+| R22 | Confirmed | [Observation age](contracts/decisions.md) | C10, C22, C30 | T005, T009, T011, T012, T018, T021 |
 | R23 | Confirmed | [Weather cost and rights](research.md) | C25, C26 | T003, T038 |
-| R24 | Confirmed | [Pause new solar warnings](contracts/decisions.md) | C10, C12 | T018, T021, T022 |
+| R24 | Confirmed | [Pause new solar warnings](contracts/decisions.md) | C10, C12, C29, C30 | T005, T011, T012, T018, T021, T022 |
 | R25 | Proposed | [Pending reassessment](contracts/decisions.md) | C12 | T019, T021, T022 |
 | R26 | Proposed | [Expected power](contracts/decisions.md) | C11 | T019, T021 |
 | R27 | Proposed | [Open, rank and clear](contracts/decisions.md) | C11, C12 | T019, T021, T022, T023 |
 | R28 | Proposed | [Solar exclusions](contracts/decisions.md) | C12, C13, C27 | T008, T019, T021 |
-| R29 | Proposed | [Revised warning history](contracts/decisions.md) | C13 | T015, T021, T023 |
+| R29 | Proposed | [Revised warning history](contracts/decisions.md) | C13, C28 | T005, T011, T012, T015, T017, T021, T023 |
 | R30 | Proposed | [Fictional inspection](contracts/decisions.md) | C14, C15 | T024, T026, T027 |
 | R31 | Proposed | [Inclusive limits](contracts/decisions.md) | C14 | T024, T026 |
 | R32 | Proposed | [Comparison history](contracts/decisions.md) | C14, C15 | T025, T027, T028 |
-| R33 | Proposed | [Source suitability](research.md) | C25, C27 | T003, T005, T009, T038 |
+| R33 | Proposed | [Source suitability](research.md) | C25, C27, C28, C29 | T003, T005, T009, T011, T012, T038 |
 | R34 | Proposed | [Forecast age](contracts/decisions.md) | C15, C16 | T005, T009, T026, T031 |
 | R35 | Proposed | [Frozen 16:00 estimate](contracts/decisions.md) | C16, C17 | T029, T031, T034 |
 | R36 | Proposed | [Projection and sensitivities](contracts/decisions.md) | C17 | T029, T031, T032 |
@@ -69,4 +69,4 @@ Follow a row from the requirement to its principal design section, one or more i
 
 ## Contract handoff
 
-The [field dictionary](data-model.md) is authoritative for constraints. [Tasks](tasks.md) cite each field at its implementing task. Site configuration maps to T003, receipts to T007, generation and outages to T008, observations and forecasts to T009, slots to T012, grants to T014, evidence to T015, summaries to T017, warnings to T021, windows to T026 and outlooks to T031.
+The [field dictionary](data-model.md) is authoritative for constraints. [Tasks](tasks.md) cite each field at its implementing task. Site configuration maps to T003, receipts to T007, generation and outages to T008, observations and forecasts to T009, station dimension and versioned assignments to T011, slots and aligned weather to T012, grants to T014, evidence to T015, summaries to T017, warnings to T021, windows to T026 and outlooks to T031.
