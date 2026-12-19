@@ -83,7 +83,7 @@
 
 ## Anomaly detection
 
-**Priority P0.** R52 confirms both detectors, separate history and the [frozen sensor defaults](contracts/decisions.md#anomaly-detection). Use the defaults unless a case overrides one parameter. Confidence is lower at zero and rated power. The default meter recovery count is one. For a higher recovery count, each consecutive eligible reading must differ from the original frozen value. The solar underperformance settings and weather and outage eligibility remain proposals. Use S01 at 10 MW in daylight, one primary assignment and a fresh observation for each slot. Keep simulator labels hidden. Check both direct and cached paths against the same revision.
+**Priority P0.** R52 confirms both detectors, separate history and the [frozen sensor defaults](contracts/decisions.md#anomaly-detection). Use the defaults unless a case overrides one parameter. Confidence is lower at zero and rated power. The default meter recovery count is one. For a higher recovery count, each consecutive eligible reading must differ from the original frozen value. Solar recovery and weather and outage eligibility remain proposals. Use S01 at 10 MW in daylight, one primary assignment and a fresh observation for each slot. Keep simulator labels hidden. Check both direct and cached paths against the same revision.
 
 | Case | Arrange and exercise | Required result |
 | --- | --- | --- |
@@ -101,12 +101,21 @@ During qualification compare detections with hidden fault labels, including legi
 
 ## Solar performance factor
 
-**Priority P0.** R26 confirms the 0.85 default and separate overrides per solar plant. The bounds, version selection, solar warning thresholds and forecast treatment below are D1 proposals. Use fictional factors for these checks only.
+**Priority P0.** R26 confirms the 0.85 default and separate overrides per solar plant. The factor bounds, version selection and forecast treatment below are D1 proposals. Use fictional factors for these checks only.
 
 | Case | Arrange and exercise | Required result |
 | --- | --- | --- |
-| C43 · Per-plant benchmark | Start clear. Repeat C11 with S01 at 5.44 MW under 800 W/m² for three slots. First omit the override, then run separately with S01 set to 0.80. Leave S02 at its default under 600 W/m². Compare the three channels. Try 0, −0.1 and 1.1 as explicit overrides. | S01 expects 6.8 MW at 0.85 and 6.4 MW at 0.80. Only the 20% shortfall opens on slot three under proposed R27. The other shortfall is 15%. Show the applied factor. Both runs yield 1.36 MWh and 3/3 for S01. S02 still expects 6.12 MW. Reject invalid overrides before activation. |
+| C43 · Per-plant benchmark | Start clear. Repeat C11 with S01 at 5.44 MW under 800 W/m² for three slots. First omit the override, then run separately with S01 set to 0.80. Leave S02 at its default under 600 W/m². Compare the three channels. Try 0, −0.1 and 1.1 as explicit overrides. | S01 expects 6.8 MW at 0.85 and 6.4 MW at 0.80. Only the 20% shortfall opens on slot three under the R27 defaults. The other shortfall is 15%. Show the applied factor. Both runs yield 1.36 MWh and 3/3 for S01. S02 still expects 6.12 MW. Reject invalid overrides before activation. |
 | C44 · Effective time and replay | Set S01 to 0.80 from 10:30, previously 0.85. Deliver the slot ending 10:30 after the one ending 10:35 at 800 W/m². Replay both after a later update. Separately freeze a 10:00–11:00 daylight forecast with 800 W/m² throughout, no outage and only 0.85 known by cutoff. Add the 10:30 change after cutoff and recompute the latest estimate. | The two slots use 0.85 and 0.80 respectively, including on replay. The frozen hour stays at 6.8 MWh. Under proposed R36 the new estimate gives 0.5 × 6.8 + 0.5 × 6.4 = 6.6 MWh. Preserve both revisions. |
+
+## Solar warning detection
+
+**Priority P0.** Test the [R26–R27 opening settings](contracts/decisions.md#solar-detection-settings) independently of the proposed recovery rule. Start each run clear. Use S01 at 10 MW, a fixture factor of 0.80, daylight, fresh radiation, no outage and consecutive five-minute intervals.
+
+| Case | Arrange and exercise | Required result |
+| --- | --- | --- |
+| C45 · Exact boundaries | Supply 125 W/m² and 0.8 MW per slot. Retry the second slot before the third. In separate runs change only the middle slot to 124.99 W/m² with 0.79 MW, or keep 125 W/m² and use 0.8001 MW. | The baseline expects 1 MW, exactly 10% of rating, with a 20% shortfall. No warning after two slots or the retry. Open once after three. In the variants, 0.99992 MW expected falls below the floor despite a qualifying shortfall, and 0.8001 MW gives only 19.99% shortfall. Each breaks the sequence even if rounded for display. |
+| C46 · Independent overrides | Repeat the C45 baseline with only the minimum expected fraction raised to 0.11, then only the opening shortfall fraction raised to 0.21, then only the count raised to four. Replay the original revision. Test zero counts, fractional counts and fractions outside the proposed bounds. | Neither percentage override permits opening. With four required, open only after 20 minutes. The original revision still opens after 15 minutes. Solar recovery settings and the frozen sensor configuration remain unchanged. Reject invalid configurations before activation. |
 
 ## Load protocol and evidence
 

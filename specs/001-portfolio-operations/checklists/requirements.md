@@ -33,7 +33,7 @@ Unchecked items retain the discovery record. B1 proposes answers. Validate them 
 - [ ] Decide how to handle an existing solar warning when observations become outdated.
 - [ ] Define freshness targets for forecasts.
 - [ ] Verify provider coverage, publication delay, permitted use, attribution and costs across the six sites.
-- [ ] Confirm solar investigation criteria and the treatment of planned outages.
+- [ ] Confirm solar recovery, ranking, remaining eligibility conditions and treatment of planned outages.
 - [ ] Confirm wind task, duration, constraints and forecast revisions.
 - [ ] Define forecast issue time, energy intervals, coverage and accuracy measurement.
 - [ ] Agree on role visibility, interfaces and operating limits.
@@ -45,7 +45,8 @@ Unchecked items retain the discovery record. B1 proposes answers. Validate them 
 - [x] R50 · Owner confirmed dbt and MetricFlow in [issue #1](https://github.com/vjsequi/renewable-energy-intelligence/issues/1).
 - [x] R51 · Owner confirmed six pilot sites, design for 500 sites and at least 500 concurrent viewers. Coverage follows active assignments.
 - [x] The owner approved [H3 and ADRs 0003–0006](https://github.com/vjsequi/renewable-energy-intelligence/issues/5#issuecomment-7865844523) for detailed design on 19 December 2026.
-- [x] R26 · Owner confirmed a default solar performance factor of 0.85, configurable separately for each plant. The other R26 conditions remain open.
+- [x] R26 · Owner confirmed a default solar performance factor of 0.85, configurable separately for each plant. The daylight check and display details remain open.
+- [x] R26–R27 · Owner confirmed the configurable 10% minimum expected share of capacity, 20% shortfall and three consecutive readings. Both percentage comparisons include equality.
 - [x] R52 · During D1 review the owner selected a separate BigQuery anomaly history table and configurable dbt rules for solar underperformance and frozen sensors. Valid readings still count.
 - [x] R52 · Owner confirmed two independently configurable [frozen sensor opening thresholds](../contracts/decisions.md#anomaly-detection). Require six identical consecutive five-minute readings (30 minutes) and a solar radiation range of at least 200 W/m² in that window.
 - [x] R52 · Retain detection at zero and rated capacity with lower confidence in the suspected sensor fault. Assess underperformance independently.

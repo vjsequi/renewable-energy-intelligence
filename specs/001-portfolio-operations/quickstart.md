@@ -25,7 +25,7 @@ Expect the feature directory and available documents including `tasks.md`. Revie
 
 ## Solar underperformance walkthrough
 
-Under the [proposed R25–R29 rules](contracts/decisions.md), assume daylight, no planned outage and a fresh primary station observation of 800 W/m² for each five-minute interval. For a 10 MW site with the approved default performance factor, expected output is 10 × 800 ÷ 1,000 × 0.85 = 6.8 MW. Compare the shortfall against this weather benchmark. Recalculate it for every slot.
+Use the [approved solar detection defaults](contracts/decisions.md#solar-detection-settings) and the proposed recovery rule. Assume daylight, no planned outage and a fresh primary station observation of 800 W/m² for each five-minute interval. For a 10 MW site with the approved default performance factor, expected output is 10 × 800 ÷ 1,000 × 0.85 = 6.8 MW. Compare the shortfall against this weather benchmark. Recalculate it for every slot.
 
 | Interval ending in Madrid | Actual MW | Shortfall | Operator view |
 | --- | ---: | ---: | --- |
@@ -38,7 +38,7 @@ Under the [proposed R25–R29 rules](contracts/decisions.md), assume daylight, n
 
 Try the same 5.44 MW with 640 W/m². The benchmark drops to 5.44 MW, so the shortfall is zero. A change in sunlight can explain a change in production. A warning prompts investigation and leaves measured energy and coverage intact.
 
-Now vary only the plant's factor. At 800 W/m² a hypothetical override of 0.80 gives 6.4 MW expected. With the same 5.44 MW actual, the shortfall is 15% instead of 20%. Starting clear, three such readings would leave the site clear under proposed R27. The reported production is unchanged.
+Now vary only the plant's factor. At 800 W/m² a hypothetical override of 0.80 gives 6.4 MW expected. With the same 5.44 MW actual, the shortfall is 15% instead of 20%. Starting clear, three such readings would leave the site clear under the R27 opening defaults. The reported production is unchanged.
 
 ## Independent numerical cross-check
 

@@ -5,17 +5,19 @@ Branch `codex/001-portfolio-lld` · Feature `001-portfolio-operations` · [Requi
 
 The pilot answers three questions. Which solar plant needs investigation? Which wind maintenance windows deserve a closer look? How many MWh are expected tomorrow? All three answers must be reproducible for a given scope, time and revision.
 
-**Decision boundary.** H3 and ADRs 0003–0006 are approved. R25–R49 remain proposals except for the confirmed performance factor in R26. D1 uses them for worked cases and marks the assumptions below. Neither approval of H3 nor inclusion in a test grants permission to implement. Review the affected business rules, contracts, test plan and task selection first.
+**Decision boundary.** H3 and ADRs 0003–0006 are approved. Within R25–R49, the R26 factor and minimum expected output and the R27 opening defaults are confirmed. The remaining settings are proposals. D1 uses them for worked cases and marks the assumptions below. Neither approval of H3 nor inclusion in a test grants permission to implement. Review the affected business rules, contracts, test plan and task selection first.
 
 ## Owner decisions during D1 review · 19 December 2026
 
 The project owner selected lightweight intake with downstream duplicate resolution and ordering, long-format weather staging with wide analytical views, and a [weather station dimension and versioned bridge](data-model.md#station-assignments). Each active pilot site has one primary station. Automatic fallback is disabled. The owner also accepted [backward-compatible schema evolution](contracts/events.md#schema-evolution) with concurrent versions during migration. The detailed timing, rollout and validation rules remain part of the D1 draft.
 
-The owner agreed to [quarantine invalid records in BigQuery](contracts/events.md#data-quarantine), retain the original input and continue processing valid records. Individual validation rules and the proposed solar underperformance thresholds remain under review.
+The owner agreed to [quarantine invalid records in BigQuery](contracts/events.md#data-quarantine), retain the original input and continue processing valid records. Individual validation rules remain under review.
 
 The project owner confirmed R52 during this review. Use configurable dbt rules for solar underperformance and suspected frozen sensors, with a separate [BigQuery anomaly history](data-model.md#physical-organization-in-bigquery). Keep valid readings in all production metrics. The owner approved three independently configurable [frozen sensor defaults](contracts/decisions.md#anomaly-detection). Require six identical consecutive five-minute readings (30 minutes) and a solar radiation range of at least 200 W/m² over the same window. Resolve the warning on the first eligible reading that differs from the frozen value by default. If more than one reading is required, count consecutive eligible readings that each differ from the original frozen value. The recovery count is independent of the solar underperformance rule. The owner confirmed that readings at zero or rated capacity remain eligible. Report lower confidence in a suspected sensor fault at those two values.
 
-For R26, the owner approved **0.85 as the default performance factor for each solar plant**, with independent overrides. The [site configuration](data-model.md#logical-entities) and [worked examples](test-plan.md#solar-performance-factor) show how D1 proposes to preserve historical results when a plant's factor changes. The solar warning thresholds remain proposals.
+For R26, the owner approved **0.85 as the default performance factor for each solar plant**, with independent overrides. The [site configuration](data-model.md#logical-entities) and [worked examples](test-plan.md#solar-performance-factor) show how D1 proposes to preserve historical results when a plant's factor changes.
+
+The owner approved three independently configurable [solar detection settings](contracts/decisions.md#solar-detection-settings). Expected power must reach 10% of rated capacity and actual output must fall at least 20% below expected for three consecutive five-minute intervals. The 15-minute duration follows from the count. Recovery and ranking remain under review.
 
 ## Review map
 
