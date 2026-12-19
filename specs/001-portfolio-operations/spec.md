@@ -1,12 +1,20 @@
 # Renewable energy portfolio operations
 
-**Requirements discovery · 18 December 2026**  
+**B1 plus R50 and R51 · 19 December 2026 · H3 approved · detailed design under review**
+[Decision record](https://github.com/vjsequi/renewable-energy-intelligence/issues/5#issuecomment-7865844523) · [Architecture](architecture.md) · [D1 design](plan.md) · [Traceability](traceability.md)
+
 [Portfolio issue](https://github.com/vjsequi/renewable-energy-intelligence/issues/1) · [Review checklist](checklists/requirements.md)
 
 The first version covers six fictional generating sites in mainland Spain. Public weather
 observations and forecasts provide context for simulated generation. Operators need to
 understand an unexpected drop in output, compare possible work periods and estimate tomorrow's
 energy supply. These three decisions are in scope. Their detailed rules are still under review.
+
+## Reading this revision
+
+The project owner confirmed **R1–R24 and R50–R51**. **R25–R49 are proposals** used to exercise the detailed design. R51 takes precedence over R45 for capacity and defines the authorized coverage denominator. Six remains the pilot portfolio size. Examples are review material. Approval of the architecture leaves those examples, proposals and D1 open.
+
+The [18 December baseline](https://github.com/vjsequi/renewable-energy-intelligence/blob/17a5bf240b8970935f1a72e04e0250013a7fa483/specs/001-portfolio-operations/spec.md) preserves the original review. The clarification notes and early examples below reflect that session. The B1 sections give the later candidate answers. The test plan and independent checks are required before the relevant delivery gates.
 
 ## Clarifications
 
@@ -36,7 +44,9 @@ energy supply. These three decisions are in scope. Their detailed rules are stil
 
 ## User scenarios and testing
 
-### Solar operations · [Issue 2](https://github.com/vjsequi/renewable-energy-intelligence/issues/2)
+All three outcomes are required for the pilot. Proposed delivery order is US1 (P1), US2 (P2), US3 (P3). Each can be demonstrated independently on the common portfolio model.
+
+### US1 · Solar operations · [Issue 2](https://github.com/vjsequi/renewable-energy-intelligence/issues/2)
 
 A solar operations manager needs to decide which plants warrant investigation. A fall
 in production can have different explanations. Compare the reported output with what the
@@ -44,20 +54,20 @@ weather would lead the manager to expect. If the weather is outdated, apply R24 
 
 **Example for review.** Two similar plants report lower output. One saw a corresponding
 fall in sunlight. At the other, sunlight stayed steady. The manager can identify the
-second site as a candidate for investigation and see the evidence. The threshold and
-required duration of the shortfall are undecided.
+second site as a candidate for investigation and see the evidence. R26–R28 propose a benchmark, threshold,
+duration and exclusions for review.
 
-### Wind maintenance · [Issue 3](https://github.com/vjsequi/renewable-energy-intelligence/issues/3)
+### US2 · Wind maintenance · [Issue 3](https://github.com/vjsequi/renewable-energy-intelligence/issues/3)
 
 A wind farm planner needs to compare forecast periods for a maintenance task. The decision
 is which period to examine further. The simulation does not authorize field work.
 
 **Example for review.** Of two proposed periods, one exceeds an agreed limit partway
 through the task. The other meets every agreed condition for the full duration. The planner
-can distinguish these periods and identify what interrupted the first. The task, duration,
-forecast horizon and limits need agreement.
+can distinguish these periods and identify what interrupted the first. See R30–R32 and R34 for the
+proposed task, duration, forecast horizon, limits and revisions.
 
-### Portfolio outlook · [Issue 4](https://github.com/vjsequi/renewable-energy-intelligence/issues/4)
+### US3 · Portfolio outlook · [Issue 4](https://github.com/vjsequi/renewable-energy-intelligence/issues/4)
 
 A portfolio manager needs an estimate of tomorrow's energy generation and the contributions
 from solar and wind. The manager must be able to tell when the estimate was issued.
@@ -65,14 +75,16 @@ The forecast covers the next local calendar day in Europe/Madrid under R20.
 
 **Example for review.** For the same forecast issue time, reporting period and complete
 portfolio, 40 megawatt-hours (MWh) from solar and 60 MWh from wind total 100 MWh.
-The forecast cutoff, treatment of partial coverage and accuracy measure are open.
+R34–R38 propose a cutoff, partial-coverage policy and accuracy measures for review.
 
-### Edge cases to resolve
+### Edge cases under review · proposed answers in R25 and R32
 
 A solar warning might already be open when the weather observation becomes outdated.
 A forecast might change while the planner is reviewing it.
 
 ## Requirements
+
+Read R12 with R14 for receipt order and R11 for retries. R17 supplies the no-history case for R8 and R16. The confirmed regression examples use the entire six-site portfolio. Apply R51 to narrower assignments and to capacity scenarios.
 
 | ID | Confirmed scope |
 | --- | --- |
@@ -101,11 +113,65 @@ A forecast might change while the planner is reviewing it.
 | R23 | Prefer free weather APIs for observations and forecasts. Consider a paid option only if it is extremely inexpensive. No paid service or spending limit has been approved. |
 | R24 | When a solar site’s weather observation is more than 15 minutes old, pause new weather-based underperformance warnings for that site. Keep generation visible and show “Insufficient current weather data” for the performance assessment across the dashboard, chatbot and MCP. Resume the assessment when a current observation arrives. |
 
-### Project direction
+### Confirmed amendments
 
-Use streaming ingestion and transformation on Google Cloud Platform. Shared metric definitions
-should serve a dashboard, conversational analytics and a Model Context Protocol (MCP) server.
-Access rules and forecast freshness targets remain open. R22 defines how to label an observation. Publication delays can leave periods without current observations.
+**R50 · Technology amendment confirmed by the owner · 19 December 2026**
+Use dbt for transformations and MetricFlow for shared metrics on Google Cloud. The owner approved BigQuery as the execution engine in [H3](https://github.com/vjsequi/renewable-energy-intelligence/issues/5#issuecomment-7865844523).
+
+**Acceptance example.** A five-minute interval at 4.2 MW contributes 0.350 MWh. A correction to 3.9 MW changes it to 0.325 MWh with one interval counted. Verify a common dbt model and MetricFlow definition, matching versions and authorized results on the dashboard, in chat and via MCP.
+
+**R51 · Confirmed build scope and design capacity · 19 December 2026**
+
+- **Build exactly six fictional sites** in mainland Spain, three solar and three wind. Only these six appear in the demo, generate operational readings and use public weather feeds. Retain the ten-viewer scenario in R45 for regression testing.
+- **Design for 500 sites and 500+ concurrent dashboard users.** The owner confirmed 500 sites as a design requirement. Treat 500 simultaneous users as a baseline with room to grow. Site counts, permissions and coverage must come from configuration and active assignments. Adding sites must preserve the data model, metric definitions and client contracts.
+
+**Proposed capacity check.** Use isolated synthetic traffic for 500 site identities, separate from the six-site dataset and live weather APIs. Start with 500 active dashboards, then increase concurrency above 500 and record the highest tested level that meets the targets. Receive 500 reports on one five-minute boundary, including a run where they all arrive within five seconds. Test shared overview requests, restricted operator views and distinct filters. Include a 500-client reconnect and corrections to older hours. Preserve R7 for each valid report and measure the proposed R45 response targets separately. Probe chat and MCP alongside the dashboards. No permission can widen on a cache hit.
+
+**Coverage.** Use the sites active for the selected interval and permitted for the caller. For example, a manager with one late site sees 499 of 500 and a partial total. An operator assigned ten sites including the late one sees 9 of 10. Restoring the same interval yields 500 of 500 and 10 of 10. An operator outside the affected group sees no unauthorized name or value. Keep the existing six-site examples for the pilot.
+
+The proposed €10 monthly target applies to the limited demo. Price sustained usage and the capacity test separately before any spending. The request changes the design target only.
+
+### B1 proposals · R25–R49
+
+#### Solar investigations · #2
+
+- **R25 · Existing warnings.** Keep an open warning visible as **Pending reassessment** when weather or generation becomes unusable. Show its last assessment time. Resume automatically with current evidence. A data gap alone can never clear it.
+- **R26 · Expected output.** Use a simple daylight benchmark for fictional sites. Expected MW = rated MW × observed solar radiation in W/m² ÷ 1,000 × 0.85, capped at rated MW. Compare only in daylight when expected power is at least 10% of capacity. Show the benchmark and its inputs.
+- **R27 · Open and clear.** Open one warning per site after **three consecutive five-minute readings at least 20% below expected**. Rank by current percentage shortfall, then duration. Clear after two consecutive readings less than 10% below expected. Between these thresholds retain the current state.
+- **R28 · Gaps and exceptions.** A measured zero counts. Missing output, darkness, low expected output, invalid or outdated weather and scheduled outages interrupt consecutive readings. Show the reason. Keep previous warnings pending until reassessment. A fresh assessment either restores an active warning or applies R27 recovery. Use observations available by evaluation time, never a forecast in place of an observation.
+- **R29 · History.** Use the latest eligible observation at or before the interval end. A later correction updates the affected history and derived state with a revision note. Retain what operators originally saw and suppress duplicate warnings during replay. Show warnings in the product only.
+
+#### Wind planning · #3
+
+- **R30 · Planning task.** Compare three-hour windows for a fictional ground inspection over the next 48 elapsed hours, beginning on whole hours. Rank uninterrupted candidates by lowest peak gust, then earliest start. Show local start, end and forecast age.
+- **R31 · Illustrative filters.** For all three hours require forecast wind at 10 m ≤ 8 m/s, gusts ≤ 12 m/s and precipitation ≤ 0.5 mm in each hour. Show the first failing hour and reason. These are synthetic demo filters only. No safety assessment, site access decision or work authorization.
+- **R32 · Evidence and revisions.** A missing or stale input makes a window **Unknown**. List no candidate if none qualifies. Show how close each candidate comes to the limits. Keep an open comparison on its original forecast, signal a newer version and show changes on refresh. Preserve previous comparisons.
+
+#### Weather and tomorrow’s energy · #1 and #4
+
+- **R33 · Locations and cost.** Start with six fictional sites near public stations in mainland Galicia. Target €0 for weather APIs. Require attribution, permitted use and a seven-day coverage check for each site. During daylight target current observations at 60% or more of five-minute checks, and usable forecasts at 95% of hourly checks. If a source falls short, change the source or location and retest before considering any paid option.
+- **R34 · Freshness.** Keep the 15-minute observation rule. Look for new forecasts hourly. Show source, forecast issue time when available, retrieval time and period covered. For live planning use forecasts through six hours of age. Use the first retrieval of a distinct forecast as a labelled fallback when issue time is unknown. A repeat download never refreshes its age.
+- **R35 · Daily snapshot.** At **16:00 Europe/Madrid** freeze the next local day’s estimate using only forecasts already available then. Show hourly and daily MWh by site, solar, wind and portfolio. Keep later estimates separate. Preserve the original for evaluation, even on 23- or 25-hour days.
+- **R36 · Projection.** Use forecast solar radiation with the solar benchmark and a documented synthetic power curve with forecast hub-height wind for wind farms. Cap each site at rated output. Apply known planned outages. Include a lower and higher sensitivity case using ±20% sunlight and ±10% wind speed. Label scenarios as illustrations, without probability claims.
+- **R37 · Missing forecast inputs.** Sum eligible site-hours only. Show **Partial**, missing sites and hours, and coverage against the day’s expected site-hours. With no eligible inputs show **Unavailable**. Never fill gaps with zero, future forecasts or observed weather.
+- **R38 · Accuracy.** Compare the frozen estimate with complete simulated production. Report mean absolute error and signed bias in MWh for the last 30 completed local days, by technology and portfolio. Show eligible days and exclusions. Compare with the last complete local day before the forecast was issued, matching local hours, on common eligible days. Report results even when the simple comparison performs better.
+
+#### Product and data rules · #1
+
+- **R39 · Simulation.** Use a repeatable six-site scenario with normal operation, cloudy weather, faults, planned outages, delayed reports, duplicates and corrections. Label simulated output, station observations, forecasts and estimates separately. Keep known simulated faults hidden from the detection rules.
+- **R40 · Dashboard.** Provide an overview and a site view with current power, energy, coverage, freshness, warnings, candidate windows and forecast accuracy. Default to today and allow a date range and site filters. Make status understandable without color and navigable by keyboard.
+- **R41 · Chat and MCP.** Offer the same read-only questions about output, anomalies, maintenance windows and forecasts through chat and the Model Context Protocol. Return values with units, time zone, coverage, source and version. Ask for clarification or say when evidence is insufficient. No arbitrary queries, writes or autonomous actions.
+- **R42 · Access.** Require sign-in. Solar and wind operators see their assigned sites and relevant decisions. Portfolio managers see all six. Owners manage permissions. Enforce the same restrictions on totals, site names, chat and MCP. Keep all project resources private.
+- **R43 · Data quality.** Count valid zero readings. Isolate unknown sites, invalid times, off-grid timestamps, negative values and output above capacity with a reason. Repeated clock hours must be unambiguous. Preserve original receipt order during replay. Display **Awaiting report** during the two-minute grace period. With no readings, show **No data** for an hour or day.
+- **R44 · Consistency.** Use one set of definitions for the three interfaces. For the same user, filters and data version, values and statuses must match. Round only for display. Show times in Europe/Madrid and distinguish repeated hours by their offset.
+
+#### Operating limits and acceptance · #1
+
+- **R45 · Scale and speed · pilot profile, expanded by R51.** Support six reports per five minutes, bursts of 60 reports per minute and 10 simultaneous viewers. Preserve the 60-second receipt-to-availability rule for every valid report in normal operation. Target 95% of dashboard and MCP reads within 3 seconds and chat replies within 10 seconds.
+- **R46 · Recovery.** Target 99% monthly read availability during the pilot. Flag processing delays, source outages, rejected records and missed cutoffs. Restore service within one hour after a recoverable interruption and support replay of at least 24 hours without losing accepted readings or double counting.
+- **R47 · Retention.** Keep site readings, revisions, forecast snapshots and decision evidence for 13 months where permitted. Keep technical logs for 30 days. Exclude credentials, raw chat text and personal data from analytics. Show the date of any retention limit.
+- **R48 · Cost and release.** Design toward **€10 per month or less** for the GCP demo with warnings at 50%, 80% and 100%. This is a planning target only. No purchase, deployment, public release or access change is authorized. Review actual pricing, usage rights and confidentiality before any release.
+- **R49 · Proof of value.** Require independently checked scenarios for all three workflows, daylight changes, replay, access isolation and matching results across interfaces. Retain evidence and failures. Review design before building. Reopen the relevant requirement if any finding changes the intended outcome.
 
 ## Success criteria
 
@@ -148,9 +214,31 @@ at 10:06:13, the report misses the target.
 
 **R24 · Example for review.** At 10:16, Solar 01 has a current generation reading of 3.9 MW. Its latest sunlight observation is from 10:00. Show 3.9 MW, keep the 10:00 observation visible as “Outdated” and display “Insufficient current weather data”. Issue no new weather-based warning for Solar 01. At 10:18, a sunlight observation timestamped 10:10 arrives. It is eight minutes old, so assessment resumes.
 
-For each decision above, agree on the observable result, an exception and a measurable target.
-Keep the examples labelled as drafts until accepted. No architecture or implementation decision
-has been made.
+## Additional examples for review
+
+### Solar · #2 · R22, R24–R29
+
+- At a fictional 10 MW plant, radiation of 800 W/m² gives 6.8 MW expected. Output of 5.44 MW is exactly 20% below expected. Open on the third consecutive eligible reading. A second 10 MW plant with 640 W/m² and the same 5.44 MW is on target.
+- A warning is open at 10:15. The last weather reading is from 10:00. At 10:15:01 retain it as **Pending reassessment** and show the R24 message. No further decline can create a second warning. A pending warning with one eligible recovery reading remains visible until the second. With expected output still 6.8 MW, two consecutive fresh readings of 6.2 MW clear it. Exactly 6.12 MW is a 10% deficit and does not count toward recovery.
+- With missing generation show R8. When the sun is down, a planned outage applies or expected output falls below 10% of rating, show the reason for exclusion. A valid daylight zero at high expected output qualifies as a shortfall. Keep the site’s generation history even when its weather is unusable.
+
+### Wind · #3 · R30–R34
+
+- For a three-hour comparison, winds of 7, 8 and 6 m/s, gusts of 10, 12 and 11 m/s and 0.2, 0.5 and 0 mm of rain qualify under the fictional filters. An hour with a 13 m/s gust disqualifies the window. Missing required data yields **Unknown** and no candidate. Display known violations even if another field is unknown.
+- An open comparison uses version A. Version B crosses a limit. Mark the comparison as superseded, retain A with its time and show the changed hour on refresh. At more than six hours of forecast age, stop presenting its windows as current. Three elapsed hours can have different local clock labels on a clock-change day.
+- Treat every result as a simulated comparison. Never issue a go-ahead, create a work order or present thresholds as equipment limits. Real field planning and automated intervention are outside scope.
+
+### Tomorrow’s production · #4 · R20, R33–R38
+
+- At 16:00 Madrid time, use only eligible forecast versions known by the cutoff. A 15:55 issue first received at 16:01 is excluded. Show the issue and retrieval times separately. With no reliable issue time, label first seen time and the uncertainty about model age. At exactly six hours the run is eligible.
+- A complete forecast of 40 MWh solar and 60 MWh wind gives 100 MWh. If one site-hour is missing on a 23-hour day, show 137 of 138 site-hours and **Partial**. Revisions update the latest outlook separately. A missed cutoff can only be reconstructed from evidence already available then. Otherwise show **Unavailable**.
+- For complete days with forecasts of 100 and 120 MWh against actual simulated totals of 90 and 125 MWh, mean absolute error is 7.5 MWh and average forecast minus actual is +2.5 MWh. List two eligible days. Never score a partial day as zero. For the comparison baseline exclude days without a full set of matching local hours, including mismatched clock changes. A corrected actual can revise the score with an audit entry, never the forecast.
+
+### Shared experience · R1–R24, R39–R49
+
+- Six fictional sites report 72 distinct measurements in a complete elapsed hour. A retry has no additional energy effect. A correction for an existing interval changes that interval, its aggregates and its history. Replaying the same evidence preserves results. Rejection of a bad report cannot hide a subsequent missing interval.
+- A signed-in solar viewer assigned two sites asks for the portfolio. Each interface either labels the two-site result with its exact scope or denies an all-site request. The result reveals no other site, warning, count or aggregate. Grant management belongs to the owner. The three business interfaces are read-only.
+- The small pilot trial includes ten viewers, a 60-report minute and a delayed source. Every accepted normal report must be readable through all three channels within 60 seconds of first receipt. A gap in data is distinct from service downtime. An interrupted consumer must resume without double counting. Report observed durations, failures and any missed objective. No performance, cost or recovery target has been proven by this requirements review.
 
 ### Weather source check · 18 December 2026
 
@@ -160,10 +248,25 @@ Station data provided by MeteoGalicia and the Consellería de Medio Ambiente e C
 
 [Open-Meteo](https://open-meteo.com/en/pricing) offers a free non-commercial forecast tier. Its [current conditions](https://open-meteo.com/en/docs) come from weather models and must remain distinct from station measurements. Provider selection remains open.
 
-## Assumptions and open decisions
+## Pilot data and source checks
 
-- What should happen to an existing solar underperformance warning when the weather observation becomes outdated?
-- Define freshness targets for forecasts.
-- Check free sources for coverage, observation age, required variables, permitted use and attribution at all six sites. Estimate the monthly cost before considering any paid option.
-- Agree on access, retention, outage recovery, cost limits and the scope of each interface.
-- Review requirements before starting high-level design.
+The site names and capacities below are fictional. The station identifiers refer to nearby weather sources and imply no relationship with an operating plant. The sites remain in mainland Spain.
+
+| Site | Type | Rating | Candidate station | Station ID |
+| --- | --- | ---: | --- | ---: |
+| Solar 01 | Solar | 10 MW | Xinzo | 19027 |
+| Solar 02 | Solar | 12 MW | Ourense-Estacións | 10155 |
+| Solar 03 | Solar | 8 MW | Bóveda | 10099 |
+| Wind 01 | Wind | 20 MW | Camariñas | 10800 |
+| Wind 02 | Wind | 24 MW | Corrubedo | 10049 |
+| Wind 03 | Wind | 16 MW | Foz | 10103 |
+
+**Evidence from a single check** on 19 December 2026 at 00:02:17 Madrid time. All six candidates returned original valid station readings of global solar radiation, temperature, 10 m wind speed and gusts. Each observation was about 12 minutes old. Earlier samples included a period when every station was outdated. A nighttime response cannot establish daylight coverage. See the [station catalogue](https://servizos.meteogalicia.gal/mgrss/observacion/listaEstacionsMeteo.action), [observations](https://servizos.meteogalicia.gal/mgrss/observacion/ultimos10minEstacionsMeteo.action) and [field definitions](https://www.meteogalicia.gal/datosred/infoweb/meteo/docs/rss/JSON_ultimos10min_es.pdf). Station data provided by MeteoGalicia and the Consellería de Medio Ambiente e Cambio Climático da Xunta de Galicia under the [published terms](https://www.meteogalicia.gal/web/aviso-legal?request_locale=gl).
+
+**Qualification before live use** under R33. For seven full local days, count the five-minute daylight slots with all required current measurements and the hourly forecast checks that have complete required variables and horizon. Count failures in the denominator. Report each site separately. A station shortfall cannot be cured by relabelling model data as observations or extending R22. Verify attribution, redistribution, retention rights and the applicable [forecast terms](https://open-meteo.com/en/terms) before adoption. The [forecast documentation](https://open-meteo.com/en/docs) distinguishes variables and averaging periods. No provider commitment or paid access is assumed.
+
+## Remaining decisions
+
+- Review the B1 settings and their exceptions with the business owner. Retain the six-site regression even when qualifying the 500-site design.
+- Establish source rights and suitability, operating limits, and cost evidence before live use. No provider or spending is authorized.
+- Review D1 contracts, test expectations and task scope separately before any implementation.

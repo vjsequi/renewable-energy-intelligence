@@ -1,6 +1,6 @@
 # Portfolio requirements review
 
-[Specification](../spec.md) · Discovery in progress
+[Specification](../spec.md) · H3 approved · D1 in review
 
 ## Confirmed scope
 
@@ -26,7 +26,9 @@
 - [x] R23 · Prioritize free weather APIs and limit consideration of paid options to very low costs.
 - [x] R24 · Keep generation visible and pause new weather-based solar warnings until current observations return.
 
-## Before design
+## Discovery questions carried forward
+
+Unchecked items retain the discovery record. B1 proposes answers. Validate them separately from the owner’s [H3 decision](https://github.com/vjsequi/renewable-energy-intelligence/issues/5#issuecomment-7865844523).
 
 - [ ] Decide how to handle an existing solar warning when observations become outdated.
 - [ ] Define freshness targets for forecasts.
@@ -36,6 +38,13 @@
 - [ ] Define forecast issue time, energy intervals, coverage and accuracy measurement.
 - [ ] Agree on role visibility, interfaces and operating limits.
 - [ ] Validate normal and exceptional examples for each decision.
-- [ ] Record the reviewed revision and explicit business approval.
+- [ ] Record explicit business acceptance of R25–R49 and the reviewed examples.
 
-Checked items reflect discovery answers. Approval for design remains pending.
+## Later decisions
+
+- [x] R50 · Owner confirmed dbt and MetricFlow in [issue #1](https://github.com/vjsequi/renewable-energy-intelligence/issues/1).
+- [x] R51 · Owner confirmed six pilot sites, design for 500 sites and at least 500 concurrent viewers. Coverage follows active assignments.
+- [x] The owner approved [H3 and ADRs 0003–0006](https://github.com/vjsequi/renewable-energy-intelligence/issues/5#issuecomment-7865844523) for detailed design on 19 December 2026.
+- [ ] Owner accepts [D1](../plan.md), [test plan](../test-plan.md) and selected [tasks](../tasks.md) before implementation.
+
+A recorded decision does not establish operational performance. Preserve failed trials and repeat the agreed checks independently.

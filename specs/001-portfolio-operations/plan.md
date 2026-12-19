@@ -1,0 +1,72 @@
+# D1 · Portfolio operations low-level design
+
+**Draft for owner review · 19 December 2026**
+Branch `codex/001-portfolio-lld` · Feature `001-portfolio-operations` · [Requirements](spec.md) · [Approved H3](architecture.md) · [Review checklist](checklists/requirements.md)
+
+The pilot answers three questions. Which solar plant needs investigation? Which wind maintenance windows deserve a closer look? How many MWh are expected tomorrow? All three answers must be reproducible for a given scope, time and revision.
+
+**Decision boundary.** H3 and ADRs 0003–0006 are approved. R25–R49 are proposed business rules. D1 uses them for worked cases and marks the assumptions below. Neither approval of H3 nor inclusion in a test grants permission to implement. Review the affected business rules, contracts, test plan and task selection first.
+
+## Review map
+
+| Review | Document | Main evidence |
+| --- | --- | --- |
+| Technical choices | [Research](research.md) | Alternatives, dependencies and qualification work |
+| Intake | [Events](contracts/events.md) | Identity, source clocks, retries and conflict resolution |
+| Warehouse | [Data model](data-model.md) | Keys, fields, grains, models and metrics |
+| Operator decisions | [Decision rules](contracts/decisions.md) | Warning transitions, uninterrupted windows and frozen forecasts |
+| Interfaces | [Read contract](contracts/reads.md) | Requests, responses, time boundaries and access |
+| Live serving | [Refresh and operations](contracts/operations.md) | Publication races, failures, monitoring, recovery and cost |
+| Review and handoff | [Walkthrough](quickstart.md) · [Test plan](test-plan.md) · [Traceability](traceability.md) · [Tasks](tasks.md) | Independent examples, evidence and work order |
+
+## Technical context and boundaries
+
+D1 proposes Python 3.12 services on Cloud Run, SQL models on BigQuery, dbt with its BigQuery adapter, locally compiled MetricFlow definitions, a browser dashboard and read-only chat/MCP adapters. Use pytest, dbt unit and data tests, browser checks and isolated load fixtures after approval. Runtime versions beyond Python require a compatible pinned set and proof of generated query behavior. The [research record](research.md) describes the checks.
+
+| Responsibility | Input and output | Failure boundary |
+| --- | --- | --- |
+| Simulate and collect | UTC schedules drive six virtual senders, one shared station collector and forecast collection. Persist scheduled inputs and source references for repeatable retries. | A weather outage leaves simulated production visible. Synthetic weather cannot become observed evidence. |
+| Accept and distribute | Authenticated intake adds receipt evidence. Pub/Sub independently delivers raw inputs to BigQuery, replay data to Cloud Storage and change signals to the H3 builder. | Confirm acceptance after publish. Track outstanding deliveries and distinguish source silence from a delayed pipeline. |
+| Compute | dbt validates, deduplicates, creates expected slots and evaluates decisions. MetricFlow performs scoped aggregation. Scheduled builds maintain historical snapshots and reconcile late changes. | Current views expose corrections without waiting for a full rebuild. Retain the original and revised evidence. |
+| Serve | One verified user scope drives a direct query or a matching Firestore revision. Return typed values and decision evidence together. | Refuse unknown access. Reevaluate time-based status even when no events arrive. A stale answer carries an explicit warning. |
+| Audit | A separate restricted writer records the decision, input references, model release, access scope reference and observation time. | Flag evidence loss. Never claim that a missing original can be reconstructed from newer inputs. |
+
+## Worked correction across boundaries
+
+At 10:05 a site sends 4.2 MW (submission A), then corrects it to 3.9 MW (B). A retries after B. Intake preserves the receipt evidence of each distinct submission. The selected interval remains B. Its single contribution falls from 0.350 to 0.325 MWh, so complete hour and day totals each fall by 0.025 MWh. Counts are unchanged. Reevaluate any dependent solar warning sequence and score for that day. A frozen forecast and current power at 12:05 remain unchanged. The builder publishes one consistent revision for affected views. A slower build containing only A cannot supersede it. The direct and cached paths must agree for each revision.
+
+## Project structure and delivery sequence
+
+These are proposed implementation locations. Only documentation exists in this change.
+
+| Location | Responsibility |
+| --- | --- |
+| `config/`, `simulator/`, `collectors/` | Pilot identities, clocks, scenario inputs, source adapters |
+| `services/intake/`, `services/summary/`, `services/read/`, `services/evidence/` | Separate write, publication, read and evidence permissions |
+| `analytics/` | dbt sources, staging, intermediate models, marts, semantic definitions and data tests |
+| `clients/` | Dashboard, chat and MCP adapters |
+| `tests/`, `ops/` | Independent fixtures, security and performance evidence, recovery procedures |
+
+1. Qualify tooling and receipt semantics with isolated fixtures. Establish shared actuals, permissions and revision consistency first.
+2. Demonstrate the first complete user journey with solar investigation. Wind and next-day projection then use the same validated base. All three are required for the pilot.
+3. Compare direct and cached paths for a six-site pilot and separately for 500 synthetic sites with at least 500 active viewers. Cost, service access and real vendor tests require separate authorization.
+4. Preserve rerunnable evidence, failures and limitations for independent QA and business validation. Release remains separate.
+
+## Choices requiring owner review
+
+- Adopt, amend or defer the B1 settings for each workflow before authorizing its tasks. In particular the proposed thresholds, exclusions, forecast cutoff, coverage and score definitions determine which actions users see.
+- D1 proposes that a confirmed receipt awaiting publication appears as **Processing**. If intake status cannot be established at the two-minute boundary, signal a service delay. R9 still applies when a report is genuinely absent.
+- D1 proposes that a shortfall in eligible coverage yields a partial forecast and that accuracy uses only complete comparable days. The synthetic wind curve, outage handling and missing-evidence rules are explicit in [decision rules](contracts/decisions.md).
+- Resolve ordering ambiguity, generated metric SQL, deadline headroom, regional cost and provider rights with evidence. A failed assumption reopens the relevant decision.
+
+## Constitution check
+
+| Principle | Before planning | After design review by author |
+| --- | --- | --- |
+| Decisions and examples | US1–US3 identified | Independent examples and exception paths mapped in the test plan |
+| Sources, time and freshness | Generation is simulated, stations and forecast runs are distinct | Event clocks, as-of selection, Madrid boundaries and expiry are defined |
+| Stage control | [Owner approved H3](https://github.com/vjsequi/renewable-energy-intelligence/issues/5#issuecomment-7865844523) | D1 and tests await human review. All tasks remain unchecked |
+| Privacy and evidence | Private review with no credentials or provider collection | Scoped reads, provenance, source qualification and retained failures specified |
+| Governance | GCP direction and R50–R51 confirmed | No change to principles. No implementation, spend, deployment or release authorization |
+
+No constitutional exception is requested. This check assesses design coverage only.
