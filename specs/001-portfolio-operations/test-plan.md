@@ -267,7 +267,7 @@ During qualification compare detections with hidden fault labels, including legi
 
 ## Security checks to reconcile at Stage 3
 
-These are provisional examples for the [security checklist](checklists/security.md). No Stage 3 controls, owners, residual risks or test results have been approved here. After the review map each agreed control and owner to allowed, denied and failed behavior and close any gaps before build selection. Stage 6 requires independent evidence on the implemented revision before QA.
+The [Stage 3 security test plan](security/security-test-plan.md#mapping-to-d1) maps these preliminary examples to allowed, denied and failure cases. Review the [proposed controls and remaining risks](security/review.md) and reconcile the identified work before build selection. The [security checklist](checklists/security.md) remains open. Stage 6 requires independent evidence on the implemented revision before QA.
 
 | Design assumption | Allowed | Denied | Failure |
 | --- | --- | --- | --- |

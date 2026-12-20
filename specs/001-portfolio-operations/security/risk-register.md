@@ -1,5 +1,25 @@
 # Risk and remediation register
 
+[Stage 3 review](review.md) · 20 December 2026 · Baseline 70f8b91 · [Threats](threat-model.md) · [Control definitions](security-architecture.md) · [Planned checks](security-test-plan.md)
+
+**Decision status.** Open for project owner review. Assessments are qualitative estimates before safeguards. Critical impact means a decision or its history can be silently reversed across sites. High impact includes unauthorized disclosure, loss of a workflow or unreliable evidence. High likelihood reflects a repeated exposure in ordinary use, medium a plausible error or compromise, low an uncommon failure involving protected evidence. No incident rates or measured risk reduction are assumed.
+
+## Priority and treatment
+
+Treat the three critical integrity risks first. Protect the shared read path and time boundaries next. All ten controls belong to the pilot. Responsibilities are proposed assignments. The owner must designate people and record any conflicts before sign-off. The review milestone for every design treatment is Stage 3 acceptance. Runtime evidence and retests are due for independent Stage 6 assurance before QA.
+
+| Risk ID | Threat | Initial likelihood and impact with rationale | Treatment | Control owner | Verification |
+| --- | --- | --- | --- | --- | --- |
+| RISK-02 | TH-02 | Medium / Critical. A shared weather source can mislabel a variable or supply a believable error across decisions. | CTRL-02 · Validate origin and conventions, flag unusual values, isolate disputed inputs and preserve run availability. | Data lead | ST-02A through ST-02D |
+| RISK-03 | TH-03 | Medium / High. Multiple roles, paging and shared caches create opportunities for scope mistakes. | CTRL-03 · Verify identity and current site permission at every disclosure. | Access administrator | ST-03A through ST-03C |
+| RISK-04 | TH-04 | Medium / Critical. Small parameter changes can reverse multiple answers without obvious errors. | CTRL-04 · Require independent review, effect examples, versioning and reversible activation. | Data lead | ST-04A through ST-04C |
+| RISK-05 | TH-05 | Medium / High. Ambiguous requests and third-party text can confuse adapters. | CTRL-05 · Delegate the user, constrain queries and preserve the no-control boundary. | Application lead | ST-05A through ST-05C |
+| RISK-06 | TH-06 | High / High. Timers, new evidence and revoked permissions can overlap on every refresh. | CTRL-06 · Fence publication, enforce deadlines and compare with authorized direct results. | Platform owner | ST-06A through ST-06D |
+| RISK-07 | TH-07 | Medium / High. Bursts and retries compete for a 60-second allowance with no slack. | CTRL-07 · Isolate ingestion, bound work, measure cost and rehearse replay. | Platform owner | ST-07A through ST-07D |
+| RISK-08 | TH-08 | Medium / High. Inherited grants or a leaked key can authorize several resources. | CTRL-08 · Separate environments, remove persistent keys and rotate exceptions. | Platform owner | ST-08A through ST-08C |
+| RISK-09 | TH-09 | Low / High. Restricted evidence writers narrow exposure, but loss or excessive retention can undermine accountability. | CTRL-09 · Separate duties, minimize records and enforce deletion on restore. | Evidence custodian | ST-09A through ST-09D |
+| RISK-10 | TH-10 | Medium / High. A shared transitive dependency can alter all clients at once. | CTRL-10 · Pin inputs and verify provenance, checks and approval before promotion. | Release maintainer | ST-10A through ST-10D |
+
 ## Generation identity
 
 **20 December 2026 · D1 a7cd8dc.** The project owner confirmed [SEC-01 · independent site identities](security-requirements.md). The following assessment is provisional. No residual risk has been accepted.
@@ -11,3 +31,25 @@
 | Risk ID | Residual exposure | Accountable owner | Decision and rationale | Revision | Date | Review by |
 | --- | --- | --- | --- | --- | --- | --- |
 | RISK-01 | A compromised sender can still submit credible false data for its own site. Common software or authorization outages can affect multiple sites. Revocation timing is unmeasured. | Project owner, named assignment pending | Open. Review evidence requirements, response authority and limits on shared failures. | a7cd8dc design baseline | Pending | Stage 3 review and on changes to producer scope |
+
+## Remaining exposure
+
+**Recommended disposition for this pilot.** Adopt the controls for design. Explicitly decide whether the exposures below and RISK-01 above are tolerable for the simulated portfolio, subject to the stated limits. Rework the affected control if they are unacceptable. A missing test, failed criterion or unapproved data use blocks the affected activity. It cannot be treated as an accepted limitation.
+
+| Risk ID | What can still go wrong | Condition for reconsideration or suspension | Owner decision |
+| --- | --- | --- | --- |
+| RISK-02 | An approved source can provide plausible but false measurements. | Reopen on a confirmed discrepancy or new supplier. Suspend disputed evidence and identify downstream decisions. | Open |
+| RISK-03 | A user may retain information they saw legitimately before revocation. | Any new disclosure outside active scope blocks use of the affected path. Review any new export feature. | Open |
+| RISK-04 | Two reviewers could still approve the wrong assumption. | Reopen the requirement when expected operator outcomes change. Preserve prior evidence. | Open |
+| RISK-05 | Correctly scoped chat text can still misstate a result. | Disable misleading answers and fall back to verified structured evidence. Reassess new tools or processors. | Open |
+| RISK-06 | Late independent delivery can force a delay even with a healthy cache. | Reopen ADR-0004 if order or absence cannot be proven under normal conditions. Retain every deadline miss. | Open |
+| RISK-07 | A regional outage may exceed one hour. Budget alerts can arrive after spend. | No paid trial without a separate price and limit decision. Reassess sustained scale or failed recovery. | Open |
+| RISK-08 | A privileged administrator or managed identity outage could affect multiple services. | Reassess privilege changes, new data classes or contractual key requirements. | Open |
+| RISK-09 | Shorter source retention can limit future reproduction. Restricted identifiers may still be linkable. | Reopen R33 and R47 on a rights conflict. Stop use of unapproved sources or processing. | Open |
+| RISK-10 | A verified, previously trusted dependency may later be found unsafe. | Quarantine affected releases on material advisory or provenance loss. Rebuild and recheck before reuse. | Open |
+
+## Owner record
+
+Proposed accountable reviewer for RISK-01 through RISK-10 is the project owner. Personal assignments are pending. The authorized default recommendations do not record a human risk decision. For each disposition retain the exact reviewed commit, risk IDs, accountable person's name, decision, rationale, conditions, decision date and review deadline. Review again at Stage 6, on material scope or supplier changes and after any incident. Preserve each prior decision.
+
+For findings retain the affected revision, expected and actual behavior, severity, owner, due date, original evidence, containment, fix revision and independent retest. Use the [assurance record](security-assurance-report.md) for results. All verification remains unrun.
