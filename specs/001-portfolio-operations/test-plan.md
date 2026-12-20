@@ -101,7 +101,7 @@ During qualification compare detections with hidden fault labels, including legi
 
 ## Solar performance factor
 
-**Priority P0.** R26 confirms the 0.85 default and separate overrides per solar plant. The factor bounds, version selection and forecast treatment below are D1 proposals. Use fictional factors for these checks only.
+**Priority P0.** R26 confirms the [capped power calculation](contracts/decisions.md#expected-solar-power), the 0.85 default and separate overrides per solar plant. The factor bounds, version selection and forecast treatment below are D1 proposals. Use fictional factors for these checks only.
 
 | Case | Arrange and exercise | Required result |
 | --- | --- | --- |
@@ -207,6 +207,16 @@ During qualification compare detections with hidden fault labels, including legi
 **C63 interruption variant.** Repeat C49 and inspect the first qualifying reading at 10:15. After the observation expires, both serving paths replace 1 of 2 with 0 of 2 and show the weather reason. Under the D1 proposal the next eligible assessment time is unknown. A repeat fetch adds no credit. After evidence arrives at 10:21 the first new credit gives 1 of 2 with 10:25 as the next scheduled assessment.
 
 **C64 defaults and history.** Repeat from the start using the default rules. The meter resolves at 10:35 on the first change. Solar progress at 10:35 is 1 of 2 below 10% and the 8% reading resolves it at 10:40. Read the original override revision again. Its 10:35 display still shows 1 of 3 and 1 of 2 with the original conditions. No resolved warning appears as awaiting confirmation.
+
+## Solar capacity cap
+
+**Priority P0.** Verify the [R26 benchmark](contracts/decisions.md#expected-solar-power) independently of the read service. Start each run clear. Use S01 at 10 MW in daylight, no maintenance and three consecutive five-minute intervals with fresh, eligible observations. Compare direct and cached results in dashboard, chat and MCP.
+
+| Case | Inputs | Expected evidence |
+| --- | --- | --- |
+| C65 · Cap before comparing | Supply 1,200 W/m² and 8.1 MW in each interval with factor 0.85. Repeat at 8 MW actual. | The calculation gives 10.2 MW before the cap and 10 MW expected. At 8.1 MW the shortfall is 19%. No warning opens. An uncapped comparison would incorrectly exceed 20%. At 8 MW the shortfall is exactly 20% and one warning opens on the third interval. Actual totals are 2.025 MWh and 2 MWh respectively, each with 3/3 coverage. |
+
+**C65 factor variant.** Set the plant factor to 0.80. Verify 9.6 MW expected at 1,200 W/m² and exactly 10 MW at 1,250 W/m². Apply the factor before capping. Preserve the original station readings for the sensor rule.
 
 ## Load protocol and evidence
 

@@ -54,7 +54,8 @@ Unchecked items retain the discovery record. B1 proposes answers. Validate them 
 - [x] R50 · Owner confirmed dbt and MetricFlow in [issue #1](https://github.com/vjsequi/renewable-energy-intelligence/issues/1).
 - [x] R51 · Owner confirmed six pilot sites, design for 500 sites and at least 500 concurrent viewers. Coverage follows active assignments.
 - [x] The owner approved [H3 and ADRs 0003–0006](https://github.com/vjsequi/renewable-energy-intelligence/issues/5#issuecomment-7865844523) for detailed design on 19 December 2026.
-- [x] R26 · Owner confirmed a default solar performance factor of 0.85, configurable separately for each plant. The expected power formula and display details remain open.
+- [x] R26 · Owner confirmed a default solar performance factor of 0.85, configurable separately for each plant. The owner also confirmed the [expected solar power formula](../contracts/decisions.md#expected-solar-power) on 20 December 2026. Cap the result at rated power before computing shortfall. See [C65](../test-plan.md#solar-capacity-cap).
+- [ ] R26 · Confirm which benchmark inputs to show the operator.
 - [x] R26–R27 · Owner confirmed the configurable 10% minimum expected share of capacity, 20% shortfall and three consecutive readings. Both percentage comparisons include equality.
 - [x] R27 · Owner confirmed a shortfall strictly below 10% for two consecutive eligible readings to clear a solar warning. Both recovery settings are independently configurable.
 - [x] R52 · During D1 review the owner selected a separate BigQuery anomaly history table and configurable dbt rules for solar underperformance and frozen sensors. Valid readings still count.

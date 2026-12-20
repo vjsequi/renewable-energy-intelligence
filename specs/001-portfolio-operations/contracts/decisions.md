@@ -2,7 +2,7 @@
 
 [Requirements](../spec.md) · [Data model](../data-model.md) · [Worked examples](../quickstart.md)
 
-**Review status.** R1–R24 and R50–R52 are confirmed. R52 confirms the two detectors, investigation groups, configurable dbt rules, separate BigQuery history, the frozen sensor opening and recovery defaults and lower confidence at zero or rated capacity. Within R25–R49 the owner confirmed the R25, R28 and R29 response to outdated observations, missing or late generation, scheduled maintenance, night and low expected output, the R26 default of 0.85 with per-plant overrides, the daylight classification at the interval midpoint and the R26–R27 solar detection and recovery defaults and the R27 ranking of active underperformance warnings. Other B1 settings remain proposals. Examples illustrate simulated decisions only. They convey no operating safety limits.
+**Review status.** R1–R24 and R50–R52 are confirmed. R52 confirms the two detectors, investigation groups, configurable dbt rules, separate BigQuery history, the frozen sensor opening and recovery defaults and lower confidence at zero or rated capacity. Within R25–R49 the owner confirmed the R25, R28 and R29 response to outdated observations, missing or late generation, scheduled maintenance, night and low expected output, the R26 capped benchmark with a default factor of 0.85 and per-plant overrides, the daylight classification at the interval midpoint and the R26–R27 solar detection and recovery defaults and the R27 ranking of active underperformance warnings. Other B1 settings remain proposals. Examples illustrate simulated decisions only. They convey no operating safety limits.
 
 ## Shared calendar and evidence
 
@@ -17,7 +17,18 @@ For each active solar site, process slots in measurement order. Resolve the [pri
 - Live eligibility uses actual assessment time minus observation time. At exactly 900 seconds it is current. Beyond 900 seconds mark it **Outdated**, show the time, suspend new warnings and show **Insufficient current weather data**. No eligible observation means insufficient evidence. A newer observation after the interval cannot explain that interval.
 - For historical reassessment use the original slot evaluation clock for the freshness test and separately record the correction time. A retrospective result is labelled revised. Live resumption requires eligible current evidence. A renewed download cannot extend age.
 - Apply the [night and low light rule](decisions.md#night-and-low-light) and [scheduled maintenance rule](decisions.md#scheduled-maintenance) independently. Show the reason for exclusion.
-- Expected MW = min(rating, rating × observed W/m² ÷ 1,000 × site performance factor). Use the [factor effective at slot start](../data-model.md#logical-entities), default 0.85. Show the factor with the calculation. Check the minimum expected power before dividing. Shortfall = (expected − actual) ÷ expected. A valid zero counts. Use the [confirmed ranking](decisions.md#solar-warning-ranking) for active underperformance warnings.
+
+### Expected solar power
+
+**Confirmed R26 pilot benchmark.** For an eligible station observation, calculate the expected power for the plant’s five-minute interval.
+
+**Expected MW = min(rated MW, rated MW × (observed solar radiation ÷ 1,000 W/m²) × plant performance factor)**
+
+Use observed radiation in W/m² and the [factor effective at slot start](../data-model.md#logical-entities), default 0.85. The 1,000 W/m² reference scales the full observation, including values above 1,000 W/m². Cap only the resulting power after applying the factor. Retain the original observation for the frozen sensor check.
+
+Use the capped, unrounded result for the shared eligibility minimum and for shortfall = (expected − actual) ÷ expected. Check eligibility before dividing. A valid actual zero counts. Use the [confirmed ranking](decisions.md#solar-warning-ranking) for active warnings. Keep measured generation and energy independent of the estimate.
+
+This simple benchmark omits explicit adjustments for panel temperature, orientation and shading. An R27 warning highlights a sustained deviation for investigation. [C65](../test-plan.md#solar-capacity-cap) checks when the cap changes the decision. D1 proposes showing the factor alongside the calculation.
 
 ### Solar detection settings
 

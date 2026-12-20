@@ -25,7 +25,7 @@ Expect the feature directory and available documents including `tasks.md`. Revie
 
 ## Solar underperformance walkthrough
 
-Use the [approved solar detection and recovery defaults](contracts/decisions.md#solar-detection-settings). Assume daylight, no planned outage and a fresh primary station observation of 800 W/m² for each five-minute interval. For a 10 MW site with the approved default performance factor, expected output is 10 × 800 ÷ 1,000 × 0.85 = 6.8 MW. Compare the shortfall against this weather benchmark. Recalculate it for every slot.
+Use the [approved solar benchmark](contracts/decisions.md#expected-solar-power) and [detection and recovery defaults](contracts/decisions.md#solar-detection-settings). Assume daylight, no planned outage and a fresh primary station observation of 800 W/m² for each five-minute interval. For a 10 MW site with the approved default performance factor, expected output is 10 × 800 ÷ 1,000 × 0.85 = 6.8 MW. Compare the shortfall against this weather benchmark. Recalculate it for every slot.
 
 | Interval ending in Madrid | Actual MW | Shortfall | Operator view |
 | --- | ---: | ---: | --- |
@@ -46,6 +46,8 @@ Try the same 5.44 MW with 640 W/m². The benchmark drops to 5.44 MW, so the shor
 
 Now vary only the plant's factor. At 800 W/m² a hypothetical override of 0.80 gives 6.4 MW expected. With the same 5.44 MW actual, the shortfall is 15% instead of 20%. Starting clear, three such readings would leave the site clear under the R27 opening defaults. The reported production is unchanged.
 
+**Check the capacity cap.** At 1,200 W/m² and the default factor of 0.85, the calculation gives 10.2 MW. The plant is rated at 10 MW, so use 10 MW as the benchmark. Reported output of 8.1 MW gives a 19% shortfall. See [C65](test-plan.md#solar-capacity-cap).
+
 ## Independent numerical cross-check
 
 These standard-library checks calculate expected values from the fixture inputs. They do not execute the product.
@@ -62,8 +64,13 @@ for month, day, count in [(3,29,1656), (7,1,1728), (10,25,1800)]:
     elapsed = finish.astimezone(timezone.utc) - start.astimezone(timezone.utc)
     assert 6 * (elapsed // timedelta(minutes=5)) == count
 assert (F("4.2") - F("3.9")) / 12 == F("0.025")
-expected = 10 * F(800,1000) * F(85,100)
-assert F("5.44") / expected == F(4,5)
+expected = min(10, 10 * F(800,1000) * F(85,100))
+assert expected == F("6.8") and F("5.44") / expected == F(4,5)
+raw = 10 * F(1200,1000) * F(85,100)
+capped = min(10, raw)
+assert raw == F("10.2") and capped == 10
+assert (capped - F("8.1")) / capped == F("0.19")
+assert (raw - F("8.1")) / raw > F("0.20")
 errors = [100-90, 120-125]
 assert sum(map(abs,errors))/2 == 7.5 and sum(errors)/2 == 2.5
 print("Reference arithmetic passed")
