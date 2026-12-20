@@ -184,6 +184,17 @@ During qualification compare detections with hidden fault labels, including legi
 
 **C60 mixed states.** In independent revisions give S02 an active meter case with a pending shortfall, then an active shortfall with a pending meter case. Expect one entry with both reasons in group 2 and group 1 respectively. Separately keep one S02 reason pending from 09:55 and the other from 10:20. At 10:30 show 35 minutes pending. Resolve the older case at 10:30 and expect 10 minutes pending, moving S02 behind S01.
 
+## Pending warning details
+
+**Priority P0.** Compare all [eight operator fields](contracts/reads.md#pending-warning-details) through direct and cached reads on the dashboard, in chat and through MCP. Use Madrid time, daylight and the S01 default factor. Read each revision as an authorized operator and check that a user without S01 access cannot retrieve its details.
+
+| Case | Inputs | Expected evidence |
+| --- | --- | --- |
+| C61 · Historical shortfall | Start with an open shortfall warning. At 10:15 assess 4.624 MW against 6.8 MW expected using 800 W/m² measured at 10:05. Check at 10:20:00. Receive 6.46 MW for 10:20 at 10:20:01. Refresh and retry. | At exactly 10:20:00 the observation is still current. At 10:20:00.000001 the same S01 solar underperformance warning enters **Pending reassessment** for outdated weather. Show **Insufficient current weather data**. Keep the 10:15 assessment and its 32% historical shortfall together. Display pending since 10:20 and automatic reassessment when eligible weather returns. Show 6.46 MW as current generation with no current shortfall. A retry leaves both times unchanged. |
+| C62 · Two warnings and two interruptions | Use C38 at 10:30. Schedule maintenance from 10:32 to 10:40. Omit the report ending at 10:35. Check at 10:37 with fresh weather. Receive valid reports at 10:40 and 10:45. At 10:45 use 5.1 MW and 600 W/m². | At 10:37 show one S01 entry with two warnings pending since 10:32. Explain maintenance and missing generation and show the next eligible report after maintenance as the trigger. Both last valid assessments are at 10:30. Only the underperformance reason shows the historical 52.94% deficit. The meter retains its own 2.4 MW evidence. The 10:40 reading overlaps maintenance. At 10:45 the meter resolves and the shortfall warning remains pending with its original start and a new 0% result. |
+
+**C61 resumption.** At 10:21 assess the 10:20 report using newly available 800 W/m² measured at 10:19. The shortfall is 5%. Update the last valid assessment to 10:21, keep the 10:20 pending start and replace the weather explanation with the remaining recovery condition. A second 6.46 MW reading at 10:25 with eligible weather clears the warning. Preserve the earlier display in history.
+
 ## Load protocol and evidence
 
 1. Replay the six-site trial with ten viewers, including 60 accepted reports in one minute. Use prior-period corrections to create bursts without adding demo sites. Then isolate 500 synthetic sites and viewers for one hour per path. Send 500 reports within five seconds at a five-minute boundary. Include cold start, synchronized reconnect, late correction and 500 distinct filters or grant sets. Stagger ordinary polling.

@@ -31,7 +31,7 @@ The owner approved these five independently configurable defaults. Use the effec
 | `recovery_shortfall_fraction` | 0.10 | Count a slot toward recovery only when its shortfall is strictly below 10% of its expected MW. |
 | `recovery_readings` | 2 | Clear on the second consecutive qualifying slot (10 minutes). This count belongs to the solar rule and is independent of the frozen sensor count. |
 
-The expected power floor uses rated capacity as its denominator. Recovery uses the expected MW for each slot. Changing the floor leaves the recovery threshold unchanged. The table uses the approved opening and recovery defaults. R25 and R28 confirm the response to outdated observations, missing generation, scheduled maintenance, night and low expected output. Other interruption cases and the detailed status display during recovery remain proposals.
+The expected power floor uses rated capacity as its denominator. Recovery uses the expected MW for each slot. Changing the floor leaves the recovery threshold unchanged. The table uses the approved opening and recovery defaults. R25 and R28 confirm the response to outdated observations, missing generation, scheduled maintenance, night and low expected output. Use the confirmed [pending warning details](reads.md#pending-warning-details) throughout the pending period. Other interruption cases and the exact presentation of recovery progress remain proposals.
 
 | Prior state | Eligible new evidence or event | Result |
 | --- | --- | --- |
@@ -71,6 +71,8 @@ In [C57](../test-plan.md#solar-warning-ranking), S03 at 45% for 15 minutes leads
 | 3 | Pending reassessment with no active warning | Longest time pending first. |
 
 **D1 details for mixed states and ties.** When one reason is active and the other pending, the active reason determines placement. Keep the pending reason visible. Use ascending site ID for exact ties in groups 2 and 3. Within group 2, standard confidence precedes lower confidence. Measure an uninterrupted frozen run from the start of its first qualifying interval. Within group 3, use the earliest start of a still-pending period among the site's open reasons. Reactivation ends that period. Repeated reads and additional interruption reasons cannot restart it.
+
+A pending warning retains its own [last valid assessment and pending start](reads.md#pending-warning-details) regardless of its group. A new valid assessment can update the evidence while recovery is still incomplete. Retain the pending start until that warning reactivates or resolves.
 
 Recompute placement from the selected revision when a reason changes state. Resolving one reason leaves the other visible. When neither reason is active or pending, remove the site from the current list and preserve its history. [C58–C60](../test-plan.md#solar-investigation-groups) exercise these transitions and ordering rules.
 
