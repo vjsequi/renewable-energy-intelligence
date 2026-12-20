@@ -172,6 +172,18 @@ During qualification compare detections with hidden fault labels, including legi
 
 **C57 precision.** Return to the original durations and change only S02’s latest actual to 5.7119 MW. Both percentages display as 30.00% at two decimal places. S02 now has a slightly larger shortfall than S01 and ranks second behind S03 despite its shorter run. Retry the report. The order and durations stay unchanged.
 
+## Solar investigation groups
+
+**Priority P0.** Check [investigation groups](contracts/decisions.md#solar-investigation-groups) on the dashboard, in chat and through MCP with the same scope and revision. Compare direct and cached reads. Repeat with one site per page and reversed input order. Use the three pilot plants and default rules. Times are local to Madrid.
+
+| Case | Inputs | Expected evidence |
+| --- | --- | --- |
+| C58 · Both warnings and independent recovery | At 10:30 give S01 both active warnings from C38, S02 an active meter warning at rated power and S03 a pending shortfall. Hold the other sites’ states steady. At 10:35 and 10:40 supply S01 with 2.4 MW and fresh 300 W/m². Retry 10:35. At 10:45 supply 2.55 MW at 300 W/m². | At 10:30 the manager sees S01, S02, S03 in groups 1, 2, 3 respectively. Show S01 once with both reasons and 1.2 MWh for the original six slots. At 2.55 MW expected, 2.4 MW is about 5.88% short. The first recovery credit leaves S01 in group 1. At 10:40 the shortfall clears and S01 moves to group 2 ahead of S02, keeping its original meter case. At 10:45 the meter resolves and S01 leaves the list. Retain both histories. |
+| C59 · Sensor confidence and duration | End three constant runs together. Alternate eligible radiation between 400 and 600 W/m². S01 reports 4.2 MW for 30 minutes, S02 reports its rated 12 MW for 60 minutes and S03 reports 4 MW for 40 minutes. | All three belong to group 2. The two standard confidence sites appear first, S03 then S01 by duration. S02 has lower confidence despite the longest run. Reduce S03 to 30 minutes and expect S01, S03, S02 under the D1 site ID tie-break. |
+| C60 · Pending duration | Set both S02 reasons pending at 09:55, S03 at 10:05 and S01 at 10:15. Add another interruption to S02 at 10:25. Read the list at 10:30. | The pending periods are 15, 35 and 25 minutes respectively. Group 3 shows S02, S03, S01. S02 has one entry and two reasons. The extra interruption preserves its pending start. The S01/S02 operator sees only S02 then S01, with no gaps or references to S03. |
+
+**C60 mixed states.** In independent revisions give S02 an active meter case with a pending shortfall, then an active shortfall with a pending meter case. Expect one entry with both reasons in group 2 and group 1 respectively. Separately keep one S02 reason pending from 09:55 and the other from 10:20. At 10:30 show 35 minutes pending. Resolve the older case at 10:30 and expect 10 minutes pending, moving S02 behind S01.
+
 ## Load protocol and evidence
 
 1. Replay the six-site trial with ten viewers, including 60 accepted reports in one minute. Use prior-period corrections to create bursts without adding demo sites. Then isolate 500 synthetic sites and viewers for one hour per path. Send 500 reports within five seconds at a five-minute boundary. Include cold start, synchronized reconnect, late correction and 500 distinct filters or grant sets. Stagger ordinary polling.

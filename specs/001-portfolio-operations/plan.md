@@ -31,6 +31,8 @@ The owner confirmed the [night and low light rule](contracts/decisions.md#night-
 
 The owner confirmed the [ranking of active underperformance warnings](contracts/decisions.md#solar-warning-ranking). Compare current percentage shortfall first, then duration, then stable site ID. [C57](test-plan.md#solar-warning-ranking) checks the three pilot plants, both tie-breaks and the order visible to a restricted operator.
 
+The owner confirmed [three investigation groups](contracts/decisions.md#solar-investigation-groups) in order. Show active underperformance first, then sites whose only active warning is a suspected frozen sensor, then sites with only pending warnings. A site with both active warnings appears once in the first group with both reasons. [C58–C60](test-plan.md#solar-investigation-groups) cover changes of group, confidence, duration and time pending.
+
 ## Review map
 
 | Review | Document | Main evidence |

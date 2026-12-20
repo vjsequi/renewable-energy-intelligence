@@ -2,7 +2,7 @@
 
 [Requirements](../spec.md) · [Data model](../data-model.md) · [Worked examples](../quickstart.md)
 
-**Review status.** R1–R24 and R50–R52 are confirmed. R52 confirms the two detectors, configurable dbt rules, separate BigQuery history, the frozen sensor opening and recovery defaults and lower confidence at zero or rated capacity. Within R25–R49 the owner confirmed the R25, R28 and R29 response to outdated observations, missing or late generation, scheduled maintenance, night and low expected output, the R26 default of 0.85 with per-plant overrides, the daylight classification at the interval midpoint and the R26–R27 solar detection and recovery defaults and the R27 ranking of active underperformance warnings. Other B1 settings remain proposals. Examples illustrate simulated decisions only. They convey no operating safety limits.
+**Review status.** R1–R24 and R50–R52 are confirmed. R52 confirms the two detectors, investigation groups, configurable dbt rules, separate BigQuery history, the frozen sensor opening and recovery defaults and lower confidence at zero or rated capacity. Within R25–R49 the owner confirmed the R25, R28 and R29 response to outdated observations, missing or late generation, scheduled maintenance, night and low expected output, the R26 default of 0.85 with per-plant overrides, the daylight classification at the interval midpoint and the R26–R27 solar detection and recovery defaults and the R27 ranking of active underperformance warnings. Other B1 settings remain proposals. Examples illustrate simulated decisions only. They convey no operating safety limits.
 
 ## Shared calendar and evidence
 
@@ -60,6 +60,20 @@ Advance at most once per slot, including when a screen is refreshed. On a correc
 
 In [C57](../test-plan.md#solar-warning-ranking), S03 at 45% for 15 minutes leads S01 at 30% for 45 minutes and S02 at 30% for 20 minutes. S03 and S02 each fall 2.448 MW short. The percentages distinguish the impact relative to each plant’s expected output.
 
+### Solar investigation groups
+
+**Confirmed for R4, R25, R27 and R52.** Give each affected plant one entry. Use the first matching group below. Show every open reason with its own status. When both warnings are active the plant appears in the first group with both reasons.
+
+| Priority | Group | Sort within the group |
+| --- | --- | --- |
+| 1 | Active underperformance | [R27](decisions.md#solar-warning-ranking) · Largest current percentage shortfall, then longest underperformance, then site ID. |
+| 2 | Suspected frozen sensor is the only active warning | Highest sensor confidence, then longest duration of the frozen readings. |
+| 3 | Pending reassessment with no active warning | Longest time pending first. |
+
+**D1 details for mixed states and ties.** When one reason is active and the other pending, the active reason determines placement. Keep the pending reason visible. Use ascending site ID for exact ties in groups 2 and 3. Within group 2, standard confidence precedes lower confidence. Measure an uninterrupted frozen run from the start of its first qualifying interval. Within group 3, use the earliest start of a still-pending period among the site's open reasons. Reactivation ends that period. Repeated reads and additional interruption reasons cannot restart it.
+
+Recompute placement from the selected revision when a reason changes state. Resolving one reason leaves the other visible. When neither reason is active or pending, remove the site from the current list and preserve its history. [C58–C60](../test-plan.md#solar-investigation-groups) exercise these transitions and ordering rules.
+
 ### Night and low light
 
 **Confirmed for R25, R26, R28 and R52.** Both solar detectors require daylight and expected power at or above the configured fraction of rated capacity. Compare unrounded expected MW with rating × `min_expected_fraction`. Use the same minimum for both detectors. A low actual reading alone never triggers this pause.
@@ -107,7 +121,7 @@ For maintenance from 10:02 to 10:12, exclude the slots ending at 10:05, 10:10 an
 | Solar underperformance | Use the existing US1 assessment above, including the approved opening and recovery settings and proposed exclusions. Derive the history from its transitions. | Investigate why reported generation is below the weather benchmark. |
 | Suspected frozen sensor | Apply both opening conditions at each slot end, including zero and rated power. D1 proposes starting with solar generation meters. | Check the meter, reporting path and any output limit. A constant reading alone cannot establish a hardware fault. |
 
-**Confidence in a frozen sensor.** Once both conditions hold, compare the repeated MW before display rounding with zero and the site's rating effective for the measurement window. At exactly either value, assign **lower** confidence. A plant can stop generating or reach its output limit while sunlight varies. For readings between these values, D1 proposes the label **standard**. Neither label establishes a hardware fault. Record the reason alongside the label. Keep the same thresholds and warning visibility for both levels. Confidence has no effect on shortfall severity, ranking or energy.
+**Confidence in a frozen sensor.** Once both conditions hold, compare the repeated MW before display rounding with zero and the site's rating effective for the measurement window. At exactly either value, assign **lower** confidence. A plant can stop generating or reach its output limit while sunlight varies. For readings between these values, D1 proposes the label **standard**. Neither label establishes a hardware fault. Record the reason alongside the label. Keep the same thresholds and warning visibility for both levels. Confidence sets priority only within the second [investigation group](decisions.md#solar-investigation-groups). Underperformance ranking, energy and coverage stay unchanged.
 
 **Frozen sensor example for review.** S01 reports 4.2 MW in each interval ending 10:05 through 10:30. The first interval starts at 10:00. Fresh primary station readings are 400, 440, 480, 520, 560 and 600 W/m². The range is 200 W/m². Expected output changes from 3.4 to 5.1 MW. Flag the meter when the slot ending 10:30 is assessed. The largest shortfall is below 20%, so the shortfall warning stays clear. The six readings contribute 2.1 MWh.
 
@@ -120,7 +134,7 @@ For a recovery count above one, require consecutive eligible five-minute slots t
 - Apply the confirmed [maintenance](decisions.md#scheduled-maintenance) and [daylight and minimum power](decisions.md#night-and-low-light) rules to the meter. D1 proposes using the same observation eligibility checks as US1. Require one primary station assignment and site configuration throughout the window. Each slot uses only observations eligible at its own assessment. Retrieving the same observation again cannot create a change in sunlight.
 - Before opening, a changed reading starts a new run. A gap, stale weather, exclusion or change of assignment breaks the run. An observed zero can qualify for underperformance as well as a lower-confidence meter warning. A missing reading cannot stand in for zero.
 - After opening, continuing evidence updates the same case. If the evidence becomes insufficient, retain it as pending and rebuild the qualifying window before reactivation. Check for recovery as soon as eligible evidence resumes. A gap alone cannot resolve the case. Track any new constant run from the first changed slot. A correction replaces the affected slot during replay.
-- Keep both rule results independent. When both apply, show one site with two reasons. At zero, explain that the plant could have stopped and the operator should check both plant status and the meter.
+- Keep both rule results independent. Apply the confirmed [investigation groups](decisions.md#solar-investigation-groups). At zero, explain that the plant could have stopped and the operator should check both plant status and the meter.
 
 **History for both rules.** Append transitions to the [history table](../data-model.md#physical-organization-in-bigquery). On correction, replay from the last stable state including the preceding window. Append a revision superseding any affected transition. Withdraw a disproven opening explicitly, preserve what the operator originally saw and invalidate affected summaries. Replaying unchanged evidence or polling a page cannot add a transition.
 

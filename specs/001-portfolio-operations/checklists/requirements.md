@@ -39,7 +39,7 @@ Unchecked items retain the discovery record. B1 proposes answers. Validate them 
 - [x] R25, R26, R28 and R52 · On 20 December 2026 the owner confirmed that [night or expected output below the minimum](../contracts/decisions.md#night-and-low-light) pauses both solar detectors. Keep valid generation and pending cases, reset opening and recovery counts and resume automatically once eligible. The minimum includes equality.
 - [x] R26, R28 and R52 · On 20 December 2026 the owner confirmed using solar elevation at the site at the midpoint of each five-minute measurement interval for both detectors, including at sunrise and sunset. See [C56](../test-plan.md#night-and-low-light).
 - [x] R4 and R27 · On 20 December 2026 the owner confirmed ranking active underperformance warnings by largest current percentage shortfall, then longest duration, then stable site ID. See [C57](../test-plan.md#solar-warning-ranking).
-- [ ] Confirm where to show pending warnings and sites with only a frozen sensor warning.
+- [x] R4, R25, R27 and R52 · On 20 December 2026 the owner confirmed [one entry per affected solar site](../contracts/decisions.md#solar-investigation-groups). Show active underperformance first, including both reasons when both are active. Next show suspected frozen sensors by confidence then duration. Show sites awaiting reassessment last, longest pending first.
 - [ ] Confirm remaining solar eligibility conditions.
 - [ ] Confirm wind task, duration, constraints and forecast revisions.
 - [ ] Define forecast issue time, energy intervals, coverage and accuracy measurement.
