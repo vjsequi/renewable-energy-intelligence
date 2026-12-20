@@ -5,7 +5,7 @@ Branch `codex/001-portfolio-lld` · Feature `001-portfolio-operations` · [Requi
 
 The pilot answers three questions. Which solar plant needs investigation? Which wind maintenance windows deserve a closer look? How many MWh are expected tomorrow? All three answers must be reproducible for a given scope, time and revision.
 
-**Decision boundary.** H3 and ADRs 0003–0006 are approved. Within R25–R49, the owner confirmed the R25 and R28 response to outdated weather, the R26 factor and minimum expected output and the R27 opening and recovery defaults. The remaining settings are proposals. D1 uses them for worked cases and marks the assumptions below. Neither approval of H3 nor inclusion in a test grants permission to implement. Review the affected business rules, contracts, test plan and task selection first.
+**Decision boundary.** H3 and ADRs 0003–0006 are approved. Within R25–R49, the owner confirmed the R25, R28 and R29 decisions on outdated weather and missing or late generation, the R26 factor and minimum expected output and the R27 opening and recovery defaults. The remaining settings are proposals. D1 uses them for worked cases and marks the assumptions below. Neither approval of H3 nor inclusion in a test grants permission to implement. Review the affected business rules, contracts, test plan and task selection first.
 
 ## Owner decisions during D1 review · 19 December 2026
 
@@ -19,9 +19,11 @@ For R26, the owner approved **0.85 as the default performance factor for each so
 
 The owner approved five independently configurable [solar detection and recovery settings](contracts/decisions.md#solar-detection-settings). Expected power must reach 10% of rated capacity and actual output must fall at least 20% below expected for three consecutive five-minute intervals. Clear the warning after two consecutive eligible readings with a shortfall strictly below 10% of expected output. At five minutes per reading, opening covers 15 minutes and recovery covers 10 minutes. Ranking remains under review.
 
-## Owner decision during D1 review · 20 December 2026
+## Owner decisions during D1 review · 20 December 2026
 
-For solar underperformance, the owner confirmed that an outdated radiation observation moves an open warning to **Pending reassessment**. Reset recovery, preserve generation and resume automatically with eligible current observations. [C49](test-plan.md#solar-warning-recovery) checks expiry during recovery. Missing generation and other interruptions remain separate review decisions.
+For solar underperformance, the owner confirmed that an outdated radiation observation moves an open warning to **Pending reassessment**. Reset recovery, preserve generation and resume automatically with eligible current observations. [C49](test-plan.md#solar-warning-recovery) checks expiry during recovery.
+
+The owner confirmed that a missing generation report at the two-minute deadline makes the interval **Unavailable**. Keep the existing warning **Pending reassessment** and reset recovery. A valid late report restores that interval and triggers reassessment of the affected warning sequence. [C50](test-plan.md#solar-warning-recovery) distinguishes the original live display from the revised history.
 
 ## Review map
 

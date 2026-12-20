@@ -12,7 +12,7 @@ energy supply. These three decisions are in scope. Their detailed rules are stil
 
 ## Reading this revision
 
-The project owner confirmed **R1–R24 and R50–R52**. Within R25–R49, the owner confirmed the **R25/R28 handling of outdated observations**, the **R26 per-plant performance factor and minimum expected output** and the **R27 opening and recovery thresholds and reading counts** during D1 review. The remaining B1 settings are proposals. R51 takes precedence over R45 for capacity and defines the authorized coverage denominator. Six remains the pilot portfolio size. Examples are review material. Approval of the architecture leaves those examples, proposals and D1 open.
+The project owner confirmed **R1–R24 and R50–R52**. Within R25–R49, the owner confirmed the **R25/R28 handling of outdated observations and missing generation**, **R29 reassessment after late generation**, the **R26 per-plant performance factor and minimum expected output** and the **R27 opening and recovery thresholds and reading counts** during D1 review. The remaining B1 settings are proposals. R51 takes precedence over R45 for capacity and defines the authorized coverage denominator. Six remains the pilot portfolio size. Examples are review material. Approval of the architecture leaves those examples, proposals and D1 open.
 
 The [18 December baseline](https://github.com/vjsequi/renewable-energy-intelligence/blob/17a5bf240b8970935f1a72e04e0250013a7fa483/specs/001-portfolio-operations/spec.md) preserves the original review. The clarification notes and early examples below reflect that session. The B1 sections give the later candidate answers. The test plan and independent checks are required before the relevant delivery gates.
 
@@ -54,7 +54,7 @@ weather would lead the manager to expect. If the weather is outdated, apply R24 
 
 **Example for review.** Two similar plants report lower output. One saw a corresponding
 fall in sunlight. At the other, sunlight stayed steady. The manager can identify the
-second site as a candidate for investigation and see the evidence. R26–R27 give the confirmed detection and recovery defaults. R25 and R28 cover the confirmed response to outdated observations. Ranking and other interruptions remain under review.
+second site as a candidate for investigation and see the evidence. R26–R27 give the confirmed detection and recovery defaults. R25, R28 and R29 cover outdated observations, missing generation and late reports. Ranking and other interruptions remain under review.
 
 ### US2 · Wind maintenance · [Issue 3](https://github.com/vjsequi/renewable-energy-intelligence/issues/3)
 
@@ -78,7 +78,7 @@ R34–R38 propose a cutoff, partial-coverage policy and accuracy measures for re
 
 ### Edge cases · R25 and R32
 
-An open solar warning becomes **Pending reassessment** when the weather observation becomes outdated. R32 proposes how to handle a forecast change during review.
+An open solar warning becomes **Pending reassessment** when the weather observation becomes outdated or generation is missing at the two-minute deadline. R32 proposes how to handle a forecast change during review.
 
 ## Requirements
 
@@ -147,11 +147,11 @@ The owner added this decision after the B1 proposals in issues #1 and #2. The [D
 
 #### Solar investigations · #2
 
-- **R25 · Existing warnings.** On 20 December 2026 the owner confirmed that when an observation becomes outdated under R22, the same open solar underperformance warning stays visible as **Pending reassessment**. Reset its recovery count to zero, keep generation visible and show the R24 message. Automatically resume assessment when current eligible observations return. Expiry alone cannot clear the warning. D1 proposes showing the last assessment time and applying the same pending state when generation becomes unavailable.
+- **R25 · Existing warnings.** On 20 December 2026 the owner confirmed that when an observation becomes outdated under R22, the same open solar underperformance warning stays visible as **Pending reassessment**. Reset its recovery count to zero, keep generation visible and show the R24 message. Automatically resume assessment when current eligible observations return. Expiry alone cannot clear the warning. The owner also confirmed that if the generation report is missing at the R9 deadline, show **Unavailable** for that interval under R8, keep the same warning **Pending reassessment** and reset recovery. D1 proposes showing the last assessment time.
 - **R26 · Expected output.** The owner confirmed a default performance factor of **0.85**, independently configurable for each solar plant. This refines the fixed value in the original B1 proposal. The proposed daylight benchmark uses expected MW = rated MW × observed solar radiation in W/m² ÷ 1,000 × the plant's performance factor, capped at rated MW. The owner confirmed a configurable minimum expected output of **10% of rated capacity** by default. Equality qualifies. The daylight check and display of benchmark inputs remain proposals.
 - **R27 · Open and clear.** The owner confirmed opening one warning per site after **three consecutive eligible five-minute readings at least 20% below expected**. Configure the shortfall threshold and count independently of each other and the R26 minimum. Three readings cover 15 minutes under R3. A smaller shortfall resets the opening count. The owner confirmed clearing the warning after **two consecutive eligible five-minute readings with a shortfall strictly below 10% of expected output**. Configure the recovery threshold and reading count independently. At the defaults, exactly 10% resets the recovery count and the warning stays active. Recovery takes two intervals (10 minutes). **Proposed ranking.** Rank by current percentage shortfall, then duration.
-- **R28 · Gaps and exceptions.** The owner confirmed that recovery readings before weather expiry cannot count toward recovery afterwards. Apply R27 afresh to eligible slots when assessment resumes. **Other proposed cases.** A measured zero counts. Missing output, darkness, low expected output, invalid weather and scheduled outages interrupt consecutive readings. Show the reason and keep previous warnings pending until reassessment. Use observations available by evaluation time, never a forecast in place of an observation.
-- **R29 · History.** Use the latest eligible observation at or before the interval end. A later correction updates the affected history and derived state with a revision note. Retain what operators originally saw and suppress duplicate warnings during replay. Show warnings in the product only.
+- **R28 · Gaps and exceptions.** The owner confirmed that weather expiry or missing generation interrupts recovery. Resume automatically with eligible readings under R27. A missing interval contributes neither a zero nor a recovery reading. If a valid late report fills the gap, reassess under R29. **Other proposed cases.** A measured zero counts. Darkness, low expected output, invalid weather and scheduled outages interrupt consecutive readings. Show the reason and keep previous warnings pending until reassessment. Use observations available by evaluation time, never a forecast in place of an observation.
+- **R29 · History.** The owner confirmed that a valid late generation report triggers automatic reassessment of its original interval and subsequent affected warning history in measurement order. Retain the late receipt under R10. **Proposed history details.** Use the latest eligible observation at or before the interval end. A later correction updates the affected history and derived state with a revision note. Retain what operators originally saw and suppress duplicate warnings during replay. Show warnings in the product only.
 
 #### Wind planning · #3
 

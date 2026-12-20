@@ -40,6 +40,8 @@ Try the same 5.44 MW with 640 W/m². The benchmark drops to 5.44 MW, so the shor
 
 **If weather expires after 10:30**, the first recovery credit is lost. The warning becomes **Pending reassessment** and generation stays visible. If current observations return for 10:35, the 6.46 MW reading earns the first new credit. A second eligible reading below 10% shortfall is still needed.
 
+**If the 10:35 generation report is missing instead**, at 10:37 show **Unavailable** and the 10:30 reading separately as outdated. The warning becomes pending with zero recovery credit. If 6.46 MW for 10:35 arrives at 10:38 and the original weather was eligible, reassessment restores the two consecutive recovery readings. The revised history shows recovery at 10:35 and retains the pending status seen at 10:37.
+
 Now vary only the plant's factor. At 800 W/m² a hypothetical override of 0.80 gives 6.4 MW expected. With the same 5.44 MW actual, the shortfall is 15% instead of 20%. Starting clear, three such readings would leave the site clear under the R27 opening defaults. The reported production is unchanged.
 
 ## Independent numerical cross-check
