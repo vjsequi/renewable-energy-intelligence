@@ -20,7 +20,10 @@ Report findings in the chat with requirement IDs, evidence, impact and an exampl
 Distinguish contradictions from decisions that are still open. Recommend one
 question at a time. Leave files, issues, status fields and approvals unchanged.
 
-Approval is required before each design stage and before implementation.
+Follow the eight stages in the delivery protocol. Require explicit human acceptance
+at every transition. Review [security evidence](specs/001-portfolio-operations/checklists/security.md)
+at each stage. Stage 3 precedes detailed design and stage 6 precedes independent QA.
+During a read-only review, report gaps in chat and leave the checklist untouched.
 No deployment, paid resources or live credentials are needed for this review.
 
 ## Working in a fresh checkout
