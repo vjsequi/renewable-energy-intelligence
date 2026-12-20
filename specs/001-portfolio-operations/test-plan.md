@@ -83,7 +83,7 @@
 
 ## Anomaly detection
 
-**Priority P0.** R52 confirms both detectors, separate history and the [frozen sensor defaults](contracts/decisions.md#anomaly-detection). Use the defaults unless a case overrides one parameter. Confidence is lower at zero and rated power. The default meter recovery count is one. For a higher recovery count, each consecutive eligible reading must differ from the original frozen value. Solar recovery uses the separate R27 settings. Weather and outage eligibility remain proposals. Use S01 at 10 MW in daylight, one primary assignment and a fresh observation for each slot. Keep simulator labels hidden. Check both direct and cached paths against the same revision.
+**Priority P0.** R52 confirms both detectors, separate history and the [frozen sensor defaults](contracts/decisions.md#anomaly-detection). Use the defaults unless a case overrides one parameter. Confidence is lower at zero and rated power. The default meter recovery count is one. For a higher recovery count, each consecutive eligible reading must differ from the original frozen value. Solar recovery uses the separate R27 settings. Weather eligibility and the handling of partial maintenance intervals remain proposals. Use S01 at 10 MW in daylight, one primary assignment and a fresh observation for each slot. Keep simulator labels hidden. Check both direct and cached paths against the same revision.
 
 | Case | Arrange and exercise | Required result |
 | --- | --- | --- |
@@ -129,6 +129,19 @@ During qualification compare detections with hidden fault labels, including legi
 | C50 · Missing generation during recovery | With fresh weather throughout, supply 6.2 MW at 10:15. Omit 10:20 and inspect at 10:21:59 and 10:22:00. Supply 6.46 MW at 10:25. At 10:28 send 6.3 MW for 10:20 and retry it. Compare direct and cached results in all channels. | No early missing declaration. At 10:22 show **Unavailable**, 6.2 MW at 10:15 separately as outdated, the same warning pending and zero recovery credit. No weather error. At 10:25 there is one new credit. After backfill, 10:15 and 10:20 form a qualifying pair. Revised history clears at 10:20 and remains clear at 10:25. Preserve the original pending display and late receipt. Restore 0.525 MWh once and keep 6.46 MW current. |
 
 **C50 variants.** A valid receipt at exactly 10:22 for 10:20 avoids a missing declaration even if the warehouse is behind (C03). Separately repeat the late case with 5.44 MW for 10:20. The revised shortfall is 20% and the 10:25 reading earns only the first recovery credit. The warning must remain open.
+
+## Scheduled maintenance
+
+**Priority P0.** Verify the [confirmed maintenance rule](contracts/decisions.md#scheduled-maintenance) for S01 from 10:00 to 10:30. Use daylight, a 10 MW rating, factor 0.85 and fresh station observations. Times identify interval ends. Compare dashboard, chat and MCP through direct and cached reads. Check that the schedule affects only S01 and that both boundaries take effect without waiting for a report.
+
+| Case | Inputs | Expected evidence |
+| --- | --- | --- |
+| C51 · Maintenance interrupts detection | Start clear with two qualifying consecutive 2.4 MW readings at 600 W/m². During maintenance send six 2.4 MW readings ending 10:05 through 10:30, with radiation of 400, 440, 480, 520, 560 and 600 W/m² respectively. Repeat the six readings and radiation sequence from 10:35 through 11:00. | Maintenance contributes 1.2 MWh and 6/6 coverage. Despite qualifying shortfalls and a radiation range of 200 W/m², neither rule opens. Both start counting again at 10:35. Underperformance opens at 10:45 and the meter warning at 11:00. An unaffected site with the same inputs continues assessing throughout. |
+| C52 · Maintenance interrupts recovery | Seed two open cases with one recovery credit each. The frozen value is 2.4 MW. Set meter recovery to two readings. Supply 6.2 MW at 800 W/m² throughout maintenance and again at 10:35 and 10:40. Retry the 10:35 report. | At 10:00 retain both cases pending with zero credits. No maintenance reading clears either one. At 10:30 both are still pending. At 10:35 each earns one credit, even on retry. Both resolve once at 10:40 using their original case IDs. With the default meter count of one and zero initial meter credits, the meter resolves at 10:35 and underperformance at 10:40. |
+
+**C51 late report variant.** Withhold the reading ending 10:10. Show **Unavailable** at 10:12, with 5/6 coverage and 1.0 MWh for the maintenance period at 10:30. Backfill at 10:37 and retry. Restore 6/6 and 1.2 MWh once. The post-maintenance counts and opening times stay unchanged.
+
+**Partial interval proposal for review.** Move maintenance to 10:02–10:12. Keep all generation but exclude the readings ending at 10:05, 10:10 and 10:15 from both rules. Resume counting at 10:20 if eligible. With aligned maintenance at 10:05–10:10, only the reading ending at 10:10 overlaps.
 
 ## Load protocol and evidence
 

@@ -52,10 +52,11 @@ Example for a manager authorized for all six sites, immediately after the grace 
 }
 ```
 
-Return measurement and observation instants separately. Supply forecast issue, first retrieval, availability, validity, cutoff and run references when applicable. Distinguish source age, last successful check and current platform delay. Include per-series units, count denominators and missing intervals for arrays. No eligible data uses a null numeric value. Keep prior values and times separately marked outdated. No prior history has null prior value and instant, displayed as “No previous reading” and “—”. On the dashboard, in chat and through MCP, distinguish the status of the interval from the status of the solar warning. Under R25 either interruption keeps the same open warning **Pending reassessment** with recovery at zero.
+Return measurement and observation instants separately. Supply forecast issue, first retrieval, availability, validity, cutoff and run references when applicable. Distinguish source age, last successful check and current platform delay. Include per-series units, count denominators and missing intervals for arrays. No eligible data uses a null numeric value. Keep prior values and times separately marked outdated. No prior history has null prior value and instant, displayed as “No previous reading” and “—”. On the dashboard, in chat and through MCP, distinguish the status of the interval from the status of the solar warning. Under R25 and R28, each interruption below keeps an existing underperformance warning **Pending reassessment** with recovery at zero.
 
 - For outdated radiation show **Insufficient current weather data**, the outdated observation and its timestamp. Keep any available generation and its coverage visible.
 - For missing generation at the [report deadline](events.md#report-clock), show **Unavailable** and a null current value. Show any last known value and timestamp separately as outdated. Exclude the missing slot from reported coverage. Show a weather message only if the weather itself is insufficient. If both inputs fail, show both reasons on the same warning.
+- For [scheduled maintenance](decisions.md#scheduled-maintenance), show the reason for the pause even when no warning is open. Keep each open solar underperformance or frozen sensor warning pending. Show reported generation, energy and coverage as usual. A missing report still shows **Unavailable**.
 
 ## Identity, status and display
 

@@ -2,7 +2,7 @@
 
 [Requirements](../spec.md) · [Data model](../data-model.md) · [Worked examples](../quickstart.md)
 
-**Review status.** R1–R24 and R50–R52 are confirmed. R52 confirms the two detectors, configurable dbt rules, separate BigQuery history, the frozen sensor opening and recovery defaults and lower confidence at zero or rated capacity. Within R25–R49 the owner confirmed the R25, R28 and R29 response to outdated observations and missing or late generation, the R26 default of 0.85 with per-plant overrides and the R26–R27 solar detection and recovery defaults. Other B1 settings remain proposals. Examples illustrate simulated decisions only. They convey no operating safety limits.
+**Review status.** R1–R24 and R50–R52 are confirmed. R52 confirms the two detectors, configurable dbt rules, separate BigQuery history, the frozen sensor opening and recovery defaults and lower confidence at zero or rated capacity. Within R25–R49 the owner confirmed the R25, R28 and R29 response to outdated observations, missing or late generation and scheduled maintenance, the R26 default of 0.85 with per-plant overrides and the R26–R27 solar detection and recovery defaults. Other B1 settings remain proposals. Examples illustrate simulated decisions only. They convey no operating safety limits.
 
 ## Shared calendar and evidence
 
@@ -16,7 +16,7 @@ For each active solar site, process slots in measurement order. Resolve the [pri
 
 - Live eligibility uses actual assessment time minus observation time. At exactly 900 seconds it is current. Beyond 900 seconds mark it **Outdated**, show the time, suspend new warnings and show **Insufficient current weather data**. No eligible observation means insufficient evidence. A newer observation after the interval cannot explain that interval.
 - For historical reassessment use the original slot evaluation clock for the freshness test and separately record the correction time. A retrospective result is labelled revised. Live resumption requires eligible current evidence. A renewed download cannot extend age.
-- Propose daylight when the solar elevation at the site at slot midpoint is above zero, derived with versioned site coordinates and a fixed astronomical calculation. Treat missing position as ineligible. A planned outage overlapping a slot excludes it. Show the exclusion reason.
+- Propose daylight when the solar elevation at the site at slot midpoint is above zero, derived with versioned site coordinates and a fixed astronomical calculation. Treat missing position as ineligible. Apply the [scheduled maintenance rule](decisions.md#scheduled-maintenance) separately. Show the exclusion reason.
 - Expected MW = min(rating, rating × observed W/m² ÷ 1,000 × site performance factor). Use the [factor effective at slot start](../data-model.md#logical-entities), default 0.85. Show the factor with the calculation. Check the minimum expected power before dividing. Shortfall = (expected − actual) ÷ expected. A valid zero counts. Proposed ranking uses descending shortfall, then longest qualifying duration, then stable site ID.
 
 ### Solar detection settings
@@ -31,7 +31,7 @@ The owner approved these five independently configurable defaults. Use the effec
 | `recovery_shortfall_fraction` | 0.10 | Count a slot toward recovery only when its shortfall is strictly below 10% of its expected MW. |
 | `recovery_readings` | 2 | Clear on the second consecutive qualifying slot (10 minutes). This count belongs to the solar rule and is independent of the frozen sensor count. |
 
-The expected power floor uses rated capacity as its denominator. Recovery uses the expected MW for each slot. Changing the floor leaves the recovery threshold unchanged. The table uses the approved opening and recovery defaults. R25 and R28 confirm the response to outdated observations and missing generation. Other interruption cases and the detailed status display during recovery remain proposals.
+The expected power floor uses rated capacity as its denominator. Recovery uses the expected MW for each slot. Changing the floor leaves the recovery threshold unchanged. The table uses the approved opening and recovery defaults. R25 and R28 confirm the response to outdated observations, missing generation and scheduled maintenance. Other interruption cases and the detailed status display during recovery remain proposals.
 
 | Prior state | Eligible new evidence or event | Result |
 | --- | --- | --- |
@@ -41,14 +41,25 @@ The expected power floor uses rated capacity as its denominator. Recovery uses t
 | Active or pending | Radiation observation becomes older than 15 minutes | Keep the same warning **Pending reassessment** and reset recovery to zero. Generation stays visible. Resume automatically with fresh eligible evidence. |
 | Clear | Radiation observation becomes outdated | Pause new warnings under R24. D1 proposes restarting the opening count with fresh evidence. |
 | Clear or open | Generation confirmed missing at the [two-minute deadline](events.md#report-clock) | Mark the interval **Unavailable**. Break the consecutive sequence. Keep an existing warning **Pending reassessment** with recovery at zero. The gap cannot open or clear a warning. |
-| Clear or open | Other proposed interruptions, including night, low expected power, outage or invalid weather | Reset both counts. Keep an existing warning pending with its last assessment time. A gap cannot clear or create one. |
+| Clear or open | Scheduled maintenance starts | Suspend new warnings. Keep open warnings pending. Reset both counts. Resume automatically with eligible evidence after maintenance. |
+| Clear or open | Other proposed interruptions, including night, low expected power or invalid weather | Reset both counts. Keep an existing warning pending with its last assessment time. A gap cannot clear or create one. |
 | Pending | Fresh eligible result | At or above the recovery threshold restore active and reset recovery. Below it, increment the recovery count. Remain pending until the configured count is reached, then clear. |
 
-**Missing and late generation.** Wait for the R9 deadline before declaring a slot missing. A receipt exactly at the deadline counts. Resume automatically on the next eligible slot, even if an earlier gap is still open. If a valid report fills the gap, replay from the last stable state before that interval in measurement order. Apply the weather and configuration appropriate to each slot. A complete revised sequence can restore consecutive readings across the former gap. Recompute later states until they and their counters converge. Keep the original display and the time of reassessment alongside the revised history. A late report cannot remove a separate weather expiry or displace newer generation.
+**Missing and late generation.** Wait for the R9 deadline before declaring a slot missing. A receipt exactly at the deadline counts. Resume automatically on the next eligible slot, even if an earlier gap is still open. If a valid report fills the gap, replay from the last stable state before that interval in measurement order. Apply the weather and configuration appropriate to each slot. A complete revised sequence can restore consecutive readings across the former gap. Recompute later states until they and their counters converge. Keep the original display and the time of reassessment alongside the revised history. A late report cannot remove a weather expiry, bridge a maintenance interruption or displace newer generation.
 
 **Expiry during recovery.** Apply the reset on the weather deadline even when no report arrives. Preserve the interruption in live history. The first eligible post-expiry slot can earn recovery credit immediately. Reassessing a slot already counted before expiry cannot restore that credit. Never carry a pre-expiry credit across the interruption. A refreshed page or repeated download cannot earn credit. If the warning is already pending and weather expires again, reset any new progress.
 
 Advance at most once per slot, including when a screen is refreshed. On a correction, replay from the preceding stable state. Preserve the earlier warning, revised sequence and reasons. Prevent duplicate warnings on replay. Show evidence in the product only.
+
+### Scheduled maintenance
+
+**Confirmed for R25, R28 and R52.** At the affected site, keep collecting generation throughout planned maintenance. Include each valid winning reading once in power, energy and coverage. Apply the usual missing-report rules if a report is absent. Other sites continue normally.
+
+- At maintenance start, pause both solar underperformance and frozen sensor detection. Keep each open case **Pending reassessment**. Reset all opening and recovery counts and discard the rolling radiation and identical-reading windows. Keep the original frozen MW as the reference for an open meter case.
+- During maintenance, readings cannot open, reactivate or resolve a case. A retry or late delivery of a maintenance reading can update generation history without earning warning credit.
+- At maintenance end, resume assessment automatically. Count only eligible post-maintenance readings. The first can earn recovery credit against the same case. The end of maintenance alone cannot clear it.
+
+**Proposed interval boundary for review.** Compare the measured interval with the site's scheduled period, regardless of report arrival time. Exclude a reading from warning assessment if the two intervals overlap for any positive duration. With inclusive starts and exclusive ends, a slot ending exactly at the start or starting exactly at the end remains eligible if all other checks pass. For maintenance from 10:02 to 10:12, exclude the slots ending at 10:05, 10:10 and 10:15. The first fully post-maintenance slot ends at 10:20. See [C51 and C52](../test-plan.md#scheduled-maintenance).
 
 ## Anomaly detection
 
@@ -79,14 +90,14 @@ For a recovery count above one, require consecutive eligible five-minute slots t
 
 **Proposed meter lifecycle**
 
-- Apply the same daylight, expected-power floor, outage and weather eligibility checks as US1. Require one primary station assignment and site configuration throughout the window. Each slot uses only observations eligible at its own assessment. Retrieving the same observation again cannot create a change in sunlight.
+- Apply the confirmed [maintenance rule](decisions.md#scheduled-maintenance) to the meter. D1 proposes the same daylight, expected-power floor and weather eligibility checks as US1. Require one primary station assignment and site configuration throughout the window. Each slot uses only observations eligible at its own assessment. Retrieving the same observation again cannot create a change in sunlight.
 - Before opening, a changed reading starts a new run. A gap, stale weather, exclusion or change of assignment breaks the run. An observed zero can qualify for underperformance as well as a lower-confidence meter warning. A missing reading cannot stand in for zero.
 - After opening, continuing evidence updates the same case. If the evidence becomes insufficient, retain it as pending and rebuild the qualifying window before reactivation. Check for recovery as soon as eligible evidence resumes. A gap alone cannot resolve the case. Track any new constant run from the first changed slot. A correction replaces the affected slot during replay.
 - Keep both rule results independent. When both apply, show one site with two reasons. At zero, explain that the plant could have stopped and the operator should check both plant status and the meter.
 
 **History for both rules.** Append transitions to the [history table](../data-model.md#physical-organization-in-bigquery). On correction, replay from the last stable state including the preceding window. Append a revision superseding any affected transition. Withdraw a disproven opening explicitly, preserve what the operator originally saw and invalidate affected summaries. Replaying unchanged evidence or polling a page cannot add a transition.
 
-The sensor scope and weather and outage conditions remain proposals in [C36–C42](../test-plan.md#anomaly-detection). Check how often the station feed can actually support the required window during provider qualification.
+The sensor scope and weather conditions remain proposals in [C36–C42](../test-plan.md#anomaly-detection). Check how often the station feed can actually support the required window during provider qualification.
 
 ## US2 · Wind maintenance · R5, R20, R30–R34
 

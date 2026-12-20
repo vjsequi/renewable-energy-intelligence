@@ -34,7 +34,9 @@ Unchecked items retain the discovery record. B1 proposes answers. Validate them 
 - [x] R8–R10, R25, R28 and R29 · On 20 December 2026 the owner confirmed that missing generation at the two-minute deadline leaves the warning pending and resets recovery. A valid late reading triggers reassessment of the original slot and subsequent affected history.
 - [ ] Define freshness targets for forecasts.
 - [ ] Verify provider coverage, publication delay, permitted use, attribution and costs across the six sites.
-- [ ] Confirm solar ranking, remaining eligibility conditions and treatment of planned outages.
+- [x] R25, R28 and R52 · On 20 December 2026 the owner confirmed that [scheduled maintenance](../contracts/decisions.md#scheduled-maintenance) preserves generation, pauses new warnings for both solar rules, keeps existing warnings pending, resets detection and recovery counts and ends with automatic resumption.
+- [ ] Confirm how to assess a five-minute reading partly covered by maintenance.
+- [ ] Confirm solar ranking and remaining eligibility conditions.
 - [ ] Confirm wind task, duration, constraints and forecast revisions.
 - [ ] Define forecast issue time, energy intervals, coverage and accuracy measurement.
 - [ ] Agree on role visibility, interfaces and operating limits.
@@ -54,7 +56,7 @@ Unchecked items retain the discovery record. B1 proposes answers. Validate them 
 - [x] R52 · Retain detection at zero and rated capacity with lower confidence in the suspected sensor fault. Assess underperformance independently.
 - [x] R52 · Resolve a frozen sensor warning on the first eligible reading that differs from the frozen value by default. Keep the required recovery count independently configurable.
 - [x] R52 · For a higher recovery count, require consecutive eligible slots that differ from the original frozen value. Count retries only once per slot.
-- [ ] Review eligible sensors and weather and outage conditions.
+- [ ] Review eligible sensors and weather conditions.
 - [ ] Owner accepts [D1](../plan.md), [test plan](../test-plan.md) and selected [tasks](../tasks.md) before implementation.
 
 A recorded decision does not establish operational performance. Preserve failed trials and repeat the agreed checks independently.
