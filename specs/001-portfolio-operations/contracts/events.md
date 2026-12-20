@@ -22,6 +22,8 @@ Keep truth labels, minute values and expected faults in the restricted test mani
 
 ## Authenticated submission
 
+**[SEC-01 · Owner decision, 20 December 2026](../security/security-requirements.md).** Each generating site has its own independently authenticated producer identity. The six pilot senders can each submit generation only for their own site, including retries and corrections. Apply [the site check](../security/security-architecture.md#proposed-enforcement) before publication. Duplicate handling and ordering remain downstream.
+
 `POST /v1/submissions` accepts one JSON envelope over authenticated HTTPS. Derive producer identity from the verified caller and enforce site or source rights before accepting data. Limit body size to 256 KiB for D1. Split longer forecast series into independently identified parts and track completeness by run.
 
 ```json
