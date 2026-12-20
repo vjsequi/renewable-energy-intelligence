@@ -2,7 +2,7 @@
 
 [Requirements](../spec.md) · [Data model](../data-model.md) · [Worked examples](../quickstart.md)
 
-**Review status.** R1–R24 and R50–R52 are confirmed. R52 confirms the two detectors, configurable dbt rules, separate BigQuery history, the frozen sensor opening and recovery defaults and lower confidence at zero or rated capacity. Within R25–R49 the owner confirmed the R25, R28 and R29 response to outdated observations, missing or late generation, scheduled maintenance, night and low expected output, the R26 default of 0.85 with per-plant overrides and the R26–R27 solar detection and recovery defaults. Other B1 settings remain proposals. Examples illustrate simulated decisions only. They convey no operating safety limits.
+**Review status.** R1–R24 and R50–R52 are confirmed. R52 confirms the two detectors, configurable dbt rules, separate BigQuery history, the frozen sensor opening and recovery defaults and lower confidence at zero or rated capacity. Within R25–R49 the owner confirmed the R25, R28 and R29 response to outdated observations, missing or late generation, scheduled maintenance, night and low expected output, the R26 default of 0.85 with per-plant overrides, the daylight classification at the interval midpoint and the R26–R27 solar detection and recovery defaults. Other B1 settings remain proposals. Examples illustrate simulated decisions only. They convey no operating safety limits.
 
 ## Shared calendar and evidence
 
@@ -56,11 +56,15 @@ Advance at most once per slot, including when a screen is refreshed. On a correc
 
 **Confirmed for R25, R26, R28 and R52.** Both solar detectors require daylight and expected power at or above the configured fraction of rated capacity. Compare unrounded expected MW with rating × `min_expected_fraction`. Use the same minimum for both detectors. A low actual reading alone never triggers this pause.
 
-- If the sun is below the horizon or expected output is below the minimum, pause opening and recovery for both rules. Keep valid readings, including measured zeros, in generation, energy and coverage. A pause cannot create or resolve a case.
+- If the interval is classified as night or expected output is below the minimum, pause opening and recovery for both rules. Keep valid readings, including measured zeros, in generation, energy and coverage. A pause cannot create or resolve a case.
 - Keep open cases **Pending reassessment** with the same IDs and original frozen MW where applicable. Reset all opening and recovery counts and discard both the identical-reading and radiation windows. No sequence spans an excluded slot.
 - Resume automatically on the first eligible daylight reading at or above the minimum, once all other checks pass. That reading can begin a new sequence or count towards recovery. At a 10 MW site with the default minimum, 1 MW expected qualifies. Zero actual MW then gives a 100% shortfall and can start a new meter window. See [C54 and C55](../test-plan.md#night-and-low-light).
 
-**Daylight calculation proposed for review.** Use the site's solar elevation at the midpoint of the five-minute slot. Treat elevation above zero as daylight. Use versioned site coordinates and a fixed astronomical calculation. Treat missing position as ineligible. The owner has yet to confirm this method for intervals spanning sunrise or sunset.
+**Confirmed daylight rule.** For both detectors, classify each five-minute interval once using the sun’s elevation at the plant at the midpoint of the measurement interval. Use that result for the entire interval, even when sunrise or sunset falls within it. Keep the minimum expected power and other eligibility checks separate.
+
+**D1 calculation details.** Subtract 150 seconds from the measured interval end in UTC. Use the site coordinates effective for that interval and a versioned local astronomical calculation. A station reassignment, report delay or change to the display time zone cannot move the midpoint or the plant. D1 treats unrounded elevation strictly above 0° as daylight and 0° or below as night. If the site position is missing, D1 proposes marking daylight unknown and pausing assessment while preserving valid generation.
+
+If the sun rises above the horizon at 07:03, the interval ending at 07:05 counts as night because its midpoint is 07:02:30. If the sun drops below the horizon at 19:03, the interval ending at 19:05 counts as daylight because its midpoint is 19:02:30. See [C56](../test-plan.md#night-and-low-light).
 
 ### Scheduled maintenance
 

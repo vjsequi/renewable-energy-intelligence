@@ -148,14 +148,17 @@ During qualification compare detections with hidden fault labels, including legi
 
 ## Night and low light
 
-**Priority P0.** Check [both detectors](contracts/decisions.md#night-and-low-light) on S01, rated at 10 MW, with the C45 factor override of 0.80 and fresh observations. Use five-minute readings and the default 10% minimum. Supply the daylight classification separately to isolate these checks from the proposed sunrise calculation. Compare direct and cached results in dashboard, chat and MCP.
+**Priority P0.** Check [both detectors](contracts/decisions.md#night-and-low-light) on S01, rated at 10 MW, with the C45 factor override of 0.80 and fresh observations. Use five-minute readings and the default 10% minimum. For C54 and C55 supply the daylight classification separately. C56 checks the midpoint rule itself. Compare direct and cached results in dashboard, chat and MCP.
 
 | Case | Inputs | Expected evidence |
 | --- | --- | --- |
 | C54 · Zero output overnight | Begin clear with two qualifying daylight zeros. Continue reporting 0 MW throughout the night at 0 W/m². After sunrise supply 124.99 W/m², then 125, 165, 205, 245, 285 and 325 W/m². Keep actual output at zero. | Six reported night slots give 0 MWh and 6/6 coverage. Both opening counts reset. The first daylight reading expects 0.99992 MW and remains excluded. At 125 W/m² expected power reaches 1 MW. Start both counts at one. Underperformance opens at 205 W/m², the third eligible slot. The meter case opens with lower confidence at 325 W/m², the sixth, with a fresh 200 W/m² range. |
 | C55 · Low light during recovery | Start with two open cases, a frozen value of 2.4 MW and one recovery credit each. Set meter recovery to two. In daylight supply 0.96 MW at 124.99 W/m², then twice at 125 W/m². Retry the first 125 W/m² reading. | The dip contributes 0.08 MWh but resets both counts and leaves both cases pending. Even a displayed 1 MW cannot qualify the unrounded 0.99992 MW. At 1 MW expected the shortfall is 4% and the meter differs from 2.4 MW. Each case earns one credit, unchanged by the retry. Only the second eligible slot resolves both original cases. |
+| C56 · Sunrise and sunset | Use synthetic site elevation crossings at 07:03 rising and 19:03 setting on the same day. Check intervals ending at 07:00, 07:05, 07:10 and 19:00, 19:05, 19:10. Isolate daylight with otherwise eligible inputs. Repeat with the 07:05 report arriving at 07:11. | Both detectors classify the morning slots as night, night, daylight and the evening slots as daylight, daylight, night. The 07:05 and 19:05 midpoints are 07:02:30 and 19:02:30. The late 07:05 reading still counts as night and contributes to generation once. The 07:10 reading stays current. |
 
 **C55 night variant.** Replace the dip with a night slot. To isolate the daylight check, give the rule an otherwise qualifying expected 1 MW and 0.96 MW actual as synthetic test inputs. Neither case may recover. With the default meter count of one and zero initial meter credits, the first eligible daylight change clears the meter while underperformance needs both eligible readings.
+
+**C56 boundary and replay checks.** Use synthetic midpoint elevations of −0.001°, 0° and +0.001°. Under the D1 convention only the last is daylight, even if all display as 0°. With expected power of 0.99992 MW, even that daylight slot remains ineligible. Replay the same measurements after a later site configuration change and use a station whose horizon crossing differs from the plant’s. Verify the original site version and midpoint in the evidence. Changing the display time zone leaves the classification unchanged.
 
 ## Load protocol and evidence
 

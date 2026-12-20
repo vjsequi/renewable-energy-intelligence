@@ -5,7 +5,7 @@ Branch `codex/001-portfolio-lld` · Feature `001-portfolio-operations` · [Requi
 
 The pilot answers three questions. Which solar plant needs investigation? Which wind maintenance windows deserve a closer look? How many MWh are expected tomorrow? All three answers must be reproducible for a given scope, time and revision.
 
-**Decision boundary.** H3 and ADRs 0003–0006 are approved. Within R25–R49, the owner confirmed the R25, R28 and R29 decisions on outdated weather, missing or late generation, scheduled maintenance, night and low expected output, the R26 factor and minimum expected output and the R27 opening and recovery defaults. The remaining settings are proposals. D1 uses them for worked cases and marks the assumptions below. Neither approval of H3 nor inclusion in a test grants permission to implement. Review the affected business rules, contracts, test plan and task selection first.
+**Decision boundary.** H3 and ADRs 0003–0006 are approved. Within R25–R49, the owner confirmed the R25, R28 and R29 decisions on outdated weather, missing or late generation, scheduled maintenance, night and low expected output, the R26 factor, minimum expected output and daylight classification and the R27 opening and recovery defaults. The remaining settings are proposals. D1 uses them for worked cases and marks the assumptions below. Neither approval of H3 nor inclusion in a test grants permission to implement. Review the affected business rules, contracts, test plan and task selection first.
 
 ## Owner decisions during D1 review · 19 December 2026
 
@@ -27,7 +27,7 @@ The owner confirmed that a missing generation report at the two-minute deadline 
 
 The owner confirmed the [scheduled maintenance rule](contracts/decisions.md#scheduled-maintenance) for both solar detectors. Continue recording generation, suspend new warnings, keep existing warnings pending and reset detection and recovery counts. Resume automatically when maintenance ends. The owner also confirmed that any overlap excludes the whole five-minute interval from both detection and recovery. A shared endpoint alone leaves the interval eligible. [C51–C53](test-plan.md#scheduled-maintenance) cover opening, recovery and the exact boundaries.
 
-The owner confirmed the [night and low light rule](contracts/decisions.md#night-and-low-light) for both solar detectors. Preserve valid generation, keep open cases pending and reset opening and recovery counts. Resume automatically in daylight when expected power reaches the configurable minimum and other checks pass. [C54 and C55](test-plan.md#night-and-low-light) cover overnight zeros, resumption and a daytime dip. How to classify an interval containing sunrise or sunset remains under review.
+The owner confirmed the [night and low light rule](contracts/decisions.md#night-and-low-light) for both solar detectors. Preserve valid generation, keep open cases pending and reset opening and recovery counts. Resume automatically in daylight when expected power reaches the configurable minimum and other checks pass. [C54 and C55](test-plan.md#night-and-low-light) cover overnight zeros, resumption and a daytime dip. The owner confirmed using the sun’s elevation at the site at the midpoint of the five-minute interval, including at sunrise and sunset. [C56](test-plan.md#night-and-low-light) covers both crossings and late delivery.
 
 ## Review map
 
