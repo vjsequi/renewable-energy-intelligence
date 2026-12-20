@@ -119,12 +119,13 @@ During qualification compare detections with hidden fault labels, including legi
 
 ## Solar warning recovery
 
-**Priority P0.** Start each run with an active S01 shortfall warning. Use eligible five-minute slots with 6.8 MW expected throughout. Check the [R27 defaults](contracts/decisions.md#solar-detection-settings) against the full precision readings in the dashboard, chat and MCP evidence.
+**Priority P0.** Start each run with an active S01 shortfall warning. Use five-minute slots with 6.8 MW expected whenever the evidence is eligible. Check the [R27 defaults](contracts/decisions.md#solar-detection-settings) against the full precision readings in the dashboard, chat and MCP evidence.
 
 | Case | Arrange and exercise | Required result |
 | --- | --- | --- |
 | C47 · Strict boundary | Supply 6.46, 6.12, 6.1201 and 6.46 MW in order. Retry slot three before delivering slot four. Replay the same evidence. | The first reading earns one recovery credit. Exactly 10% shortfall in slot two resets the count. Slot three qualifies before rounding, even though its displayed MW may equal slot two. The retry adds no credit. Clear once on slot four and retain one resolution on replay. |
 | C48 · Independent settings | Supply 6.46, 6.46, 6.8 and 6.8 MW. Compare the defaults with two separate rule versions. Change only the recovery threshold to 5% in one and only the solar recovery count to three in the other. | The default clears on slot two. With the 5% threshold, the first two readings are exactly on the boundary and the warning clears on slot four. With three required it clears on slot three. The opening settings, 10% minimum expected share of capacity and frozen sensor recovery count remain unchanged. |
+| C49 · Weather expires during recovery | Start active. At 10:15 assess 6.2 MW against 6.8 MW expected using radiation measured at 10:02. Check 10:17:00 and 10:17:01 without new input. Fetch the same observation again. Receive 6.2 MW for 10:20. At 10:21 deliver eligible radiation measured at 10:19. Keep the benchmark at 6.8 MW and supply 6.2 MW again at 10:25. | At exactly 15 minutes the recovery count remains one. After expiry the same warning is pending with zero credit. A repeat fetch changes nothing. At 10:20 all channels still show generation, outdated radiation and the R24 message. At 10:21 assessment resumes automatically and the 10:20 slot earns one credit. Only the 10:25 slot clears the warning. Direct and cached paths agree. Replaying the same evidence preserves one case. |
 
 ## Load protocol and evidence
 

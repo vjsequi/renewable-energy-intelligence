@@ -30,7 +30,8 @@
 
 Unchecked items retain the discovery record. B1 proposes answers. Validate them separately from the owner’s [H3 decision](https://github.com/vjsequi/renewable-energy-intelligence/issues/5#issuecomment-7865844523).
 
-- [ ] Decide how to handle an existing solar warning when observations become outdated.
+- [x] R25 and R28 · On 20 December 2026 the owner confirmed keeping the warning pending, resetting recovery, showing generation and automatically resuming when current observations return.
+- [ ] Decide how to handle an existing solar warning when generation is missing.
 - [ ] Define freshness targets for forecasts.
 - [ ] Verify provider coverage, publication delay, permitted use, attribution and costs across the six sites.
 - [ ] Confirm solar ranking, remaining eligibility conditions and treatment of planned outages.

@@ -2,11 +2,11 @@
 
 Six fictional sites in mainland Spain support three decisions. Operators investigate solar shortfalls, compare wind maintenance periods and estimate tomorrow’s portfolio energy.
 
-**19 December 2026** · [H3 approved](https://github.com/vjsequi/renewable-energy-intelligence/issues/5#issuecomment-7865844523) · **D1 and its tests are a draft for owner review.**
+**20 December 2026** · [H3 approved](https://github.com/vjsequi/renewable-energy-intelligence/issues/5#issuecomment-7865844523) · **D1 and its tests are a draft for owner review.**
 
 | Start here | What to review |
 | --- | --- |
-| [Requirements](specs/001-portfolio-operations/spec.md) | Confirmed R1–R24, R50–R52 and the R26–R27 solar factor, detection and recovery defaults. Remaining B1 settings are proposed. |
+| [Requirements](specs/001-portfolio-operations/spec.md) | Confirmed R1–R24, R50–R52, the R26–R27 solar defaults and handling of outdated weather in R25 and R28. Remaining B1 settings are proposed. |
 | [Architecture and decisions](specs/001-portfolio-operations/architecture.md) | How H3 reconciles the GitHub record and earlier repository snapshot |
 | [Low-level design](specs/001-portfolio-operations/plan.md) | Data, decisions, serving, failures and permissions |
 | [Validation walkthrough](specs/001-portfolio-operations/quickstart.md) | Follow the three outcomes using worked examples |

@@ -2,7 +2,7 @@
 
 [Requirements](../spec.md) · [Data model](../data-model.md) · [Worked examples](../quickstart.md)
 
-**Review status.** R1–R24 and R50–R52 are confirmed. R52 confirms the two detectors, configurable dbt rules, separate BigQuery history, the frozen sensor opening and recovery defaults and lower confidence at zero or rated capacity. Within R25–R49 the owner confirmed the R26 default of 0.85 with per-plant overrides and the R26–R27 solar detection and recovery defaults. Other B1 settings remain proposals. Examples illustrate simulated decisions only. They convey no operating safety limits.
+**Review status.** R1–R24 and R50–R52 are confirmed. R52 confirms the two detectors, configurable dbt rules, separate BigQuery history, the frozen sensor opening and recovery defaults and lower confidence at zero or rated capacity. Within R25–R49 the owner confirmed the R25 and R28 response to outdated observations, the R26 default of 0.85 with per-plant overrides and the R26–R27 solar detection and recovery defaults. Other B1 settings remain proposals. Examples illustrate simulated decisions only. They convey no operating safety limits.
 
 ## Shared calendar and evidence
 
@@ -31,15 +31,19 @@ The owner approved these five independently configurable defaults. Use the effec
 | `recovery_shortfall_fraction` | 0.10 | Count a slot toward recovery only when its shortfall is strictly below 10% of its expected MW. |
 | `recovery_readings` | 2 | Clear on the second consecutive qualifying slot (10 minutes). This count belongs to the solar rule and is independent of the frozen sensor count. |
 
-The expected power floor uses rated capacity as its denominator. Recovery uses the expected MW for each slot. Changing the floor leaves the recovery threshold unchanged. The table uses the approved opening and recovery defaults. Pause and resumption behaviour under R25 and R28 remains proposed.
+The expected power floor uses rated capacity as its denominator. Recovery uses the expected MW for each slot. Changing the floor leaves the recovery threshold unchanged. The table uses the approved opening and recovery defaults. R25 and R28 confirm the response to outdated observations. Other interruption cases and the detailed status display during recovery remain proposals.
 
 | Prior state | Eligible new evidence or event | Result |
 | --- | --- | --- |
 | Clear | Eligible slot | At or above the shortfall threshold, increment the opening count. Open once when the required count is reached. A smaller deficit resets the count. |
 | Active | Shortfall below the recovery threshold | Increment the recovery count once per eligible slot. Clear only when the configured count is reached. |
 | Active | Shortfall at or above the recovery threshold | Reset recovery to zero and stay active. Exactly 10% resets the count at the default setting. |
-| Clear or open | Missing generation, night, low expected power, outage or invalid/stale weather | Reset both counts. Keep an existing warning pending with its last assessment time. A gap cannot clear or create one. |
+| Active or pending | Radiation observation becomes older than 15 minutes | Keep the same warning **Pending reassessment** and reset recovery to zero. Generation stays visible. Resume automatically with fresh eligible evidence. |
+| Clear | Radiation observation becomes outdated | Pause new warnings under R24. D1 proposes restarting the opening count with fresh evidence. |
+| Clear or open | Other proposed interruptions, including missing generation, night, low expected power, outage or invalid weather | Reset both counts. Keep an existing warning pending with its last assessment time. A gap cannot clear or create one. |
 | Pending | Fresh eligible result | At or above the recovery threshold restore active and reset recovery. Below it, increment the recovery count. Remain pending until the configured count is reached, then clear. |
+
+**Expiry during recovery.** Apply the reset on the weather deadline even when no report arrives. Preserve the interruption in live history. The first eligible post-expiry slot can earn recovery credit immediately. Reassessing a slot already counted before expiry cannot restore that credit. Never carry a pre-expiry credit across the interruption. A refreshed page or repeated download cannot earn credit. If the warning is already pending and weather expires again, reset any new progress.
 
 Advance at most once per slot, including when a screen is refreshed. On a correction, replay from the preceding stable state. Preserve the earlier warning, revised sequence and reasons. Prevent duplicate warnings on replay. Show evidence in the product only.
 

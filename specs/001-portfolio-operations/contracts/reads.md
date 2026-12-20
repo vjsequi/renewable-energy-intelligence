@@ -52,7 +52,7 @@ Example for a manager authorized for all six sites, immediately after the grace 
 }
 ```
 
-Return measurement and observation instants separately. Supply forecast issue, first retrieval, availability, validity, cutoff and run references when applicable. Distinguish source age, last successful check and current platform delay. Include per-series units, count denominators and missing intervals for arrays. No eligible data uses a null numeric value. Keep prior values and times separately marked outdated. No prior history has null prior value and instant, displayed as “No previous reading” and “—”. A stale assessment can coexist with current generation.
+Return measurement and observation instants separately. Supply forecast issue, first retrieval, availability, validity, cutoff and run references when applicable. Distinguish source age, last successful check and current platform delay. Include per-series units, count denominators and missing intervals for arrays. No eligible data uses a null numeric value. Keep prior values and times separately marked outdated. No prior history has null prior value and instant, displayed as “No previous reading” and “—”. When R25 applies, return the existing warning as **Pending reassessment**, the **Insufficient current weather data** assessment, recovery count zero and the outdated observation with its timestamp. Keep the current generation value and coverage visible on the dashboard, in chat and through MCP.
 
 ## Identity, status and display
 

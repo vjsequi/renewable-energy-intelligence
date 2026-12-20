@@ -1,11 +1,11 @@
 # D1 · Portfolio operations low-level design
 
-**Draft for owner review · 19 December 2026**
+**Draft for owner review · 20 December 2026**
 Branch `codex/001-portfolio-lld` · Feature `001-portfolio-operations` · [Requirements](spec.md) · [Approved H3](architecture.md) · [Review checklist](checklists/requirements.md)
 
 The pilot answers three questions. Which solar plant needs investigation? Which wind maintenance windows deserve a closer look? How many MWh are expected tomorrow? All three answers must be reproducible for a given scope, time and revision.
 
-**Decision boundary.** H3 and ADRs 0003–0006 are approved. Within R25–R49, the R26 factor and minimum expected output and the R27 opening and recovery defaults are confirmed. The remaining settings are proposals. D1 uses them for worked cases and marks the assumptions below. Neither approval of H3 nor inclusion in a test grants permission to implement. Review the affected business rules, contracts, test plan and task selection first.
+**Decision boundary.** H3 and ADRs 0003–0006 are approved. Within R25–R49, the owner confirmed the R25 and R28 response to outdated weather, the R26 factor and minimum expected output and the R27 opening and recovery defaults. The remaining settings are proposals. D1 uses them for worked cases and marks the assumptions below. Neither approval of H3 nor inclusion in a test grants permission to implement. Review the affected business rules, contracts, test plan and task selection first.
 
 ## Owner decisions during D1 review · 19 December 2026
 
@@ -18,6 +18,10 @@ The project owner confirmed R52 during this review. Use configurable dbt rules f
 For R26, the owner approved **0.85 as the default performance factor for each solar plant**, with independent overrides. The [site configuration](data-model.md#logical-entities) and [worked examples](test-plan.md#solar-performance-factor) show how D1 proposes to preserve historical results when a plant's factor changes.
 
 The owner approved five independently configurable [solar detection and recovery settings](contracts/decisions.md#solar-detection-settings). Expected power must reach 10% of rated capacity and actual output must fall at least 20% below expected for three consecutive five-minute intervals. Clear the warning after two consecutive eligible readings with a shortfall strictly below 10% of expected output. At five minutes per reading, opening covers 15 minutes and recovery covers 10 minutes. Ranking remains under review.
+
+## Owner decision during D1 review · 20 December 2026
+
+For solar underperformance, the owner confirmed that an outdated radiation observation moves an open warning to **Pending reassessment**. Reset recovery, preserve generation and resume automatically with eligible current observations. [C49](test-plan.md#solar-warning-recovery) checks expiry during recovery. Missing generation and other interruptions remain separate review decisions.
 
 ## Review map
 
