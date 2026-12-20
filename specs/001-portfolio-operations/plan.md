@@ -5,7 +5,7 @@ Branch `codex/001-portfolio-lld` · Feature `001-portfolio-operations` · [Requi
 
 The pilot answers three questions. Which solar plant needs investigation? Which wind maintenance windows deserve a closer look? How many MWh are expected tomorrow? All three answers must be reproducible for a given scope, time and revision.
 
-**Decision boundary.** H3 and ADRs 0003–0006 are approved. Within R25–R49, the owner confirmed the R25 pending warning details, the R25, R28 and R29 decisions on outdated weather, missing or late generation, scheduled maintenance, night and low expected output, the R26 capped solar benchmark, factor, minimum expected output and daylight classification and the R27 opening, recovery and ranking rules, and the recovery progress display for both solar detectors. The owner authorized the remaining recommendations by default for D1, with a single review of the completed package. Use [the review guide](review.md) and [decision basis per requirement](traceability.md) to distinguish these defaults from explicit confirmations. Business acceptance, security decisions and selection of work remain separate.
+**Decision boundary.** H3 and ADRs 0003–0006 are approved. Within R25–R49, the owner confirmed the R25 pending warning details, the R25, R28 and R29 decisions on outdated weather, missing or late generation, scheduled maintenance, night and low expected output, the R26 capped solar benchmark, factor, minimum expected output and daylight classification and the R27 opening, recovery and ranking rules, and the recovery progress display for both solar detectors. The owner authorized the remaining recommendations by default for D1, with a single review of the completed package. Use [the review guide](review.md) and [decision basis per requirement](traceability.md) to distinguish these defaults from explicit confirmations. The owner [approved Stage 3](security/decision.md) and accepted all ten documented risks for the simulated pilot. Business acceptance and selection of work remain separate.
 
 ## Owner decisions during D1 review · 19 December 2026
 
@@ -41,12 +41,21 @@ The owner confirmed the [R26 expected power formula](contracts/decisions.md#expe
 
 ## Completion for bulk review
 
-The owner directed completion of D1 before returning to the new security stage. The following defaults complete the decisions begun above.
+The initial D1 draft preceded the new security stage. The following business defaults remain subject to owner review.
 
 - **R25–R29 and R52** · Explain [solar calculations](contracts/reads.md#solar-calculation), apply common eligibility to the two solar rules and preserve cases across [configuration changes](contracts/decisions.md#changes-during-an-investigation).
 - **R30–R34** · Select a [complete delivery](contracts/events.md#observation-and-forecast-revisions) with explicit variable gaps. Use the three-hour ground inspection, inclusive limits, margins and [pinned comparisons](contracts/decisions.md#window-evidence-and-refresh).
 - **R35–R38** · Freeze at 16:00 Madrid. Separate [later projections](contracts/decisions.md#frozen-and-latest-estimates) from the original, record outages once and score only comparable days.
 - **R39–R49** · Apply the repeatable simulator, read-only [role and site scopes](contracts/reads.md#scope-by-role), [refresh and recovery rules](contracts/operations.md#refresh-ownership) and [evidence plan](test-plan.md). R51 governs scale. Live tests and cost remain unproven.
+
+## Stage 4 reconciliation
+
+Apply [the approved controls](security/security-architecture.md) to all three workflows. The [control matrix](test-plan.md#security-coverage) connects each one to the enforcing contract, allowed, denied and failure checks and unstarted tasks.
+
+- Protect the lightweight [intake](contracts/events.md#authenticated-submission) before publication. Bind each attempt to its verified producer and policy. Keep deduplication and ordering downstream.
+- Distinguish a [suspicious observation](contracts/decisions.md#weather-integrity) from [withdrawn evidence](contracts/decisions.md#withdrawn-evidence). Preserve generation, known wind breaches and original forecasts. Suspend only dependent comparisons.
+- Check current [access](contracts/reads.md#administration-and-delegated-reads) and [input integrity](contracts/operations.md#integrity-and-publication) even on unchanged, pinned or cached results. Rehearse isolated recovery with current grants, retention and review.
+- T040–T045 add tests and delivery work for [setting releases](contracts/operations.md#reviewed-settings), [credential rotation](contracts/operations.md#identity-and-evidence) and [software provenance](contracts/operations.md#build-and-release-evidence). Include shared prerequisites when selecting work.
 
 ## Review map
 
@@ -78,7 +87,7 @@ At 10:05 a site sends 4.2 MW (submission A), then corrects it to 3.9 MW (B). A r
 
 ## Project structure and delivery sequence
 
-These are future implementation locations. Only documentation exists in this change. The sequence below follows Stage 3 reconciliation, Stage 4 review and authorization of selected work.
+These are future implementation locations. Only documentation exists in this change. The sequence below requires Stage 4 review and authorization of selected work.
 
 | Location | Responsibility |
 | --- | --- |
@@ -104,8 +113,8 @@ Use the [three examples and risks](review.md) together. Changes to outcomes reop
 | Decisions and examples | US1–US3 identified | Independent examples and exception paths mapped in the test plan |
 | Sources, time and freshness | Generation is simulated, stations and forecast runs are distinct | Event clocks, as-of selection, Madrid boundaries and expiry are defined |
 | Stage control | [Owner approved H3](https://github.com/vjsequi/renewable-energy-intelligence/issues/5#issuecomment-7865844523) | D1 and tests await human review. All tasks remain unchecked |
-| Security | The eight-stage protocol arrived during D1 | [Stage 3](checklists/security.md) is deferred for this draft. Reconcile its controls and evidence against the [test plan](test-plan.md#security-checks-to-reconcile-at-stage-3) before Stage 4 acceptance. |
+| Security | The eight-stage protocol arrived during D1 | [Stage 3 accepted](security/decision.md). [All ten controls](test-plan.md#security-coverage) are mapped for Stage 4 review. Runtime verification remains open. |
 | Privacy and evidence | Private review with no credentials or provider collection | Scoped reads, provenance, source qualification and retained failures specified |
 | Governance | GCP direction and R50–R52 confirmed | No change to principles. No implementation, spend, deployment or release authorization |
 
-The owner’s sequencing instruction applies to preparing this review copy only. The constitution still requires a security review and explicit owner acceptance of residual risks. This check assesses design coverage only.
+The [security checklist](checklists/security.md) records the owner decision. This review assesses design coverage only. Stage 6 requires independent evidence and renewed risk acceptance.

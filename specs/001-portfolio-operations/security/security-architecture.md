@@ -1,6 +1,6 @@
 # Security architecture
 
-**[Stage 3 review](review.md) · 20 December 2026 · Baseline 70f8b91.** Retain [H3 and ADRs 0003–0006](../architecture.md). The controls below describe the target for review. Deployment, cloud permissions and test results are outside this decision.
+**[Stage 3 review](review.md) · 20 December 2026 · Baseline 70f8b91.** Retain [H3 and ADRs 0003–0006](../architecture.md). The [Stage 3 approval](decision.md) covers these controls for the simulated pilot. Deployment, cloud permissions and test results are outside this decision.
 
 ## Trust boundaries
 
@@ -80,14 +80,14 @@ flowchart LR
 | --- | --- | --- | --- | --- | --- |
 | F01 | Six virtual gateways → [generation intake](../contracts/events.md#authenticated-submission) → Pub/Sub | Each producer invokes intake. Intake alone publishes on this path. | The claimed site crosses from the producer into a trusted verification service. | CTRL-01 | SEC-01 |
 
-### Proposed enforcement
+### Site enforcement
 
 1. **CTRL-01.** Run each site sender under its own attached Google Cloud service account with short-lived identity tokens for the intake audience. Share the simulator code. Isolate runtime permissions and site inputs. Give no sender permission to obtain another sender's credentials. A shared scheduler can trigger a fixed site job without choosing its identity or submitting generation itself.
 2. Authenticate the caller and check the active server-side binding of verified principal, environment, generation permission and site before publishing. The body supplies a claim to compare. It cannot grant access. See the [allow and deny cases](access-control-matrix.md). Reject unverifiable authorization and retry transient failures with the same submission ID.
 3. Keep the stable site producer ID across credential rotation. Retain the verified principal reference and policy revision with each attempt for audit. Preserve the [original receipt rules](../contracts/events.md#acknowledgment-and-correction-order). Intake performs no duplicate lookup or correction ordering. Weather, replay and scale fixtures cannot act as pilot generators. No sender has a plant control route.
 4. On suspension, disable the intake binding as well as preventing future token issuance. Check the current binding even for unexpired tokens. Record the effective cutoff and reconcile attempts already in flight. Measure revocation delay and R7 latency. Confirm identity quotas separately for the 500-site design.
 
-### Proposed incident procedure
+### Producer incident procedure
 
 | Incident | Signal | Triage owner | Containment | Notification | Restore condition |
 | --- | --- | --- | --- | --- | --- |
@@ -103,7 +103,7 @@ flowchart LR
 | Suspicious but plausible | Verified Xinzo series 780, 810, 15, 805 W/m² at ten-minute intervals | Flag for monitoring, show the flag alongside dependent decisions and keep eligible values in calculations. A transient cloud is possible. |
 | Invalid or unverifiable | Invalid quality, conflicting identity, incompatible units or unverified source | Isolate affected items, retain permitted evidence and exclude them. Stop the affected feed if its origin is disputed. No silent source switch. |
 
-For a reproducible pilot alert, flag an absolute change of at least **500 W/m²** between original-valid daylight samples from the same station ten minutes apart. This configurable diagnostic is a working assumption for review. Reset comparisons on gaps or station changes. Track false alarms during provider qualification. It cannot change R52 or override eligibility. Keep freshness independent. An authentic but outdated sample remains visibly outdated. Apply the 15-minute observation and six-hour forecast limits inclusively. For a run with unknown issue time label the first-seen fallback and uncertainty. A failed retrieval never refreshes its age.
+For a reproducible pilot alert, flag an absolute change of at least **500 W/m²** between original-valid daylight samples from the same station ten minutes apart. This configurable pilot diagnostic requires source qualification. Reset comparisons on gaps or station changes. Track false alarms during provider qualification. It cannot change R52 or override eligibility. Keep freshness independent. An authentic but outdated sample remains visibly outdated. Apply the 15-minute observation and six-hour forecast limits inclusively. For a run with unknown issue time label the first-seen fallback and uncertainty. A failed retrieval never refreshes its age.
 
 - **Solar.** Keep generation visible. A new measurement explicitly marked invalid interrupts both detectors. A rejected download alone leaves a previously trusted observation usable only within its existing eligibility. If trust in that observation is withdrawn, make the open case pending, reset counts and reassess affected intervals with revision history.
 - **Wind.** Use one eligible run per site. Missing required variables give **Unknown** for affected starts. Preserve known breaches and original comparisons. Never issue field authorization.
@@ -137,7 +137,7 @@ Keep the common read service because central enforcement makes channel compariso
 
 ## Incident response
 
-The [producer procedure](security-architecture.md#proposed-incident-procedure) also applies to suspicious authenticated corrections. On detection open a restricted timeline with UTC times, revision, affected scope, evidence references and last trusted decision. Preserve failures and originals. Page the assigned responder and notify the project owner promptly of suspected compromise. The owner coordinates affected-user notices and any applicable provider or privacy reporting. Keep confidential details out of broad notices. Record the incident lead, decision timeline and any notice deadlines under the applicable agreements. If the evidence service itself fails, use a separately protected incident record and reconcile it on recovery.
+The [producer procedure](security-architecture.md#producer-incident-procedure) also applies to suspicious authenticated corrections. On detection open a restricted timeline with UTC times, revision, affected scope, evidence references and last trusted decision. Preserve failures and originals. Page the assigned responder and notify the project owner promptly of suspected compromise. The owner coordinates affected-user notices and any applicable provider or privacy reporting. Keep confidential details out of broad notices. Record the incident lead, decision timeline and any notice deadlines under the applicable agreements. If the evidence service itself fails, use a separately protected incident record and reconcile it on recovery.
 
 | Signal | Proposed triage role | Containment and communication | Restore criteria |
 | --- | --- | --- | --- |

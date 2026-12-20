@@ -28,7 +28,7 @@
 
 ## Discovery questions carried forward
 
-Unchecked items preserve the original discovery and acceptance record. The owner directed use of the [D1 defaults](../review.md) for a single bulk review. The [decision basis](../traceability.md) records which outcomes were explicitly confirmed. The [H3 decision](https://github.com/vjsequi/renewable-energy-intelligence/issues/5#issuecomment-7865844523) covers the architecture. Stage 3 security review remains outstanding.
+Unchecked items preserve the original discovery and acceptance record. The owner directed use of the [D1 defaults](../review.md) for a single bulk review. The [decision basis](../traceability.md) records which outcomes were explicitly confirmed. The [H3 decision](https://github.com/vjsequi/renewable-energy-intelligence/issues/5#issuecomment-7865844523) covers the architecture. The [Stage 3 decision](../security/decision.md) covers the simulated pilot. Stage 4 acceptance remains separate.
 
 - [x] R25 and R28 · On 20 December 2026 the owner confirmed keeping the warning pending, resetting recovery, showing generation and automatically resuming when current observations return.
 - [x] R8–R10, R25, R28 and R29 · On 20 December 2026 the owner confirmed that missing generation at the two-minute deadline leaves the warning pending and resets recovery. A valid late reading triggers reassessment of the original slot and subsequent affected history.

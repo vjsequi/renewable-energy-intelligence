@@ -1,8 +1,21 @@
 # Portfolio operations · D1 bulk review
 
-**20 December 2026 · Design complete for review · Project owner to review**
+**20 December 2026 · Stage 4 · Revised D1 awaiting owner review**
 
 The owner asked to finish the low-level design using the recommended answers by default and then review them together. D1 applies that instruction to the remaining choices in [B1](spec.md) and to the contracts, examples and test plan. Explicit decisions in the [decision record](plan.md) take precedence. The [coverage table](traceability.md) distinguishes those decisions from design defaults.
+
+## What changed after Stage 3
+
+The [owner accepted the controls and residual risks](security/decision.md) at `372b8a4` for the simulated pilot. Review [four new examples](test-plan.md#combined-control-cases) alongside the existing workflows.
+
+| Example | What the operator should see |
+| --- | --- |
+| C81 · Changing sunlight | A 500 W/m² change in ten minutes flags the observation. Eligible readings still count. Frozen-meter detection keeps its separate 200 W/m² range test. |
+| C82 · Disputed evidence | A 100 MWh frozen estimate remains visible with a warning. Affected dates leave the accuracy sample. Unaffected wind evidence remains usable. |
+| C83 · Revoked access | A user losing S02 must see only S01 after reauthorization, even if the cached total has not changed. |
+| C84 · Recovery | A prior trusted build alone cannot restore access. Verify current grants, evidence and settings, then require independent review and owner resumption after compromise. |
+
+## Three decision examples
 
 Start with these three examples. Each uses fictional inputs. The linked contracts explain the edge cases and the numbered checks give the expected evidence.
 
@@ -49,6 +62,6 @@ Start with these three examples. Each uses fictional inputs. The linked contract
 
 1. **Receipt evidence is the largest technical risk.** The 60-second allocation has no slack. Test missing versus delayed delivery across concurrent intake instances and prove the order of corrections. If either fails, revisit ADR-0004 before relying on live answers. [C03 and C06](test-plan.md) · [C76](test-plan.md#operational-boundaries)
 2. **Weather suitability is unproven.** A station can pass the daylight percentage yet rarely provide uninterrupted 30-minute sequences. Report usable sequences separately. Verify forecast heights and hourly meanings, provider rights, model compatibility, regional costs and performance before live use.
-3. **Review [Stage 3 cybersecurity](security/review.md).** D1 was underway when the eight-stage framework arrived. The owner directed completion of this review package first. Review the remaining exposures and reconcile the [control examples](test-plan.md#security-checks-to-reconcile-at-stage-3) and D1 with the security decisions before Stage 4 acceptance or implementation. The [security checklist](checklists/security.md) remains open.
+3. **Review the [control coverage](test-plan.md#security-coverage) and [work sequence](tasks.md#dependencies-and-incremental-delivery).** Verify the three new pairs of test and delivery tasks for rule changes, credential rotation and build integrity. Assign named operational and independent review duties before use. Stage 4 requires an explicit decision on the revised D1 contracts, test plan, applicable business defaults and tasks selected for implementation.
 
-The GitHub issues preserve the earlier proposals and [H3 approval](architecture.md). This branch records the subsequent design work. The [80 planned cases](test-plan.md) and [39 work items](tasks.md) are unexecuted. Scope changes go back to the affected requirement and its examples. This package grants no authority to build, spend, deploy or release.
+The GitHub issues preserve the earlier proposals and [H3 approval](architecture.md). This branch records the subsequent design work. All [84 product cases](test-plan.md) and [37 security checks](security/security-test-plan.md) are unrun. All [45 work items](tasks.md) remain unstarted. Scope changes go back to the affected requirement and its examples. This package grants no authority to build, spend, deploy or release.

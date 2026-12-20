@@ -103,6 +103,7 @@ Example for a manager authorized for all six sites, immediately after the grace 
   "revision": "demo-0042",
   "release": "demo-v1",
   "reasons": ["REPORT_MISSING"],
+  "integrity_notices": [],
   "evidence": "ev-0042"
 }
 ```
@@ -113,6 +114,14 @@ Return measurement and observation instants separately. Supply forecast issue, f
 - For missing generation at the [report deadline](events.md#report-clock), show **Unavailable** and a null current value. Show any last known value and timestamp separately as outdated. Exclude the missing slot from reported coverage. Show a weather message only if the weather itself is insufficient. If both inputs fail, show both reasons on the same warning.
 - For [night or low expected output](decisions.md#night-and-low-light), show why both solar detectors paused. Keep both types of open warning pending. Show valid generation and coverage, including an actual zero. A pause alone cannot make a reading **Unavailable** or a current observation **Outdated**.
 - For [scheduled maintenance](decisions.md#scheduled-maintenance), show the reason for the pause even when no warning is open. Keep each open solar underperformance or frozen sensor warning pending. If maintenance has ended but the latest interval overlapped it, explain why that reading was excluded and show that maintenance has ended. Show reported generation, energy and coverage as usual. A missing report still shows **Unavailable**.
+
+## Integrity information
+
+Every channel must display the same authorized flags and limitations. Return `integrity_notices` on full results as a list, empty if none apply. An unchanged response inherits only the already verified list. Each entry supplies a safe reason code, affected authorized site or group, period, status time and opaque evidence reference subject to the same scope check. Exclude principal, incident and internal review details. Never expose a hidden site's membership through a notice.
+
+- `radiation_change` reports both sample times, absolute change and applied threshold with the affected solar explanation. Keep eligibility and freshness separate.
+- `input_disputed` or `input_compromised` identifies an unusable input. Show known breaches alongside Unknown wind windows. Label a disputed frozen total **Historical · integrity warning** and show affected dates and reasons in score exclusions. A reviewed clearance supersedes the active warning and preserves the record of the dispute.
+- A notice change invalidates the response version even for identical MW or MWh. Recheck status for historical evidence, pinned comparisons and page continuations. If current integrity cannot be established, withhold the dependent recommendation and indicate service disruption.
 
 ## Planning and outlook responses
 
@@ -139,9 +148,17 @@ For multiple roles evaluate **action and site together** per grant before union.
 
 ## Identity, status and display
 
-1. Verify signed identity, issuer, audience and expiry at the service. Validate the delegated end user on chat and MCP calls. Refuse unsigned identity headers and broad service-account substitutes. If verification or grant lookup fails, deny the data request.
+1. Require identity-provider MFA. Verify signed identity, issuer, audience, intended environment and expiry at the service. Verify the adapter and the actual delegated user independently for chat and MCP. Refuse unsigned identity headers and broad service-account substitutes. If verification or grant lookup fails, deny the data request.
 2. Resolve permitted actions and the intersection of currently authorized sites and active sites at each measurement. Default to the authorized population. Reject explicit out-of-scope requests uniformly, without listing excluded sites. A restricted user's implicit overview is labelled “Assigned sites”. Recheck grants before serving any cached page, prior result or evidence reference.
 3. Validate input and bound filters before querying. Use `400` for bad selection, `401` for unauthenticated, `403` for disallowed scope or action, `409` for mismatched revision, `429` for request limit and `503` for service disruption. Return a stable reason and safe request reference. A legitimate missing-data result is a successful query. Never include warehouse errors or hidden IDs.
-4. Conditional requests include `known_version`, a service-issued token for the exact authorized response, including status and release. A verified unchanged result returns `200` with `unchanged=true`, evaluation time, next deadline and version only. The client may reuse only that matching body. Recheck access, status and deadlines before returning unchanged. A change in time-based status alone invalidates the version.
+4. Conditional requests include `known_version`, a service-issued token for the exact authorized response, including status, release, grant policy and relevant integrity notices. A verified unchanged result returns `200` with `unchanged=true`, evaluation time, next deadline and version only. The client may reuse only that matching body. Recheck access, status and deadlines before returning unchanged. A change in time-based status alone invalidates the version.
 5. The overview shows current power, energy and completeness, then decision summaries and details. Make labels and explanations visible without color. Support keyboard navigation, visible focus, accessible names and text alternatives for charts. Preserve focus during refresh. Announce meaningful state changes without repeatedly announcing the entire page.
 6. Chat requests clarification for an ambiguous site or period. Answer only from typed results and quote units, scope, coverage, version and time. MCP tools return the same facts and reason codes. Deny unsupported questions, writes and autonomous actions. No raw chat text in analytics or logs.
+
+## Administration and delegated reads
+
+Apply [CTRL-03 and CTRL-05](../security/access-control-matrix.md) on both paths. Resolve grants before selecting facts and immediately before each disclosure. Refuse an obsolete page or conditional token. If rights changed, discard the prior client view and restart with a newly authorized query. Denied or unverifiable requests return no prior body, counts or unchanged response. Expire sessions and affected versions on revocation.
+
+Only the permissions owner can change grants, through a separate authenticated management path with fresh MFA. Require recorded reason, prior and new grant versions and authorizer. Block self-elevation and unreviewed privilege expansion. Refuse concurrent stale changes. Make the current policy authoritative at the next disclosure even if cache invalidation lags.
+
+Enforce the six typed reads at the service. Treat user input, supplier text and tool output as untrusted data. No arbitrary query, outbound destination, grant operation, work order or plant command is a read. Disable affected adapters if processing terms or user delegation cannot be established. Withhold an answer that lacks authorized evidence. If generated wording misrepresents a result, suspend it and offer only the verified structured result.

@@ -1,12 +1,12 @@
 # Access control matrix
 
-[Stage 3 defaults](review.md) · Baseline 70f8b91 · 20 December 2026 · [Read contract](../contracts/reads.md#scope-by-role)
+[Approved Stage 3 scope](decision.md) · Baseline 70f8b91 · 20 December 2026 · [Read contract](../contracts/reads.md#scope-by-role)
 
 These are target permissions. No grants have been made. Apply each row within its own environment. Deny by default. Check action and site together for each grant before combining roles. Apply current grants to earlier results, previous pages, aggregates, corrections and evidence. An authenticated identity without a matching grant receives no business data.
 
 ## Generation producers
 
-**[SEC-01](security-requirements.md) · D1 a7cd8dc · 20 December 2026.** The project owner confirmed one identity per site. The proposed CTRL-01 permissions below are limited to generation. No matching permission means deny. Record a restricted attempt reference, verified principal reference when known, policy revision, decision, time and reason. Exclude credentials and payloads.
+**[SEC-01](security-requirements.md) · D1 a7cd8dc · 20 December 2026.** The project owner confirmed one identity per site. The approved CTRL-01 permissions below are limited to generation. No matching permission means deny. Record a restricted attempt reference, verified principal reference when known, policy revision, decision, time and reason. Exclude credentials and payloads.
 
 | Principal | Site and environment | Resource | Action | Allow or deny | Reason | Audit event | Test ID |
 | --- | --- | --- | --- | --- | --- | --- | --- |

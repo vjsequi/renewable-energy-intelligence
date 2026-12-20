@@ -2,13 +2,13 @@
 
 [Stage 3 review](review.md) · 20 December 2026 · [Design baseline 70f8b91](https://github.com/vjsequi/renewable-energy-intelligence/tree/70f8b9158aa2bc325479f035278614e845ca365e)
 
-The owner selected the remaining recommendations as working defaults for bulk review. SEC-01 records the earlier explicit decision. Each row states a testable outcome for the six-site pilot. Matching numbers connect requirements, controls and risks. Owners below are proposed duties. The accountable project owner will review the exact revision and remaining exposure separately.
+The [owner approved all ten security outcomes and controls](decision.md) for the simulated pilot. SEC-01 also records the earlier identity decision. Matching numbers connect requirements, controls and risks. Owners below are operating roles awaiting assignment.
 
 ## SEC-01 · Independent generation producers
 
 **Owner decision · 20 December 2026.** The project owner selected one independently authenticated producer identity per generating site. The decision covers original readings, retries and corrections. Each site can be disabled independently. Weather collectors have separate identities.
 
-Reviewed against [D1 at a7cd8dc](https://github.com/vjsequi/renewable-energy-intelligence/tree/a7cd8dcbe2349bee3d506a8ffda0a3aecc46bb00) and [H3](../architecture.md). Only the identity decision is confirmed. Control details, operating assignments, [residual risk](risk-register.md) and Stage 3 acceptance remain open.
+Reviewed against [D1 at a7cd8dc](https://github.com/vjsequi/renewable-energy-intelligence/tree/a7cd8dcbe2349bee3d506a8ffda0a3aecc46bb00) and [H3](../architecture.md). The [risk register](risk-register.md) tracks the accepted pilot exposure and review triggers.
 
 | SEC ID | Requirement ID | Actor and asset | Harm | Acceptance criterion | Example | Owner |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -16,7 +16,7 @@ Reviewed against [D1 at a7cd8dc](https://github.com/vjsequi/renewable-energy-int
 
 [Architecture](security-architecture.md) · [Access matrix](access-control-matrix.md) · [Threats](threat-model.md) · [Verification plan](security-test-plan.md)
 
-## Remaining controls for review
+## Approved pilot controls SEC-02 through SEC-10
 
 | SEC ID | Requirement ID | Actor and asset | Harm | Acceptance criterion | Example | Owner |
 | --- | --- | --- | --- | --- | --- | --- |

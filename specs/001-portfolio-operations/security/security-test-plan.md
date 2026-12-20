@@ -1,12 +1,12 @@
 # Security test plan
 
-**[Stage 3 review](review.md) · 20 December 2026 · Baseline 70f8b91 · All cases unrun.** Use isolated synthetic fixtures, local doubles and a controlled clock first. Use target services only under separate authorization. Repeat scoped reads through the dashboard, chat and MCP, on both direct and cached paths. The evidence column names the required record in the restricted test archive, keyed by revision and test ID. No production data or live secrets belong in Git.
+**[Approved Stage 3 scope](decision.md) · 20 December 2026 · Baseline 70f8b91 · All cases unrun.** Use isolated synthetic fixtures, local doubles and a controlled clock first. Use target services only under separate authorization. Repeat scoped reads through the dashboard, chat and MCP, on both direct and cached paths. The evidence column names the required record in the restricted test archive, keyed by revision and test ID. No production data or live secrets belong in Git.
 
 For each control suffix A covers permitted operation, B denial and C failure. Additional cases exercise integrity, privilege boundaries and recovery. Trace each case to the [threat](threat-model.md), [owner and remaining risk](risk-register.md) and [control](security-architecture.md).
 
 ## Generation identity
 
-**D1 a7cd8dc · 20 December 2026 · Planned, unrun.** The project owner confirmed [SEC-01](security-requirements.md). Use isolated synthetic identities and a recording transport for these proposed [CTRL-01](security-architecture.md) checks. Keep sanitized evidence by test and revision. Extend [C05, C06 and C78](../test-plan.md) without changing their expected results.
+**D1 a7cd8dc · 20 December 2026 · Planned, unrun.** The project owner confirmed [SEC-01](security-requirements.md). Use isolated synthetic identities and a recording transport for these [CTRL-01](security-architecture.md) checks. Keep sanitized evidence by test and revision. Extend [C05, C06 and C78](../test-plan.md) without changing their expected results.
 
 | Test ID | SEC ID | Control ID | Fixture and role | Action | Expected result | Evidence location |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -14,7 +14,7 @@ For each control suffix A covers permitted operation, B denial and C failure. Ad
 | ST-01B | SEC-01 | CTRL-01 | Six senders, collector, test identity and scheduler | Exercise all 30 wrong-site pairs for originals, retries and corrections. Try generation under each unrelated identity. | Deny all mismatches before publication. No winning change, hidden site information, tokens or payloads in denial details. | Denial and publication counts |
 | ST-01C | SEC-01 | CTRL-01 | Six active senders | Suspend S01, reuse its unexpired token after suspension takes effect. Separately interrupt permission verification. | Reject S01 and allow the remaining five. Measure cutoff delay. When verification is unavailable, publish nothing for unverifiable requests and signal service disruption. | Timed receipt and denial log |
 | ST-01D | SEC-01 | CTRL-01 | Each sender | Inspect effective permissions and exercise the [denied resource actions](access-control-matrix.md) in isolation. | No cross-site impersonation, direct publication, storage or grant access. No secrets in audit evidence. | Permission review and sanitized denials |
-| ST-01E | SEC-01 | CTRL-01 | Incident tabletop | Flag a plausible S01 correction, suspend only that producer and trace in-flight receipts. Review recovery with a replacement principal. | Demonstrate the [incident procedure](security-architecture.md#proposed-incident-procedure), identify affected decisions and retain previous evidence. Record the human resumption decision separately. | Tabletop timeline and review record |
+| ST-01E | SEC-01 | CTRL-01 | Incident tabletop | Flag a plausible S01 correction, suspend only that producer and trace in-flight receipts. Review recovery with a replacement principal. | Demonstrate the [incident procedure](security-architecture.md#producer-incident-procedure), identify affected decisions and retain previous evidence. Record the human resumption decision separately. | Tabletop timeline and review record |
 
 ## Source trust and operator permissions
 
@@ -66,19 +66,19 @@ For each allowed, denied and failure case record fixture, site and role, UTC clo
 
 ## Mapping to D1
 
-Use this mapping for the Stage 4 review of [product cases](../test-plan.md) and [work items](../tasks.md). The task references show where to reconcile these controls. They do not authorize any task. The Stage 3 plan adds specific requirements to existing product examples while preserving their expected outcomes.
+Use this mapping for the Stage 4 review of [product cases](../test-plan.md) and [work items](../tasks.md). The [control matrix](../test-plan.md#security-coverage) assigns each case to its D1 contracts and proposed work. All tasks await selection. The Stage 3 plan adds specific requirements to existing product examples while preserving their expected outcomes.
 
 | Security requirement | Supporting D1 examples | Work items to review | Specific addition |
 | --- | --- | --- | --- |
-| SEC-01 | C01, C05, C06, C78 | T004, T007, T008, T010 | Independent runtime identities and suspended principal checks |
-| SEC-02 | C10, C15, C16, C61, C66, C68, C70, C75, C78 | T003, T005, T009, T011, T021, T026, T031, T032 | Quality flag, source withdrawal, integrity notice and suspended scores |
-| SEC-03 | C19, C22, C57, C77 | T006, T014, T016, T018, T035 | MFA, grant administration and effective permissions |
-| SEC-04 | C29, C40, C43, C44, C67 | T003, T011, T015, T021, T026, T031 | Reviewed configuration release and rollback |
-| SEC-05 | C14, C20, C66, C77 | T006, T016, T022, T027, T033, T035 | Delegation, bounded tools and separation from control |
-| SEC-06 | C03, C06, C21, C22, C76, C80 | T010, T017, T018, T035 | Obsolete writer, scope and delay checks |
-| SEC-07 | C23, C24, C26, C33 | T010, T017, T036, T037, T038 | Admission limits and validated restoration timing |
-| SEC-08 | C19, C26, C78 | T001, T002, T007, T009, T038 | Key custody, identity isolation and revocation |
-| SEC-09 | C05, C20, C24, C26, C79 | T015, T037, T038, T039 | Traceable changes, evidence loss and expiry on restore |
-| SEC-10 | C27, C33 | T001, T002, T039 | Release evidence and repeatable fixtures. Existing functional checks alone cannot prove build integrity. |
+| SEC-01 | C01, C05, C06, C78 | T004, T007, T008, T010, T037, T041, T044 | Site bindings, correction order, suspension and incident tabletop |
+| SEC-02 | C10, C15, C16, C61, C66, C68, C70, C75, C78, C81, C82 | T003, T005, T009, T011, T012, T015, T017, T019, T020, T021, T022, T023, T024, T026, T028, T029, T030, T031, T032, T033, T034, T037, T038 | Weather flag, source withdrawal, notices and suspended scores |
+| SEC-03 | C19, C22, C57, C77, C83 | T006, T014, T016, T017, T018, T035 | MFA, independent grant administration, revocation during disclosure |
+| SEC-04 | C29, C40, C43, C44, C67, C84 | T003, T011, T015, T019, T021, T023, T026, T031, T040, T043 | Reviewed settings, effective time, withdrawal and rollback |
+| SEC-05 | C14, C20, C66, C77, C81, C82, C83 | T006, T014, T016, T020, T022, T023, T025, T027, T028, T030, T033, T034, T035 | End-user delegation, bounded tools, evidence and separation from control |
+| SEC-06 | C03, C06, C21, C22, C76, C80, C82, C83, C84 | T006, T010, T015, T016, T017, T018, T023, T034, T035, T037 | Integrity versions, page membership, scope and receipt proof |
+| SEC-07 | C23, C24, C26, C33, C84 | T006, T010, T016, T017, T018, T036, T037, T038 | Quota enforcement, concurrent recovery and restoration time including review |
+| SEC-08 | C19, C26, C78 | T001, T002, T007, T008, T009, T037, T038, T041, T044 | Environment isolation, restricted secrets and rotation |
+| SEC-09 | C05, C20, C24, C26, C79, C82, C84 | T006, T015, T017, T032, T034, T037, T038, T039, T040, T043 | Append-only evidence, incident records and expiry during recovery |
+| SEC-10 | C27, C33, C84 | T001, T002, T039, T042, T045 | Verify reviewed source, scan reports and digest, retain failures and retest |
 
-The current work list has no dedicated approval workflow for rule releases, workload credential rotation or software provenance verification. Include those deliverables explicitly when reconciling implementation scope. Preserve Stage 6 independence.
+T040–T042 define failing checks before T043–T045 deliver the reviewed settings publisher, workload credential lifecycle and artifact verification. T037 covers the incident exercise. T039 references the resulting evidence for separate independent Stage 6 assurance. The [Stage 3 decision](decision.md) leaves that review open.

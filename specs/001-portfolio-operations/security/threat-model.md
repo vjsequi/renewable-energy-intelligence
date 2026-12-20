@@ -2,7 +2,7 @@
 
 [Stage 3 review](review.md) · 20 December 2026 · [Flows and controls](security-architecture.md#trust-boundaries) · [Risk owners and rationale](risk-register.md) · [Tests](security-test-plan.md)
 
-**Scope.** Baseline 70f8b91 includes the approved H3 architecture, the D1 review copy and the site identity decision. Model external providers, valid users outside scope, compromised workloads, administrative mistakes, delayed messages and untrusted releases. These are potential events in a fictional portfolio and have no observed incident count. The project owner is the intended reviewer.
+**Scope.** Baseline 70f8b91 includes the approved H3 architecture, the D1 review copy and the site identity decision. Model external providers, valid users outside scope, compromised workloads, administrative mistakes, delayed messages and untrusted releases. These are potential events in a fictional portfolio and have no observed incident count. The project owner [approved this threat model](decision.md) for the simulated pilot.
 
 ## Effects on operator decisions
 
