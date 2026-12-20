@@ -59,7 +59,11 @@ Advance at most once per slot, including when a screen is refreshed. On a correc
 - During maintenance, readings cannot open, reactivate or resolve a case. A retry or late delivery of a maintenance reading can update generation history without earning warning credit.
 - At maintenance end, resume assessment automatically. Count only eligible post-maintenance readings. The first can earn recovery credit against the same case. The end of maintenance alone cannot clear it.
 
-**Proposed interval boundary for review.** Compare the measured interval with the site's scheduled period, regardless of report arrival time. Exclude a reading from warning assessment if the two intervals overlap for any positive duration. With inclusive starts and exclusive ends, a slot ending exactly at the start or starting exactly at the end remains eligible if all other checks pass. For maintenance from 10:02 to 10:12, exclude the slots ending at 10:05, 10:10 and 10:15. The first fully post-maintenance slot ends at 10:20. See [C51 and C52](../test-plan.md#scheduled-maintenance).
+**Confirmed interval boundary.** Compare the full five-minute measurement interval with each scheduled maintenance period for the same site, regardless of report arrival time. Both intervals include their start and exclude their end. Any positive overlap excludes the entire reading from detection and recovery for both rules. Keep the full measured energy and coverage. Apply the same rule during replay.
+
+A slot ending exactly when maintenance starts can count towards the preceding sequence. The maintenance start still resets the counts. A slot starting exactly when maintenance ends can count towards the new sequence. All other eligibility checks still apply.
+
+For maintenance from 10:02 to 10:12, exclude the slots ending at 10:05, 10:10 and 10:15. Although maintenance has ended by 10:15, that reading includes two minutes of work. The first full slot after maintenance ends at 10:20. See [C51–C53](../test-plan.md#scheduled-maintenance).
 
 ## Anomaly detection
 

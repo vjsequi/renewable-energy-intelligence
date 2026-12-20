@@ -35,7 +35,7 @@ Unchecked items retain the discovery record. B1 proposes answers. Validate them 
 - [ ] Define freshness targets for forecasts.
 - [ ] Verify provider coverage, publication delay, permitted use, attribution and costs across the six sites.
 - [x] R25, R28 and R52 · On 20 December 2026 the owner confirmed that [scheduled maintenance](../contracts/decisions.md#scheduled-maintenance) preserves generation, pauses new warnings for both solar rules, keeps existing warnings pending, resets detection and recovery counts and ends with automatic resumption.
-- [ ] Confirm how to assess a five-minute reading partly covered by maintenance.
+- [x] R18, R28 and R52 · On 20 December 2026 the owner confirmed that any overlap with scheduled maintenance excludes the whole five-minute reading from detection and recovery for both rules. Retain all valid generation. A shared endpoint alone does not count as overlap. See [C53](../test-plan.md#scheduled-maintenance).
 - [ ] Confirm solar ranking and remaining eligibility conditions.
 - [ ] Confirm wind task, duration, constraints and forecast revisions.
 - [ ] Define forecast issue time, energy intervals, coverage and accuracy measurement.

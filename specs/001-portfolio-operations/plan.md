@@ -25,7 +25,7 @@ For solar underperformance, the owner confirmed that an outdated radiation obser
 
 The owner confirmed that a missing generation report at the two-minute deadline makes the interval **Unavailable**. Keep the existing warning **Pending reassessment** and reset recovery. A valid late report restores that interval and triggers reassessment of the affected warning sequence. [C50](test-plan.md#solar-warning-recovery) distinguishes the original live display from the revised history.
 
-The owner confirmed the [scheduled maintenance rule](contracts/decisions.md#scheduled-maintenance) for both solar detectors. Continue recording generation, suspend new warnings, keep existing warnings pending and reset detection and recovery counts. Resume automatically when maintenance ends. [C51 and C52](test-plan.md#scheduled-maintenance) cover opening and recovery. The handling of a partially covered interval remains a proposal.
+The owner confirmed the [scheduled maintenance rule](contracts/decisions.md#scheduled-maintenance) for both solar detectors. Continue recording generation, suspend new warnings, keep existing warnings pending and reset detection and recovery counts. Resume automatically when maintenance ends. The owner also confirmed that any overlap excludes the whole five-minute interval from both detection and recovery. A shared endpoint alone leaves the interval eligible. [C51–C53](test-plan.md#scheduled-maintenance) cover opening, recovery and the exact boundaries.
 
 ## Review map
 

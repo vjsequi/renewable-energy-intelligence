@@ -56,7 +56,7 @@ Return measurement and observation instants separately. Supply forecast issue, f
 
 - For outdated radiation show **Insufficient current weather data**, the outdated observation and its timestamp. Keep any available generation and its coverage visible.
 - For missing generation at the [report deadline](events.md#report-clock), show **Unavailable** and a null current value. Show any last known value and timestamp separately as outdated. Exclude the missing slot from reported coverage. Show a weather message only if the weather itself is insufficient. If both inputs fail, show both reasons on the same warning.
-- For [scheduled maintenance](decisions.md#scheduled-maintenance), show the reason for the pause even when no warning is open. Keep each open solar underperformance or frozen sensor warning pending. Show reported generation, energy and coverage as usual. A missing report still shows **Unavailable**.
+- For [scheduled maintenance](decisions.md#scheduled-maintenance), show the reason for the pause even when no warning is open. Keep each open solar underperformance or frozen sensor warning pending. If maintenance has ended but the latest interval overlapped it, explain why that reading was excluded and show that maintenance has ended. Show reported generation, energy and coverage as usual. A missing report still shows **Unavailable**.
 
 ## Identity, status and display
 
