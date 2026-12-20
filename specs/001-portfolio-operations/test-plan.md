@@ -195,6 +195,19 @@ During qualification compare detections with hidden fault labels, including legi
 
 **C61 resumption.** At 10:21 assess the 10:20 report using newly available 800 W/m² measured at 10:19. The shortfall is 5%. Update the last valid assessment to 10:21, keep the 10:20 pending start and replace the weather explanation with the remaining recovery condition. A second 6.46 MW reading at 10:25 with eligible weather clears the warning. Preserve the earlier display in history.
 
+## Recovery progress
+
+**Priority P0.** Compare [recovery details](contracts/reads.md#recovery-progress) on the dashboard, in chat and through MCP. Check direct and cached reads at the same revision. Use S01 in daylight with the default performance factor. Times are local to Madrid. Keep the two warning states independent.
+
+| Case | Inputs | Expected evidence |
+| --- | --- | --- |
+| C63 · Progress after delayed evidence | Continue C61. At 10:21 the delayed observation permits assessment of 6.46 MW for 10:20 against 6.8 MW expected. Refresh and retry the report before the next interval. Supply 6.46 MW again at 10:25. | The underperformance warning remains pending with 5% shortfall, **1 of 2 readings**, requirement **shortfall below 10%** and next scheduled assessment **10:25**. The pending start remains unchanged. No retry credit. The second qualifying interval resolves the warning once. |
+| C64 · Independent rule settings | Start with both C38 cases open at 10:30 and frozen power of 2.4 MW. Use a rule version throughout this run requiring three consecutive readings with shortfall below 8% and two consecutive meter readings that each differ from the frozen value. Use fresh 800 W/m² throughout recovery. Supply 6.46 MW at 10:35 and 6.256 MW at 10:40. | At 10:35 show 5% shortfall and **1 of 3** below 8% for underperformance. Show 6.46 MW and **1 of 2** different from 2.4 MW for the meter. Both next assessments are 10:40. At 10:40 exactly 8% resets underperformance to **0 of 3**. The meter resolves because both readings differ from 2.4 MW. Only the underperformance warning remains open. |
+
+**C63 interruption variant.** Repeat C49 and inspect the first qualifying reading at 10:15. After the observation expires, both serving paths replace 1 of 2 with 0 of 2 and show the weather reason. Under the D1 proposal the next eligible assessment time is unknown. A repeat fetch adds no credit. After evidence arrives at 10:21 the first new credit gives 1 of 2 with 10:25 as the next scheduled assessment.
+
+**C64 defaults and history.** Repeat from the start using the default rules. The meter resolves at 10:35 on the first change. Solar progress at 10:35 is 1 of 2 below 10% and the 8% reading resolves it at 10:40. Read the original override revision again. Its 10:35 display still shows 1 of 3 and 1 of 2 with the original conditions. No resolved warning appears as awaiting confirmation.
+
 ## Load protocol and evidence
 
 1. Replay the six-site trial with ten viewers, including 60 accepted reports in one minute. Use prior-period corrections to create bursts without adding demo sites. Then isolate 500 synthetic sites and viewers for one hour per path. Send 500 reports within five seconds at a five-minute boundary. Include cold start, synchronized reconnect, late correction and 500 distinct filters or grant sets. Stagger ordinary polling.

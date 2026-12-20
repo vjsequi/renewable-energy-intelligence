@@ -41,6 +41,7 @@ Unchecked items retain the discovery record. B1 proposes answers. Validate them 
 - [x] R4 and R27 · On 20 December 2026 the owner confirmed ranking active underperformance warnings by largest current percentage shortfall, then longest duration, then stable site ID. See [C57](../test-plan.md#solar-warning-ranking).
 - [x] R4, R25, R27 and R52 · On 20 December 2026 the owner confirmed [one entry per affected solar site](../contracts/decisions.md#solar-investigation-groups). Show active underperformance first, including both reasons when both are active. Next show suspected frozen sensors by confidence then duration. Show sites awaiting reassessment last, longest pending first.
 - [x] R25 · On 20 December 2026 the owner confirmed the [pending warning details](../contracts/reads.md#pending-warning-details). Show plant, warning type, status, reason, last valid assessment time, last recorded shortfall where applicable, pending start and next automatic action.
+- [x] R25, R27 and R52 · On 20 December 2026 the owner confirmed [recovery progress](../contracts/reads.md#recovery-progress) for both warning types. Show the warning, its latest evidence, qualifying readings out of the configured count, recovery condition and next scheduled assessment.
 - [ ] Confirm remaining solar eligibility conditions.
 - [ ] Confirm wind task, duration, constraints and forecast revisions.
 - [ ] Define forecast issue time, energy intervals, coverage and accuracy measurement.

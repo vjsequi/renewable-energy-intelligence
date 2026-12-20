@@ -8,15 +8,15 @@ Follow a row from the requirement to its principal design section, one or more i
 | --- | --- | --- | --- | --- |
 | R1 | Confirmed | [Six pilot sites](data-model.md) | C01, C27 | T002, T003, T008 |
 | R2 | Confirmed | [Public weather and simulated output](contracts/events.md) | C10, C25, C27, C28, C29, C30 | T003, T005, T008, T009, T011, T012, T038 |
-| R3 | Confirmed | [Five-minute cadence](contracts/events.md) | C01, C08, C53, C56 | T004, T008, T012 |
-| R4 | Confirmed | [Solar investigation groups](contracts/decisions.md#solar-investigation-groups) | C11, C12, C13, C36, C38, C41, C57, C58, C59, C60, C61, C62 | T019, T020, T021, T022, T023 |
+| R3 | Confirmed | [Five-minute cadence](contracts/events.md) | C01, C08, C53, C56, C63 | T004, T008, T012 |
+| R4 | Confirmed | [Solar investigation groups](contracts/decisions.md#solar-investigation-groups) | C11, C12, C13, C36, C38, C41, C57, C58, C59, C60, C61, C62, C63, C64 | T019, T020, T021, T022, T023 |
 | R5 | Confirmed | [Wind comparison](contracts/decisions.md) | C14, C15 | T024, T025, T026, T027, T028 |
 | R6 | Confirmed | [Next-day outlook](contracts/decisions.md) | C16, C17, C18 | T029, T030, T031, T032, T033, T034 |
 | R7 | Confirmed | [First receipt to availability](contracts/operations.md) | C03, C23 | T007, T010, T017, T018, T036 |
 | R8 | Confirmed | [Last known and missing](contracts/reads.md) | C02, C03, C50, C51, C62 | T004, T016, T018 |
 | R9 | Confirmed | [Two-minute deadline](contracts/events.md) | C02, C03, C50, C51, C62 | T007, T010, T012, T018 |
 | R10 | Confirmed | [Late recovery](contracts/events.md) | C04, C08, C34, C50, C51, C53, C56 | T007, T011, T012, T017 |
-| R11 | Confirmed | [Duplicate identity](contracts/events.md) | C05, C06, C32, C42, C45, C47, C50, C51, C52, C53, C55, C57, C58, C61 | T004, T007, T011 |
+| R11 | Confirmed | [Duplicate identity](contracts/events.md) | C05, C06, C32, C42, C45, C47, C50, C51, C52, C53, C55, C57, C58, C61, C63 | T004, T007, T011 |
 | R12 | Confirmed | [Revised figure](contracts/events.md) | C05, C06 | T007, T011, T012 |
 | R13 | Confirmed | [Measurement instant](contracts/events.md) | C04, C08, C50, C51, C53, C56 | T007, T011, T012 |
 | R14 | Confirmed | [Receipt ordering and audit](contracts/events.md) | C05, C06, C32, C34, C35 | T004, T007, T010, T011, T015 |
@@ -27,13 +27,13 @@ Follow a row from the requirement to its principal design section, one or more i
 | R19 | Confirmed | [Site hour with gaps](data-model.md) | C07 | T012, T013 |
 | R20 | Confirmed | [Madrid day and clock changes](data-model.md) | C08, C15, C17 | T012, T026, T031 |
 | R21 | Confirmed | [Daily energy and backfill](data-model.md) | C07, C08 | T012, T013, T017 |
-| R22 | Confirmed | [Observation age](contracts/decisions.md) | C10, C22, C30, C49, C61 | T005, T009, T011, T012, T018, T021 |
+| R22 | Confirmed | [Observation age](contracts/decisions.md) | C10, C22, C30, C49, C61, C63 | T005, T009, T011, T012, T018, T021 |
 | R23 | Confirmed | [Weather cost and rights](research.md) | C25, C26 | T003, T038 |
-| R24 | Confirmed | [Pause new solar warnings](contracts/decisions.md) | C10, C12, C29, C30, C37, C39, C49, C61 | T005, T011, T012, T018, T021, T022 |
-| R25 | Weather expiry, missing generation, maintenance, night, low expected output, pending order and display fields confirmed | [Pending reassessment](contracts/decisions.md#solar-detection-settings) and [display fields](contracts/reads.md#pending-warning-details) | C10, C12, C22, C49, C50, C51, C52, C53, C55, C58, C60, C61, C62 | T017, T018, T019, T020, T021, T022, T023 |
+| R24 | Confirmed | [Pause new solar warnings](contracts/decisions.md) | C10, C12, C29, C30, C37, C39, C49, C61, C63 | T005, T011, T012, T018, T021, T022 |
+| R25 | Weather expiry, missing generation, maintenance, night, low expected output, pending order and display fields confirmed | [Pending reassessment](contracts/decisions.md#solar-detection-settings) and [display fields](contracts/reads.md#pending-warning-details) | C10, C12, C22, C49, C50, C51, C52, C53, C55, C58, C60, C61, C62, C63 | T017, T018, T019, T020, T021, T022, T023 |
 | R26 | Factor, shared minimum and midpoint daylight rule confirmed, benchmark formula proposed | [Expected power](contracts/decisions.md#solar-detection-settings) and [daylight](contracts/decisions.md#night-and-low-light) | C11, C43, C44, C45, C46, C54, C55, C56 | T003, T017, T019, T021, T022, T023 |
-| R27 | Opening, recovery and active warning ranking confirmed | [Open and clear](contracts/decisions.md#solar-detection-settings) and [rank](contracts/decisions.md#solar-warning-ranking) | C11, C12, C38, C41, C42, C43, C45, C46, C47, C48, C49, C50, C51, C52, C53, C54, C55, C57, C58, C60, C61, C62 | T019, T021, T022, T023 |
-| R28 | Weather expiry, missing generation, maintenance, night and low expected output confirmed, other exceptions proposed | [Interruptions](contracts/decisions.md#solar-detection-settings), [maintenance](contracts/decisions.md#scheduled-maintenance) and [low light](contracts/decisions.md#night-and-low-light) | C12, C13, C27, C37, C41, C49, C50, C51, C52, C53, C54, C55, C56, C61, C62 | T008, T017, T018, T019, T021, T023 |
+| R27 | Opening, recovery, progress display and active warning ranking confirmed | [Open and clear](contracts/decisions.md#solar-detection-settings), [rank](contracts/decisions.md#solar-warning-ranking) and [show recovery](contracts/reads.md#recovery-progress) | C11, C12, C38, C41, C42, C43, C45, C46, C47, C48, C49, C50, C51, C52, C53, C54, C55, C57, C58, C60, C61, C62, C63, C64 | T019, T021, T022, T023 |
+| R28 | Weather expiry, missing generation, maintenance, night and low expected output confirmed, other exceptions proposed | [Interruptions](contracts/decisions.md#solar-detection-settings), [maintenance](contracts/decisions.md#scheduled-maintenance) and [low light](contracts/decisions.md#night-and-low-light) | C12, C13, C27, C37, C41, C49, C50, C51, C52, C53, C54, C55, C56, C61, C62, C63 | T008, T017, T018, T019, T021, T023 |
 | R29 | Late generation reassessment confirmed, other history details proposed | [Revised warning history](contracts/decisions.md) | C13, C28, C44, C50 | T005, T011, T012, T015, T017, T021, T023 |
 | R30 | Proposed | [Fictional inspection](contracts/decisions.md) | C14, C15 | T024, T026, T027 |
 | R31 | Proposed | [Inclusive limits](contracts/decisions.md) | C14 | T024, T026 |
@@ -49,7 +49,7 @@ Follow a row from the requirement to its principal design section, one or more i
 | R41 | Proposed | [Read-only chat and MCP](contracts/reads.md) | C19, C20 | T006, T016, T035 |
 | R42 | Proposed | [Site isolation](contracts/reads.md) | C19, C21, C23, C38, C57, C60, C61, C62 | T006, T014, T016, T017, T035 |
 | R43 | Proposed | [Invalid values and gaps](contracts/events.md#data-quarantine) | C02, C07, C08, C09, C33, C34, C35 | T004, T007, T011, T012 |
-| R44 | Proposed | [One meaning across channels](contracts/reads.md) | C20, C21, C22, C38, C41, C42, C43, C47, C48, C49, C50, C51, C52, C53, C54, C55, C56, C57, C58, C59, C60, C61, C62 | T013, T015, T016, T017, T018, T035 |
+| R44 | Proposed | [One meaning across channels](contracts/reads.md) | C20, C21, C22, C38, C41, C42, C43, C47, C48, C49, C50, C51, C52, C53, C54, C55, C56, C57, C58, C59, C60, C61, C62, C63, C64 | T013, T015, T016, T017, T018, T035 |
 | R45 | Proposed | [Pilot load and response speed](contracts/operations.md) | C23 | T018, T036 |
 | R46 | Proposed | [Recovery and availability](contracts/operations.md) | C21, C24, C33, C34 | T004, T007, T010, T011, T017, T037 |
 | R47 | Proposed | [Retention and minimization](contracts/operations.md) | C20, C26 | T015, T037, T038 |
@@ -57,7 +57,7 @@ Follow a row from the requirement to its principal design section, one or more i
 | R49 | Proposed | [Independent evidence](plan.md) | C11, C14, C16, C20, C23, C24, C27 | T002, T023, T028, T034, T039 |
 | R50 | Confirmed | [dbt and MetricFlow](data-model.md) | C01, C05, C20, C31, C32, C34, C35, C40 | T001, T004, T011, T012, T013, T021, T032 |
 | R51 | Confirmed | [Scoped coverage at scale](contracts/operations.md) | C19, C21, C23 | T003, T014, T017, T018, T036 |
-| R52 | Confirmed | [Anomaly rules and history](contracts/decisions.md#anomaly-detection) and [grouping](contracts/decisions.md#solar-investigation-groups) | C11, C12, C13, C35, C36, C37, C38, C39, C40, C41, C42, C45, C46, C47, C48, C51, C52, C53, C54, C55, C56, C58, C59, C60, C62 | T008, T011, T012, T015, T017, T019, T020, T021, T022, T023 |
+| R52 | Confirmed | [Anomaly rules and history](contracts/decisions.md#anomaly-detection), [grouping](contracts/decisions.md#solar-investigation-groups) and [recovery progress](contracts/reads.md#recovery-progress) | C11, C12, C13, C35, C36, C37, C38, C39, C40, C41, C42, C45, C46, C47, C48, C51, C52, C53, C54, C55, C56, C58, C59, C60, C62, C64 | T008, T011, T012, T015, T017, T019, T020, T021, T022, T023 |
 
 ## Decision coverage
 

@@ -10,7 +10,7 @@ All adapters call the same read service. Use `POST /v1/decisions/query` over HTT
 | --- | --- | --- |
 | `generation_overview` | `end` or latest due instant, optional site list and technology | Power, coverage, missing sites, prior reading, current status and ordered detail pages |
 | `generation_energy` | Local `from_day` and inclusive `to_day`, `grain` hour or day | MWh, counts and percentage at each elapsed grain |
-| `solar_investigations` | Authorized solar subset, time, optional evidence reference | Investigation group, [open reasons](decisions.md#anomaly-detection) and states, time pending, [pending warning details](reads.md#pending-warning-details), expected and actual MW, site performance factor, shortfall, underperformance duration, radiation time, streaks and exclusions |
+| `solar_investigations` | Authorized solar subset, time, optional evidence reference | Investigation group, [open reasons](decisions.md#anomaly-detection) and states, time pending, [pending warning details](reads.md#pending-warning-details), [recovery progress](reads.md#recovery-progress), expected and actual MW, site performance factor, shortfall, underperformance duration, radiation time, streaks and exclusions |
 | `wind_windows` | One wind site, comparison time, optional pinned comparison ID and explicit refresh | Local windows with offsets, margins, failure hour, gaps, rank, run time, age and revision change |
 | `portfolio_outlook` | Target local day, frozen or latest, case, authorized scope | Solar, wind and combined MWh, site-hours, missing hours, issue and retrieval times, cutoff and sensitivity labels |
 | `forecast_accuracy` | Last completed local day, technology or portfolio | Eligible counts, exclusions, MAE, signed bias, persistence comparison and actual revision |
@@ -39,6 +39,26 @@ Return each reason with its own status, time, rule version, measured values and 
 **D1 response details.** Return the site with each warning’s type, status, current reason codes, `last_valid_assessment_at`, `last_shortfall_fraction`, `pending_since` and `next_action`. Use full timestamps with offsets. Convert a fraction of 0.32 to 32% for display. Keep the current shortfall null while it cannot be assessed. Return null for an inapplicable historical shortfall and omit that percentage on a meter warning. Preserve actual zeros. Keep the meter’s own last evidence and confidence available.
 
 Derive the next action from the current conditions. For a missing report, reassess on the next eligible generation reading, even if the missing interval is still unfilled. For night, low expected output or maintenance, wait for the next eligible interval after the exclusion ends. If several conditions apply, show all outstanding reasons. As they clear, refresh the explanation. If assessment resumes while recovery is incomplete, replace the obsolete reason with the remaining recovery condition. A refresh, retry or new reason cannot advance the last valid assessment or restart the pending period.
+
+## Recovery progress
+
+**Confirmed under R27 and R52.** On the dashboard, in chat and through MCP, show progress separately for each warning awaiting confirmation of recovery. Use the same evidence revision and effective rule version as the assessment. Read the count, comparison and threshold from the applied rule. The examples below use two S01 scenarios.
+
+| Operator label | Solar underperformance · C63 | Suspected frozen sensor · C64 |
+| --- | --- | --- |
+| Warning | Solar underperformance | Suspected frozen sensor |
+| Latest evidence | Last recorded shortfall 5% | Latest reading 6.46 MW, frozen value 2.4 MW |
+| Recovery progress | 1 of 2 readings | 1 of 2 readings |
+| Reading required to recover | Shortfall below 10% of expected power | Power different from 2.4 MW |
+| Next scheduled assessment | 10:25 | 10:40 |
+
+C64 sets the meter recovery count to two. At its default of one, the first eligible change resolves the meter warning immediately.
+
+**D1 response details.** Return the qualifying count, required count, recovery condition with its unit and reference value, and next scheduled assessment time for each open warning. Compare before rounding. Derive progress from distinct eligible five-minute intervals. Never advance on a retry, page refresh or elapsed time. At the required count, clear that warning immediately and retain its resolution in history. Do not leave a completed counter on the open list.
+
+Use the next scheduled measurement boundary, with the site’s local time and offset. A late evaluation of the 10:20 reading at 10:21 still gives 10:25 for the next scheduled assessment. This time indicates when the next reading is due. Actual assessment depends on eligible evidence. Keep any due but outstanding report visible under its normal status.
+
+On interruption, reset the affected count and retain the [pending details](reads.md#pending-warning-details). When the next eligible assessment time cannot be known, D1 proposes showing the condition for resumption and returning a null time. Resume the count from the first eligible reading. See [C63 and C64](../test-plan.md#recovery-progress).
 
 ## Response contract
 

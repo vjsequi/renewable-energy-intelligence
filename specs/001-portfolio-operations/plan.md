@@ -5,7 +5,7 @@ Branch `codex/001-portfolio-lld` · Feature `001-portfolio-operations` · [Requi
 
 The pilot answers three questions. Which solar plant needs investigation? Which wind maintenance windows deserve a closer look? How many MWh are expected tomorrow? All three answers must be reproducible for a given scope, time and revision.
 
-**Decision boundary.** H3 and ADRs 0003–0006 are approved. Within R25–R49, the owner confirmed the R25 pending warning details, the R25, R28 and R29 decisions on outdated weather, missing or late generation, scheduled maintenance, night and low expected output, the R26 factor, minimum expected output and daylight classification and the R27 opening, recovery and ranking rules. The remaining settings are proposals. D1 uses them for worked cases and marks the assumptions below. Neither approval of H3 nor inclusion in a test grants permission to implement. Review the affected business rules, contracts, test plan and task selection first.
+**Decision boundary.** H3 and ADRs 0003–0006 are approved. Within R25–R49, the owner confirmed the R25 pending warning details, the R25, R28 and R29 decisions on outdated weather, missing or late generation, scheduled maintenance, night and low expected output, the R26 factor, minimum expected output and daylight classification and the R27 opening, recovery and ranking rules, and the recovery progress display for both solar detectors. The remaining settings are proposals. D1 uses them for worked cases and marks the assumptions below. Neither approval of H3 nor inclusion in a test grants permission to implement. Review the affected business rules, contracts, test plan and task selection first.
 
 ## Owner decisions during D1 review · 19 December 2026
 
@@ -34,6 +34,8 @@ The owner confirmed the [ranking of active underperformance warnings](contracts/
 The owner confirmed [three investigation groups](contracts/decisions.md#solar-investigation-groups) in order. Show active underperformance first, then sites whose only active warning is a suspected frozen sensor, then sites with only pending warnings. A site with both active warnings appears once in the first group with both reasons. [C58–C60](test-plan.md#solar-investigation-groups) cover changes of group, confidence, duration and time pending.
 
 The owner confirmed the [details for each pending warning](contracts/reads.md#pending-warning-details). Show why the warning is waiting, when it became pending, the last valid assessment with its historical shortfall where applicable, and what will trigger reassessment. [C61 and C62](test-plan.md#pending-warning-details) distinguish the previous assessment from live generation and cover two warnings on the same plant.
+
+The owner confirmed [recovery progress](contracts/reads.md#recovery-progress) for both solar detectors. Show each warning’s latest evidence, consecutive qualifying readings against its configured count, recovery condition and next scheduled assessment. [C63 and C64](test-plan.md#recovery-progress) cover delayed evidence, interruptions and independent settings.
 
 ## Review map
 

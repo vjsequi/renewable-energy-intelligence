@@ -31,7 +31,7 @@ The owner approved these five independently configurable defaults. Use the effec
 | `recovery_shortfall_fraction` | 0.10 | Count a slot toward recovery only when its shortfall is strictly below 10% of its expected MW. |
 | `recovery_readings` | 2 | Clear on the second consecutive qualifying slot (10 minutes). This count belongs to the solar rule and is independent of the frozen sensor count. |
 
-The expected power floor uses rated capacity as its denominator. Recovery uses the expected MW for each slot. Changing the floor leaves the recovery threshold unchanged. The table uses the approved opening and recovery defaults. R25 and R28 confirm the response to outdated observations, missing generation, scheduled maintenance, night and low expected output. Use the confirmed [pending warning details](reads.md#pending-warning-details) throughout the pending period. Other interruption cases and the exact presentation of recovery progress remain proposals.
+The expected power floor uses rated capacity as its denominator. Recovery uses the expected MW for each slot. Changing the floor leaves the recovery threshold unchanged. The table uses the approved opening and recovery defaults. R25 and R28 confirm the response to outdated observations, missing generation, scheduled maintenance, night and low expected output. Use the confirmed [pending warning details](reads.md#pending-warning-details) throughout the pending period. Show [recovery progress](reads.md#recovery-progress) for both detectors when confirmation is outstanding. Other interruption cases remain proposals.
 
 | Prior state | Eligible new evidence or event | Result |
 | --- | --- | --- |
@@ -50,7 +50,7 @@ The expected power floor uses rated capacity as its denominator. Recovery uses t
 
 **Expiry during recovery.** Apply the reset on the weather deadline even when no report arrives. Preserve the interruption in live history. The first eligible post-expiry slot can earn recovery credit immediately. Reassessing a slot already counted before expiry cannot restore that credit. Never carry a pre-expiry credit across the interruption. A refreshed page or repeated download cannot earn credit. If the warning is already pending and weather expires again, reset any new progress.
 
-Advance at most once per slot, including when a screen is refreshed. On a correction, replay from the preceding stable state. Preserve the earlier warning, revised sequence and reasons. Prevent duplicate warnings on replay. Show evidence in the product only.
+Progress explains the existing active or pending state. It does not change the case status, ranking or group. Advance at most once per slot, including when a screen is refreshed. On a correction, replay from the preceding stable state. Preserve the earlier warning, revised sequence and reasons. Prevent duplicate warnings on replay. Show evidence in the product only.
 
 ### Solar warning ranking
 
@@ -127,7 +127,7 @@ For maintenance from 10:02 to 10:12, exclude the slots ending at 10:05, 10:10 an
 
 **Frozen sensor example for review.** S01 reports 4.2 MW in each interval ending 10:05 through 10:30. The first interval starts at 10:00. Fresh primary station readings are 400, 440, 480, 520, 560 and 600 W/m². The range is 200 W/m². Expected output changes from 3.4 to 5.1 MW. Flag the meter when the slot ending 10:30 is assessed. The largest shortfall is below 20%, so the shortfall warning stays clear. The six readings contribute 2.1 MWh.
 
-**Approved recovery.** For an active or pending case, compare each subsequent eligible slot with the frozen MW before rounding. With the default of one, a different value resolves the case immediately, including a change to or from zero or rated power. Recovery needs no new opening window or minimum radiation range. Record the resolving slot and retain the opening evidence. R27 governs solar shortfall recovery independently.
+**Approved recovery.** For an active or pending case, compare each subsequent eligible slot with the frozen MW before rounding. With the default of one, a different value resolves the case immediately, including a change to or from zero or rated power. Recovery needs no new opening window or minimum radiation range. Record the resolving slot and retain the opening evidence. The default one-reading rule resolves immediately on a qualifying change. Only a higher recovery count can leave an open meter warning with partial progress. R27 governs solar shortfall recovery independently.
 
 For a recovery count above one, require consecutive eligible five-minute slots that each differ from the original frozen MW. They may equal each other. A return to the frozen value or a gap in eligible slots resets progress. Count each slot once, even on retry. For example, with a frozen value of 2.4 MW and a recovery count of two, readings of 5.1 MW in two successive slots resolve the case. Retrying the first slot cannot resolve it.
 
