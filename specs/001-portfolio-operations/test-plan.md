@@ -160,6 +160,18 @@ During qualification compare detections with hidden fault labels, including legi
 
 **C56 boundary and replay checks.** Use synthetic midpoint elevations of −0.001°, 0° and +0.001°. Under the D1 convention only the last is daylight, even if all display as 0°. With expected power of 0.99992 MW, even that daylight slot remains ineligible. Replay the same measurements after a later site configuration change and use a station whose horizon crossing differs from the plant’s. Verify the original site version and midpoint in the evidence. Changing the display time zone leaves the classification unchanged.
 
+## Solar warning ranking
+
+**Priority P0.** Test the [R27 order](contracts/decisions.md#solar-warning-ranking) in dashboard, chat and MCP through direct and cached reads. Use the three pilot ratings, fresh observations of 800 W/m² throughout, daylight, factor 0.85 and no exclusions. End all runs at the same measurement time. Begin clear and supply each plant’s actual MW for every five-minute slot in its run.
+
+| Case | Inputs | Expected evidence |
+| --- | --- | --- |
+| C57 · Active warnings | S01 (10 MW) reports 4.76 MW for nine slots. S02 (12 MW) reports 5.712 MW for four slots. S03 (8 MW) reports 2.992 MW for three slots. Read as the manager and as the S01/S02 operator, including one result per page. | Expected MW are 6.8, 8.16 and 5.44 respectively. The manager sees S03 (45%, 15 min), S01 (30%, 45 min), S02 (30%, 20 min). The operator sees S01 then S02, with no gaps or references to S03. Both paths return the same order for each scope and revision. |
+
+**C57 tie-breaks.** Keep power values unchanged. Swap S01 and S02 run lengths. S02 must now precede S01. Give both four slots and reverse their input order. The D1 ascending ID convention puts S01 before S02 every time. S03 leads throughout.
+
+**C57 precision.** Return to the original durations and change only S02’s latest actual to 5.7119 MW. Both percentages display as 30.00% at two decimal places. S02 now has a slightly larger shortfall than S01 and ranks second behind S03 despite its shorter run. Retry the report. The order and durations stay unchanged.
+
 ## Load protocol and evidence
 
 1. Replay the six-site trial with ten viewers, including 60 accepted reports in one minute. Use prior-period corrections to create bursts without adding demo sites. Then isolate 500 synthetic sites and viewers for one hour per path. Send 500 reports within five seconds at a five-minute boundary. Include cold start, synchronized reconnect, late correction and 500 distinct filters or grant sets. Stagger ordinary polling.

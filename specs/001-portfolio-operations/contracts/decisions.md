@@ -2,7 +2,7 @@
 
 [Requirements](../spec.md) · [Data model](../data-model.md) · [Worked examples](../quickstart.md)
 
-**Review status.** R1–R24 and R50–R52 are confirmed. R52 confirms the two detectors, configurable dbt rules, separate BigQuery history, the frozen sensor opening and recovery defaults and lower confidence at zero or rated capacity. Within R25–R49 the owner confirmed the R25, R28 and R29 response to outdated observations, missing or late generation, scheduled maintenance, night and low expected output, the R26 default of 0.85 with per-plant overrides, the daylight classification at the interval midpoint and the R26–R27 solar detection and recovery defaults. Other B1 settings remain proposals. Examples illustrate simulated decisions only. They convey no operating safety limits.
+**Review status.** R1–R24 and R50–R52 are confirmed. R52 confirms the two detectors, configurable dbt rules, separate BigQuery history, the frozen sensor opening and recovery defaults and lower confidence at zero or rated capacity. Within R25–R49 the owner confirmed the R25, R28 and R29 response to outdated observations, missing or late generation, scheduled maintenance, night and low expected output, the R26 default of 0.85 with per-plant overrides, the daylight classification at the interval midpoint and the R26–R27 solar detection and recovery defaults and the R27 ranking of active underperformance warnings. Other B1 settings remain proposals. Examples illustrate simulated decisions only. They convey no operating safety limits.
 
 ## Shared calendar and evidence
 
@@ -17,7 +17,7 @@ For each active solar site, process slots in measurement order. Resolve the [pri
 - Live eligibility uses actual assessment time minus observation time. At exactly 900 seconds it is current. Beyond 900 seconds mark it **Outdated**, show the time, suspend new warnings and show **Insufficient current weather data**. No eligible observation means insufficient evidence. A newer observation after the interval cannot explain that interval.
 - For historical reassessment use the original slot evaluation clock for the freshness test and separately record the correction time. A retrospective result is labelled revised. Live resumption requires eligible current evidence. A renewed download cannot extend age.
 - Apply the [night and low light rule](decisions.md#night-and-low-light) and [scheduled maintenance rule](decisions.md#scheduled-maintenance) independently. Show the reason for exclusion.
-- Expected MW = min(rating, rating × observed W/m² ÷ 1,000 × site performance factor). Use the [factor effective at slot start](../data-model.md#logical-entities), default 0.85. Show the factor with the calculation. Check the minimum expected power before dividing. Shortfall = (expected − actual) ÷ expected. A valid zero counts. Proposed ranking uses descending shortfall, then longest qualifying duration, then stable site ID.
+- Expected MW = min(rating, rating × observed W/m² ÷ 1,000 × site performance factor). Use the [factor effective at slot start](../data-model.md#logical-entities), default 0.85. Show the factor with the calculation. Check the minimum expected power before dividing. Shortfall = (expected − actual) ÷ expected. A valid zero counts. Use the [confirmed ranking](decisions.md#solar-warning-ranking) for active underperformance warnings.
 
 ### Solar detection settings
 
@@ -51,6 +51,14 @@ The expected power floor uses rated capacity as its denominator. Recovery uses t
 **Expiry during recovery.** Apply the reset on the weather deadline even when no report arrives. Preserve the interruption in live history. The first eligible post-expiry slot can earn recovery credit immediately. Reassessing a slot already counted before expiry cannot restore that credit. Never carry a pre-expiry credit across the interruption. A refreshed page or repeated download cannot earn credit. If the warning is already pending and weather expires again, reset any new progress.
 
 Advance at most once per slot, including when a screen is refreshed. On a correction, replay from the preceding stable state. Preserve the earlier warning, revised sequence and reasons. Prevent duplicate warnings on replay. Show evidence in the product only.
+
+### Solar warning ranking
+
+**Confirmed for R4 and R27.** Compare active underperformance warnings by the latest eligible percentage shortfall, largest first. When percentages match, rank the plant with the longest duration of underperformance first. Use the stable site ID to break a remaining tie. A separate meter warning leaves the underperformance rank unchanged.
+
+**D1 comparison details.** Compare unrounded shortfalls before display formatting and use ascending site ID for exact ties. For an uninterrupted run, include the qualifying five-minute readings that opened the warning. Three consecutive qualifying intervals already represent 15 minutes at opening. Repeated reads and retries add no time. Use the same evidence revision for each comparison.
+
+In [C57](../test-plan.md#solar-warning-ranking), S03 at 45% for 15 minutes leads S01 at 30% for 45 minutes and S02 at 30% for 20 minutes. S03 and S02 each fall 2.448 MW short. The percentages distinguish the impact relative to each plant’s expected output.
 
 ### Night and low light
 

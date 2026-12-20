@@ -38,7 +38,9 @@ Unchecked items retain the discovery record. B1 proposes answers. Validate them 
 - [x] R18, R28 and R52 · On 20 December 2026 the owner confirmed that any overlap with scheduled maintenance excludes the whole five-minute reading from detection and recovery for both rules. Retain all valid generation. A shared endpoint alone does not count as overlap. See [C53](../test-plan.md#scheduled-maintenance).
 - [x] R25, R26, R28 and R52 · On 20 December 2026 the owner confirmed that [night or expected output below the minimum](../contracts/decisions.md#night-and-low-light) pauses both solar detectors. Keep valid generation and pending cases, reset opening and recovery counts and resume automatically once eligible. The minimum includes equality.
 - [x] R26, R28 and R52 · On 20 December 2026 the owner confirmed using solar elevation at the site at the midpoint of each five-minute measurement interval for both detectors, including at sunrise and sunset. See [C56](../test-plan.md#night-and-low-light).
-- [ ] Confirm solar ranking and remaining eligibility conditions.
+- [x] R4 and R27 · On 20 December 2026 the owner confirmed ranking active underperformance warnings by largest current percentage shortfall, then longest duration, then stable site ID. See [C57](../test-plan.md#solar-warning-ranking).
+- [ ] Confirm where to show pending warnings and sites with only a frozen sensor warning.
+- [ ] Confirm remaining solar eligibility conditions.
 - [ ] Confirm wind task, duration, constraints and forecast revisions.
 - [ ] Define forecast issue time, energy intervals, coverage and accuracy measurement.
 - [ ] Agree on role visibility, interfaces and operating limits.

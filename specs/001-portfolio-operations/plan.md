@@ -5,7 +5,7 @@ Branch `codex/001-portfolio-lld` · Feature `001-portfolio-operations` · [Requi
 
 The pilot answers three questions. Which solar plant needs investigation? Which wind maintenance windows deserve a closer look? How many MWh are expected tomorrow? All three answers must be reproducible for a given scope, time and revision.
 
-**Decision boundary.** H3 and ADRs 0003–0006 are approved. Within R25–R49, the owner confirmed the R25, R28 and R29 decisions on outdated weather, missing or late generation, scheduled maintenance, night and low expected output, the R26 factor, minimum expected output and daylight classification and the R27 opening and recovery defaults. The remaining settings are proposals. D1 uses them for worked cases and marks the assumptions below. Neither approval of H3 nor inclusion in a test grants permission to implement. Review the affected business rules, contracts, test plan and task selection first.
+**Decision boundary.** H3 and ADRs 0003–0006 are approved. Within R25–R49, the owner confirmed the R25, R28 and R29 decisions on outdated weather, missing or late generation, scheduled maintenance, night and low expected output, the R26 factor, minimum expected output and daylight classification and the R27 opening, recovery and ranking rules. The remaining settings are proposals. D1 uses them for worked cases and marks the assumptions below. Neither approval of H3 nor inclusion in a test grants permission to implement. Review the affected business rules, contracts, test plan and task selection first.
 
 ## Owner decisions during D1 review · 19 December 2026
 
@@ -17,7 +17,7 @@ The project owner confirmed R52 during this review. Use configurable dbt rules f
 
 For R26, the owner approved **0.85 as the default performance factor for each solar plant**, with independent overrides. The [site configuration](data-model.md#logical-entities) and [worked examples](test-plan.md#solar-performance-factor) show how D1 proposes to preserve historical results when a plant's factor changes.
 
-The owner approved five independently configurable [solar detection and recovery settings](contracts/decisions.md#solar-detection-settings). Expected power must reach 10% of rated capacity and actual output must fall at least 20% below expected for three consecutive five-minute intervals. Clear the warning after two consecutive eligible readings with a shortfall strictly below 10% of expected output. At five minutes per reading, opening covers 15 minutes and recovery covers 10 minutes. Ranking remains under review.
+The owner approved five independently configurable [solar detection and recovery settings](contracts/decisions.md#solar-detection-settings). Expected power must reach 10% of rated capacity and actual output must fall at least 20% below expected for three consecutive five-minute intervals. Clear the warning after two consecutive eligible readings with a shortfall strictly below 10% of expected output. At five minutes per reading, opening covers 15 minutes and recovery covers 10 minutes.
 
 ## Owner decisions during D1 review · 20 December 2026
 
@@ -28,6 +28,8 @@ The owner confirmed that a missing generation report at the two-minute deadline 
 The owner confirmed the [scheduled maintenance rule](contracts/decisions.md#scheduled-maintenance) for both solar detectors. Continue recording generation, suspend new warnings, keep existing warnings pending and reset detection and recovery counts. Resume automatically when maintenance ends. The owner also confirmed that any overlap excludes the whole five-minute interval from both detection and recovery. A shared endpoint alone leaves the interval eligible. [C51–C53](test-plan.md#scheduled-maintenance) cover opening, recovery and the exact boundaries.
 
 The owner confirmed the [night and low light rule](contracts/decisions.md#night-and-low-light) for both solar detectors. Preserve valid generation, keep open cases pending and reset opening and recovery counts. Resume automatically in daylight when expected power reaches the configurable minimum and other checks pass. [C54 and C55](test-plan.md#night-and-low-light) cover overnight zeros, resumption and a daytime dip. The owner confirmed using the sun’s elevation at the site at the midpoint of the five-minute interval, including at sunrise and sunset. [C56](test-plan.md#night-and-low-light) covers both crossings and late delivery.
+
+The owner confirmed the [ranking of active underperformance warnings](contracts/decisions.md#solar-warning-ranking). Compare current percentage shortfall first, then duration, then stable site ID. [C57](test-plan.md#solar-warning-ranking) checks the three pilot plants, both tie-breaks and the order visible to a restricted operator.
 
 ## Review map
 
