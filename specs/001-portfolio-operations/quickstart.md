@@ -1,6 +1,6 @@
 # D1 · Review walkthrough
 
-Read [H3](architecture.md), then the [D1 decision rules](contracts/decisions.md). Use the examples below for a desk review. All dates use Europe/Madrid. The data are fictional. No credentials, weather calls or cloud resources are needed.
+Start with the [bulk review](review.md), then follow [H3](architecture.md) and the [D1 decision rules](contracts/decisions.md). Use the examples below for a desk review. All dates use Europe/Madrid. The data are fictional. No credentials, weather calls or cloud resources are needed.
 
 ## Check the document set
 
@@ -16,7 +16,7 @@ Expect the feature directory and available documents including `tasks.md`. Revie
 
 ## Three decision walkthroughs
 
-| Step | Evidence to supply | Expected decision under the B1 proposals |
+| Step | Evidence to supply | Expected decision under D1 |
 | --- | --- | --- |
 | 1 · Solar | S01 is rated 10 MW. For three consecutive daylight slots with timely 800 W/m² observations supply 5.44 MW each time. | Expected 6.8 MW. The deficit equals 20%. Open one investigation on slot three. A comparable 10 MW fixture at 640 W/m² and 5.44 MW has no shortfall. |
 | 2 · Existing warning | Let the observation age past 15 minutes. Restore eligible observations with expected 6.8 MW and supply consecutive readings of 6.12, 6.2 and 6.2 MW. | While weather is stale, keep the warning pending, show generation and reset any recovery credit. The fresh 6.12 MW reading restores active status. Exactly 10% below expected gives no recovery credit. The next two readings clear it. |
@@ -47,6 +47,12 @@ Try the same 5.44 MW with 640 W/m². The benchmark drops to 5.44 MW, so the shor
 Now vary only the plant's factor. At 800 W/m² a hypothetical override of 0.80 gives 6.4 MW expected. With the same 5.44 MW actual, the shortfall is 15% instead of 20%. Starting clear, three such readings would leave the site clear under the R27 opening defaults. The reported production is unchanged.
 
 **Check the capacity cap.** At 1,200 W/m² and the default factor of 0.85, the calculation gives 10.2 MW. The plant is rated at 10 MW, so use 10 MW as the benchmark. Reported output of 8.1 MW gives a 19% shortfall. See [C65](test-plan.md#solar-capacity-cap).
+
+## Wind and outlook walkthroughs
+
+**Wind · C69.** At 10:00 use five consecutive hours with gusts 11, 10, 10, 10 and 11 m/s, all other checks passing. Compare the three overlapping starts. Their peak gusts are 11, 10 and 11 m/s. The 11:00 start ranks first, with 2 m/s of room below the limit. Change the middle hour to 13 m/s, then remove the 11:00 wind value. All three windows include the excess. The two starting at 10:00 and 11:00 now have missing evidence as well. They show **Unknown** with the breach. The 12:00 start shows **Failed**. See [the full horizon](test-plan.md#forecast-selection-and-wind).
+
+**Outlook · C71.** For tomorrow's 10:00–11:00 hour S01 has 800 W/m² forecast radiation. Its factor changes from 0.85 to 0.80 at 10:30. Combine outages 10:15–10:30 and 10:20–10:45. This leaves 15 minutes on each side. At cutoff the forecast is (6.8 + 6.4) ÷ 4 = **3.3 MWh**. Cancel the second outage later and **Latest** becomes 6.8 ÷ 4 + 6.4 ÷ 2 = **4.9 MWh**. The frozen score still uses 3.3 MWh for that hour. See [outlook and scoring](test-plan.md#outlook-and-scoring).
 
 ## Independent numerical cross-check
 

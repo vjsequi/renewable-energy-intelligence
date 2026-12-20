@@ -15,15 +15,29 @@ All adapters call the same read service. Use `POST /v1/decisions/query` over HTT
 | `portfolio_outlook` | Target local day, frozen or latest, case, authorized scope | Solar, wind and combined MWh, site-hours, missing hours, issue and retrieval times, cutoff and sensitivity labels |
 | `forecast_accuracy` | Last completed local day, technology or portfolio | Eligible counts, exclusions, MAE, signed bias, persistence comparison and actual revision |
 
-Default dashboard period is today in Europe/Madrid. The overview reads the latest due interval and states its actual covered period, including the preceding day at midnight. Support site selection and date ranges. Propose at most 31 days per history request, with narrower periods on rejection. Default page size 25, maximum 50. Opaque page tokens bind scope, normalized request, order, version and expiry. Reject a mismatched token. On expiry restart from a newly authorized first page.
+Default dashboard period is today in Europe/Madrid. The overview reads the latest due interval and states its actual covered period, including the preceding day at midnight. Support site selection and date ranges. Allow at most 31 days per history request, with narrower periods on rejection. Default page size 25, maximum 50. Opaque page tokens bind scope, normalized request, order, version and expiry. Reject a mismatched token. On expiry restart from a newly authorized first page.
 
 For `solar_investigations`, filter to the authorized selection, combine open reasons by site, apply the [three investigation groups](decisions.md#solar-investigation-groups) and sort before pagination. Keep the entire site entry on one page. Show the current shortfall percentage and duration in group 1, sensor confidence and duration in group 2, and time pending in group 3. The dashboard, chat and MCP must agree for the same scope and revision. Keep a pending warning visible and label its previous assessment as historical.
 
 Return each reason with its own status, time, rule version, measured values and evidence reference. A sensor-only case needs no shortfall warning. Describe the meter as **Suspected frozen sensor** and show the duration, observed radiation range and `sensor_confidence`. Explain lower confidence with the relevant reason, such as “The plant may have stopped generating” at zero or “The plant may have reached its output limit” at rated capacity. Show confidence only on the meter reason. Keep the independent shortfall visible. A reference to earlier evidence remains subject to current grants.
 
+## Solar calculation
+
+On the site assessment and each investigation provide a keyboard-accessible **How was this calculated?** disclosure. Keep the decision, actual MW, expected MW, shortfall and any exclusion visible when collapsed. Offer the same explanation in chat and the same structured evidence through MCP, including for a clear site requested by ID. An empty investigation list alone cannot establish that every site was assessable.
+
+| Calculation evidence | S01 example at 10:15 Madrid on 19 December 2026 |
+| --- | --- |
+| Source and interval | Simulated 10:10–10:15 output · primary station Xinzo (19027) · observed 800 W/m² at 10:10 +01:00 |
+| Inputs | Rated 10 MW · applied factor 0.85 · reference 1,000 W/m² · daylight · minimum 1 MW |
+| Expected | 10 × 800 ÷ 1,000 × 0.85 = 6.8 MW · capped at 10 MW if needed |
+| Reported and difference | 5.44 MW · 1.36 MW below expected · 20% shortfall |
+| Decision | Third consecutive eligible deficit of at least 20% · investigate · 15 minutes |
+
+Return `calculation` with `slot_end`, `assessed_at`, `station` (display name, source and public code), `observed_at`, `radiation_w_m2`, `rating_mw`, `factor`, `minimum_mw`, `daylight`, `uncapped_mw`, `expected_mw`, `actual_mw`, `shortfall_fraction`, `rule_version` and `evidence`. Source everything from one assessment revision. Display the cap when applied. A negative signed shortfall reads as output above expected. Missing or excluded evidence leaves the shortfall null. Show available facts, reason and last valid calculation separately. Never combine current MW with an earlier benchmark to imply a new assessment. More precision must be available when rounded numbers obscure a threshold. See [C66](../test-plan.md#solar-evidence-and-revisions).
+
 ## Pending warning details
 
-**Confirmed under R25.** Show these details for each pending warning on the dashboard, in chat and through MCP. Show the plant once and keep each reason’s details separate. The example uses [C61](../test-plan.md#pending-warning-details) at 10:20:01 Madrid time. Field names are D1 proposals.
+**Confirmed under R25.** Show these details for each pending warning on the dashboard, in chat and through MCP. Show the plant once and keep each reason’s details separate. The example uses [C61](../test-plan.md#pending-warning-details) at 10:20:01 Madrid time. Use the D1 field names below.
 
 | Operator label | Example | Meaning |
 | --- | --- | --- |
@@ -58,7 +72,7 @@ C64 sets the meter recovery count to two. At its default of one, the first eligi
 
 Use the next scheduled measurement boundary, with the site’s local time and offset. A late evaluation of the 10:20 reading at 10:21 still gives 10:25 for the next scheduled assessment. This time indicates when the next reading is due. Actual assessment depends on eligible evidence. Keep any due but outstanding report visible under its normal status.
 
-On interruption, reset the affected count and retain the [pending details](reads.md#pending-warning-details). When the next eligible assessment time cannot be known, D1 proposes showing the condition for resumption and returning a null time. Resume the count from the first eligible reading. See [C63 and C64](../test-plan.md#recovery-progress).
+On interruption, reset the affected count and retain the [pending details](reads.md#pending-warning-details). When the next eligible assessment time cannot be known, show the condition for resumption and return a null time. Resume the count from the first eligible reading. See [C63 and C64](../test-plan.md#recovery-progress).
 
 ## Response contract
 
@@ -93,12 +107,35 @@ Example for a manager authorized for all six sites, immediately after the grace 
 }
 ```
 
-Return measurement and observation instants separately. Supply forecast issue, first retrieval, availability, validity, cutoff and run references when applicable. Distinguish source age, last successful check and current platform delay. Include per-series units, count denominators and missing intervals for arrays. No eligible data uses a null numeric value. Keep prior values and times separately marked outdated. No prior history has null prior value and instant, displayed as “No previous reading” and “—”. On the dashboard, in chat and through MCP, distinguish the status of the interval from the status of the solar warning. Under R25 and R28, each interruption below keeps an existing underperformance warning **Pending reassessment** with recovery at zero.
+Return measurement and observation instants separately. Supply forecast issue, first retrieval, availability, validity, cutoff and run references when applicable. Distinguish source age, last successful check and current platform delay. Include per-series units, count denominators and missing intervals for arrays. When no eligible data exist, return a null numeric value. Keep prior values and times separately marked outdated. No prior history has null prior value and instant, displayed as “No previous reading” and “—”. On the dashboard, in chat and through MCP, distinguish the status of the interval from the status of the solar warning. Under R25 and R28, each interruption below keeps an existing underperformance warning **Pending reassessment** with recovery at zero.
 
 - For outdated radiation show **Insufficient current weather data**, the outdated observation and its timestamp. Keep any available generation and its coverage visible.
 - For missing generation at the [report deadline](events.md#report-clock), show **Unavailable** and a null current value. Show any last known value and timestamp separately as outdated. Exclude the missing slot from reported coverage. Show a weather message only if the weather itself is insufficient. If both inputs fail, show both reasons on the same warning.
 - For [night or low expected output](decisions.md#night-and-low-light), show why both solar detectors paused. Keep both types of open warning pending. Show valid generation and coverage, including an actual zero. A pause alone cannot make a reading **Unavailable** or a current observation **Outdated**.
 - For [scheduled maintenance](decisions.md#scheduled-maintenance), show the reason for the pause even when no warning is open. Keep each open solar underperformance or frozen sensor warning pending. If maintenance has ended but the latest interval overlapped it, explain why that reading was excluded and show that maintenance has ended. Show reported generation, energy and coverage as usual. A missing report still shows **Unavailable**.
+
+## Planning and outlook responses
+
+Use the response envelope above with query-specific data in place of the single power value. Each item carries the supporting evidence reference. Times include offsets. Energy is in MWh. An absent value has a reason. The same contract governs dashboard rows, chat answers and MCP results.
+
+| Query | Records and ordering | When evidence is incomplete |
+| --- | --- | --- |
+| `wind_windows` | `comparison_id`, site, task, horizon, run, age, newer version and totals by status. Each window has start, end, status, optional rank, peak gust, hourly values and margins, ordered breaches, gaps and revision changes. Show ranked candidates first, then other starts chronologically. | Return every expected start. With no suitable run mark them unknown and return a null run. With no candidates distinguish failed from unknown. Explain why an earlier comparison lost eligibility. Always display “Simulation only. No work authorization.” |
+| `portfolio_outlook` | Target date, kind, cutoff or evaluation instant, case, run list by site and totals by portfolio, technology, site and elapsed hour. Each total has MWh, eligible and expected counts, missing site-hours and reasons. Show central first and compare input scenarios side by side. | Partial totals identify excluded sites and hours. With zero eligible site-hours return unavailable and null MWh. An incomplete freeze is a processing status. No promotion of latest into frozen. |
+| `forecast_accuracy` | Group, 30-day range, included and excluded dates with reasons, daily frozen and actual references, MAE and signed bias. Return a second comparison on common dates with the baseline date per pair and both methods’ scores. Order dates newest first. | Count each excluded day once per series even with multiple reasons. Display “No comparable days” and null errors for an empty sample. Preserve any valid primary score. |
+
+Use a server-selected current clock for live requests. Historical queries load stored evidence. A caller-supplied time cannot turn an expired forecast into a live recommendation. A pinned comparison ID with refresh creates a separate read result. Historical references have the same site and action checks as live reads.
+
+### Scope by role
+
+| Caller | Available decisions within grants |
+| --- | --- |
+| Solar operator | Assigned solar generation, energy, investigations and their evidence |
+| Wind planner | Assigned wind generation, energy, comparisons and their evidence |
+| Portfolio manager | All six decision queries across assigned sites, covering the whole pilot for the full manager grant |
+| Permissions owner | Grant management on a separate path. Business data requires a separate business role. |
+
+For multiple roles evaluate **action and site together** per grant before union. Solar access at S01 and wind access at W01 cannot confer other actions at either site. No in-scope sites for an action yields denial. Evidence, rankings, page counts and revision differences inherit the same restrictions. Expose no operational commands.
 
 ## Identity, status and display
 

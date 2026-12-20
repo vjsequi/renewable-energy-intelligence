@@ -1,21 +1,21 @@
 # D1 · Portfolio operations low-level design
 
-**Draft for owner review · 20 December 2026**
+**[Complete for bulk review](review.md) · 20 December 2026**
 Branch `codex/001-portfolio-lld` · Feature `001-portfolio-operations` · [Requirements](spec.md) · [Approved H3](architecture.md) · [Review checklist](checklists/requirements.md)
 
 The pilot answers three questions. Which solar plant needs investigation? Which wind maintenance windows deserve a closer look? How many MWh are expected tomorrow? All three answers must be reproducible for a given scope, time and revision.
 
-**Decision boundary.** H3 and ADRs 0003–0006 are approved. Within R25–R49, the owner confirmed the R25 pending warning details, the R25, R28 and R29 decisions on outdated weather, missing or late generation, scheduled maintenance, night and low expected output, the R26 capped solar benchmark, factor, minimum expected output and daylight classification and the R27 opening, recovery and ranking rules, and the recovery progress display for both solar detectors. The remaining settings are proposals. D1 uses them for worked cases and marks the assumptions below. Neither approval of H3 nor inclusion in a test grants permission to implement. Review the affected business rules, contracts, test plan and task selection first.
+**Decision boundary.** H3 and ADRs 0003–0006 are approved. Within R25–R49, the owner confirmed the R25 pending warning details, the R25, R28 and R29 decisions on outdated weather, missing or late generation, scheduled maintenance, night and low expected output, the R26 capped solar benchmark, factor, minimum expected output and daylight classification and the R27 opening, recovery and ranking rules, and the recovery progress display for both solar detectors. The owner authorized the remaining recommendations by default for D1, with a single review of the completed package. Use [the review guide](review.md) and [decision basis per requirement](traceability.md) to distinguish these defaults from explicit confirmations. Business acceptance, security decisions and selection of work remain separate.
 
 ## Owner decisions during D1 review · 19 December 2026
 
 The project owner selected lightweight intake with downstream duplicate resolution and ordering, long-format weather staging with wide analytical views, and a [weather station dimension and versioned bridge](data-model.md#station-assignments). Each active pilot site has one primary station. Automatic fallback is disabled. The owner also accepted [backward-compatible schema evolution](contracts/events.md#schema-evolution) with concurrent versions during migration. The detailed timing, rollout and validation rules remain part of the D1 draft.
 
-The owner agreed to [quarantine invalid records in BigQuery](contracts/events.md#data-quarantine), retain the original input and continue processing valid records. Individual validation rules remain under review.
+The owner agreed to [quarantine invalid records in BigQuery](contracts/events.md#data-quarantine), retain the original input and continue processing valid records. The [D1 validation rules](contracts/events.md#data-quarantine) apply by default.
 
 The project owner confirmed R52 during this review. Use configurable dbt rules for solar underperformance and suspected frozen sensors, with a separate [BigQuery anomaly history](data-model.md#physical-organization-in-bigquery). Keep valid readings in all production metrics. The owner approved three independently configurable [frozen sensor defaults](contracts/decisions.md#anomaly-detection). Require six identical consecutive five-minute readings (30 minutes) and a solar radiation range of at least 200 W/m² over the same window. Resolve the warning on the first eligible reading that differs from the frozen value by default. If more than one reading is required, count consecutive eligible readings that each differ from the original frozen value. The recovery count is independent of the solar underperformance rule. The owner confirmed that readings at zero or rated capacity remain eligible. Report lower confidence in a suspected sensor fault at those two values.
 
-For R26, the owner approved **0.85 as the default performance factor for each solar plant**, with independent overrides. The [site configuration](data-model.md#logical-entities) and [worked examples](test-plan.md#solar-performance-factor) show how D1 proposes to preserve historical results when a plant's factor changes.
+For R26, the owner approved **0.85 as the default performance factor for each solar plant**, with independent overrides. The [site configuration](data-model.md#logical-entities) and [worked examples](test-plan.md#solar-performance-factor) show how D1 preserves historical results when a plant's factor changes.
 
 The owner approved five independently configurable [solar detection and recovery settings](contracts/decisions.md#solar-detection-settings). Expected power must reach 10% of rated capacity and actual output must fall at least 20% below expected for three consecutive five-minute intervals. Clear the warning after two consecutive eligible readings with a shortfall strictly below 10% of expected output. At five minutes per reading, opening covers 15 minutes and recovery covers 10 minutes.
 
@@ -37,7 +37,16 @@ The owner confirmed the [details for each pending warning](contracts/reads.md#pe
 
 The owner confirmed [recovery progress](contracts/reads.md#recovery-progress) for both solar detectors. Show each warning’s latest evidence, consecutive qualifying readings against its configured count, recovery condition and next scheduled assessment. [C63 and C64](test-plan.md#recovery-progress) cover delayed evidence, interruptions and independent settings.
 
-The owner confirmed the [R26 expected power formula](contracts/decisions.md#expected-solar-power) for pilot solar investigations. Apply the plant’s factor to the radiation-based estimate and cap the result at rated power. [C65](test-plan.md#solar-capacity-cap) shows how the cap prevents an unwarranted warning. Using forecast radiation for the next-day outlook remains a separate R36 proposal.
+The owner confirmed the [R26 expected power formula](contracts/decisions.md#expected-solar-power) for pilot solar investigations. Apply the plant’s factor to the radiation-based estimate and cap the result at rated power. [C65](test-plan.md#solar-capacity-cap) shows how the cap prevents an unwarranted warning. R36 applies the formula separately to forecast radiation for the next-day outlook.
+
+## Completion for bulk review
+
+The owner directed completion of D1 before returning to the new security stage. The following defaults complete the decisions begun above.
+
+- **R25–R29 and R52** · Explain [solar calculations](contracts/reads.md#solar-calculation), apply common eligibility to the two solar rules and preserve cases across [configuration changes](contracts/decisions.md#changes-during-an-investigation).
+- **R30–R34** · Select a [complete delivery](contracts/events.md#observation-and-forecast-revisions) with explicit variable gaps. Use the three-hour ground inspection, inclusive limits, margins and [pinned comparisons](contracts/decisions.md#window-evidence-and-refresh).
+- **R35–R38** · Freeze at 16:00 Madrid. Separate [later projections](contracts/decisions.md#frozen-and-latest-estimates) from the original, record outages once and score only comparable days.
+- **R39–R49** · Apply the repeatable simulator, read-only [role and site scopes](contracts/reads.md#scope-by-role), [refresh and recovery rules](contracts/operations.md#refresh-ownership) and [evidence plan](test-plan.md). R51 governs scale. Live tests and cost remain unproven.
 
 ## Review map
 
@@ -53,7 +62,7 @@ The owner confirmed the [R26 expected power formula](contracts/decisions.md#expe
 
 ## Technical context and boundaries
 
-D1 proposes Python 3.12 services on Cloud Run, SQL models on BigQuery, dbt with its BigQuery adapter, locally compiled MetricFlow definitions, a browser dashboard and read-only chat/MCP adapters. Use pytest, dbt unit and data tests, browser checks and isolated load fixtures after approval. Runtime versions beyond Python require a compatible pinned set and proof of generated query behavior. The [research record](research.md) describes the checks.
+D1 uses Python 3.12 services on Cloud Run, SQL models on BigQuery, dbt with its BigQuery adapter, locally compiled MetricFlow definitions, a browser dashboard and read-only chat/MCP adapters. Use pytest, dbt unit and data tests, browser checks and isolated load fixtures after approval. Runtime versions beyond Python require a compatible pinned set and proof of generated query behavior. The [research record](research.md) describes the checks.
 
 | Responsibility | Input and output | Failure boundary |
 | --- | --- | --- |
@@ -69,7 +78,7 @@ At 10:05 a site sends 4.2 MW (submission A), then corrects it to 3.9 MW (B). A r
 
 ## Project structure and delivery sequence
 
-These are proposed implementation locations. Only documentation exists in this change.
+These are future implementation locations. Only documentation exists in this change. The sequence below follows Stage 3 reconciliation, Stage 4 review and authorization of selected work.
 
 | Location | Responsibility |
 | --- | --- |
@@ -82,15 +91,11 @@ These are proposed implementation locations. Only documentation exists in this c
 1. Qualify tooling and receipt semantics with isolated fixtures. Establish shared actuals, permissions and revision consistency first.
 2. Demonstrate the first complete user journey with solar investigation. Wind and next-day projection then use the same validated base. All three are required for the pilot.
 3. Compare direct and cached paths for a six-site pilot and separately for 500 synthetic sites with at least 500 active viewers. Cost, service access and real vendor tests require separate authorization.
-4. Preserve rerunnable evidence, failures and limitations for independent QA and business validation. Release remains separate.
+4. Preserve rerunnable evidence, failures and limitations for Stage 6 independent security assurance. Require explicit human acceptance before Stage 7 independent QA and again before Stage 8 business validation. Release remains separate.
 
-## Choices requiring owner review
+## Review and evidence still needed
 
-- Adopt, amend or defer the B1 settings for each workflow before authorizing its tasks. In particular the proposed thresholds, exclusions, forecast cutoff, coverage and score definitions determine which actions users see.
-- Review the frozen sensor scope and remaining weather conditions in [C36–C42](test-plan.md#anomaly-detection). Check for false alarms when output is legitimately constant.
-- D1 proposes that a confirmed receipt awaiting publication appears as **Processing**. If intake status cannot be established at the two-minute boundary, signal a service delay. R9 still applies when a report is genuinely absent.
-- D1 proposes that a shortfall in eligible coverage yields a partial forecast and that accuracy uses only complete comparable days. The synthetic wind curve, outage handling and missing-evidence rules are explicit in [decision rules](contracts/decisions.md).
-- Resolve ordering ambiguity, generated metric SQL, deadline headroom, regional cost and provider rights with evidence. A failed assumption reopens the relevant decision.
+Use the [three examples and risks](review.md) together. Changes to outcomes reopen the relevant requirement and examples. Verify receipt order, proof of absence, SQL compatibility, delivery timing, detection quality, regional cost and provider rights with evidence during the appropriate authorized work. Preserve prior evidence when a finding reopens a decision.
 
 ## Constitution check
 
@@ -99,7 +104,8 @@ These are proposed implementation locations. Only documentation exists in this c
 | Decisions and examples | US1–US3 identified | Independent examples and exception paths mapped in the test plan |
 | Sources, time and freshness | Generation is simulated, stations and forecast runs are distinct | Event clocks, as-of selection, Madrid boundaries and expiry are defined |
 | Stage control | [Owner approved H3](https://github.com/vjsequi/renewable-energy-intelligence/issues/5#issuecomment-7865844523) | D1 and tests await human review. All tasks remain unchecked |
+| Security | The eight-stage protocol arrived during D1 | [Stage 3](checklists/security.md) is deferred for this draft. Reconcile its controls and evidence against the [test plan](test-plan.md#security-checks-to-reconcile-at-stage-3) before Stage 4 acceptance. |
 | Privacy and evidence | Private review with no credentials or provider collection | Scoped reads, provenance, source qualification and retained failures specified |
 | Governance | GCP direction and R50–R52 confirmed | No change to principles. No implementation, spend, deployment or release authorization |
 
-No constitutional exception is requested. This check assesses design coverage only.
+The owner’s sequencing instruction applies to preparing this review copy only. The constitution still requires a security review and explicit owner acceptance of residual risks. This check assesses design coverage only.
