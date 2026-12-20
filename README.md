@@ -6,7 +6,7 @@ Six fictional sites in mainland Spain support three decisions. Operators investi
 
 | Start here | What to review |
 | --- | --- |
-| [Requirements](specs/001-portfolio-operations/spec.md) | Confirmed R1–R24, R50–R52, the R26–R27 solar defaults and the R25/R28/R29 decisions on outdated weather, missing or late generation and scheduled maintenance. Remaining B1 settings are proposed. |
+| [Requirements](specs/001-portfolio-operations/spec.md) | Confirmed R1–R24, R50–R52, the R26–R27 solar defaults and the R25/R28/R29 decisions on outdated weather, missing or late generation, scheduled maintenance, night and low expected output. Remaining B1 settings are proposed. |
 | [Architecture and decisions](specs/001-portfolio-operations/architecture.md) | How H3 reconciles the GitHub record and earlier repository snapshot |
 | [Low-level design](specs/001-portfolio-operations/plan.md) | Data, decisions, serving, failures and permissions |
 | [Validation walkthrough](specs/001-portfolio-operations/quickstart.md) | Follow the three outcomes using worked examples |

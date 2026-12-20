@@ -5,7 +5,7 @@ Branch `codex/001-portfolio-lld` · Feature `001-portfolio-operations` · [Requi
 
 The pilot answers three questions. Which solar plant needs investigation? Which wind maintenance windows deserve a closer look? How many MWh are expected tomorrow? All three answers must be reproducible for a given scope, time and revision.
 
-**Decision boundary.** H3 and ADRs 0003–0006 are approved. Within R25–R49, the owner confirmed the R25, R28 and R29 decisions on outdated weather, missing or late generation and scheduled maintenance, the R26 factor and minimum expected output and the R27 opening and recovery defaults. The remaining settings are proposals. D1 uses them for worked cases and marks the assumptions below. Neither approval of H3 nor inclusion in a test grants permission to implement. Review the affected business rules, contracts, test plan and task selection first.
+**Decision boundary.** H3 and ADRs 0003–0006 are approved. Within R25–R49, the owner confirmed the R25, R28 and R29 decisions on outdated weather, missing or late generation, scheduled maintenance, night and low expected output, the R26 factor and minimum expected output and the R27 opening and recovery defaults. The remaining settings are proposals. D1 uses them for worked cases and marks the assumptions below. Neither approval of H3 nor inclusion in a test grants permission to implement. Review the affected business rules, contracts, test plan and task selection first.
 
 ## Owner decisions during D1 review · 19 December 2026
 
@@ -26,6 +26,8 @@ For solar underperformance, the owner confirmed that an outdated radiation obser
 The owner confirmed that a missing generation report at the two-minute deadline makes the interval **Unavailable**. Keep the existing warning **Pending reassessment** and reset recovery. A valid late report restores that interval and triggers reassessment of the affected warning sequence. [C50](test-plan.md#solar-warning-recovery) distinguishes the original live display from the revised history.
 
 The owner confirmed the [scheduled maintenance rule](contracts/decisions.md#scheduled-maintenance) for both solar detectors. Continue recording generation, suspend new warnings, keep existing warnings pending and reset detection and recovery counts. Resume automatically when maintenance ends. The owner also confirmed that any overlap excludes the whole five-minute interval from both detection and recovery. A shared endpoint alone leaves the interval eligible. [C51–C53](test-plan.md#scheduled-maintenance) cover opening, recovery and the exact boundaries.
+
+The owner confirmed the [night and low light rule](contracts/decisions.md#night-and-low-light) for both solar detectors. Preserve valid generation, keep open cases pending and reset opening and recovery counts. Resume automatically in daylight when expected power reaches the configurable minimum and other checks pass. [C54 and C55](test-plan.md#night-and-low-light) cover overnight zeros, resumption and a daytime dip. How to classify an interval containing sunrise or sunset remains under review.
 
 ## Review map
 
@@ -75,7 +77,7 @@ These are proposed implementation locations. Only documentation exists in this c
 ## Choices requiring owner review
 
 - Adopt, amend or defer the B1 settings for each workflow before authorizing its tasks. In particular the proposed thresholds, exclusions, forecast cutoff, coverage and score definitions determine which actions users see.
-- Review the frozen sensor scope and weather conditions in [C36–C42](test-plan.md#anomaly-detection). Check for false alarms when output is legitimately constant.
+- Review the frozen sensor scope and remaining weather conditions in [C36–C42](test-plan.md#anomaly-detection). Check for false alarms when output is legitimately constant.
 - D1 proposes that a confirmed receipt awaiting publication appears as **Processing**. If intake status cannot be established at the two-minute boundary, signal a service delay. R9 still applies when a report is genuinely absent.
 - D1 proposes that a shortfall in eligible coverage yields a partial forecast and that accuracy uses only complete comparable days. The synthetic wind curve, outage handling and missing-evidence rules are explicit in [decision rules](contracts/decisions.md).
 - Resolve ordering ambiguity, generated metric SQL, deadline headroom, regional cost and provider rights with evidence. A failed assumption reopens the relevant decision.

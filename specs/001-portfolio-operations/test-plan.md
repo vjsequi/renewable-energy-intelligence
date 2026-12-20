@@ -83,7 +83,7 @@
 
 ## Anomaly detection
 
-**Priority P0.** R52 confirms both detectors, separate history and the [frozen sensor defaults](contracts/decisions.md#anomaly-detection). Use the defaults unless a case overrides one parameter. Confidence is lower at zero and rated power. The default meter recovery count is one. For a higher recovery count, each consecutive eligible reading must differ from the original frozen value. Solar recovery uses the separate R27 settings. Weather eligibility for the meter remains under review. Apply the confirmed [maintenance boundary](contracts/decisions.md#scheduled-maintenance) to both rules. Use S01 at 10 MW in daylight, one primary assignment and a fresh observation for each slot. Keep simulator labels hidden. Check both direct and cached paths against the same revision.
+**Priority P0.** R52 confirms both detectors, separate history and the [frozen sensor defaults](contracts/decisions.md#anomaly-detection). Use the defaults unless a case overrides one parameter. Confidence is lower at zero and rated power. The default meter recovery count is one. For a higher recovery count, each consecutive eligible reading must differ from the original frozen value. Solar recovery uses the separate R27 settings. Apply the confirmed [maintenance boundary](contracts/decisions.md#scheduled-maintenance) and [night and low light rule](contracts/decisions.md#night-and-low-light) to both detectors. Other meter observation checks remain under review. Use S01 at 10 MW in daylight, one primary assignment and a fresh observation for each slot. Keep simulator labels hidden. Check both direct and cached paths against the same revision.
 
 | Case | Arrange and exercise | Required result |
 | --- | --- | --- |
@@ -115,7 +115,7 @@ During qualification compare detections with hidden fault labels, including legi
 | Case | Arrange and exercise | Required result |
 | --- | --- | --- |
 | C45 · Exact boundaries | Supply 125 W/m² and 0.8 MW per slot. Retry the second slot before the third. In separate runs change only the middle slot to 124.99 W/m² with 0.79 MW, or keep 125 W/m² and use 0.8001 MW. | The baseline expects 1 MW, exactly 10% of rating, with a 20% shortfall. No warning after two slots or the retry. Open once after three. In the variants, 0.99992 MW expected falls below the floor despite a qualifying shortfall, and 0.8001 MW gives only 19.99% shortfall. Each breaks the sequence even if rounded for display. |
-| C46 · Independent overrides | Repeat the C45 baseline with only the minimum expected fraction raised to 0.11, then only the opening shortfall fraction raised to 0.21, then only the count raised to four. Replay the original revision. Test zero counts, fractional counts and fractions outside the proposed bounds. | Neither percentage override permits opening. With four required, open only after 20 minutes. The original revision still opens after 15 minutes. Solar recovery settings and the frozen sensor configuration remain unchanged. Reject invalid configurations before activation. |
+| C46 · Independent overrides | Repeat the C45 baseline with only the minimum expected fraction raised to 0.11, then only the opening shortfall fraction raised to 0.21, then only the count raised to four. Replay the original revision. Test zero counts, fractional counts and fractions outside the proposed bounds. | Neither percentage override permits opening. With four required, open only after 20 minutes. The original revision still opens after 15 minutes. The 0.11 minimum also excludes the meter readings. The other overrides affect only underperformance. The two recovery counts and meter opening thresholds remain unchanged. Reject invalid configurations before activation. |
 
 ## Solar warning recovery
 
@@ -145,6 +145,17 @@ During qualification compare detections with hidden fault labels, including legi
 **C53 recovery variant.** Start with both cases open and a frozen value of 2.4 MW. Keep the 10:02–10:12 schedule. Use the default recovery counts and supply 6.2 MW at 800 W/m² from 10:05 through 10:25. Both cases stay pending through 10:15. The meter resolves at 10:20 and underperformance at 10:25.
 
 **C53 boundary variants.** For maintenance from 10:05 to 10:10, exclude only the reading ending at 10:10. The reading ending at 10:05 belongs to the preceding sequence and the one ending at 10:15 starts a new one. For maintenance from 10:04:59 to 10:05:01, exclude both the 10:05 and 10:10 readings. Each overlaps maintenance by one second.
+
+## Night and low light
+
+**Priority P0.** Check [both detectors](contracts/decisions.md#night-and-low-light) on S01, rated at 10 MW, with the C45 factor override of 0.80 and fresh observations. Use five-minute readings and the default 10% minimum. Supply the daylight classification separately to isolate these checks from the proposed sunrise calculation. Compare direct and cached results in dashboard, chat and MCP.
+
+| Case | Inputs | Expected evidence |
+| --- | --- | --- |
+| C54 · Zero output overnight | Begin clear with two qualifying daylight zeros. Continue reporting 0 MW throughout the night at 0 W/m². After sunrise supply 124.99 W/m², then 125, 165, 205, 245, 285 and 325 W/m². Keep actual output at zero. | Six reported night slots give 0 MWh and 6/6 coverage. Both opening counts reset. The first daylight reading expects 0.99992 MW and remains excluded. At 125 W/m² expected power reaches 1 MW. Start both counts at one. Underperformance opens at 205 W/m², the third eligible slot. The meter case opens with lower confidence at 325 W/m², the sixth, with a fresh 200 W/m² range. |
+| C55 · Low light during recovery | Start with two open cases, a frozen value of 2.4 MW and one recovery credit each. Set meter recovery to two. In daylight supply 0.96 MW at 124.99 W/m², then twice at 125 W/m². Retry the first 125 W/m² reading. | The dip contributes 0.08 MWh but resets both counts and leaves both cases pending. Even a displayed 1 MW cannot qualify the unrounded 0.99992 MW. At 1 MW expected the shortfall is 4% and the meter differs from 2.4 MW. Each case earns one credit, unchanged by the retry. Only the second eligible slot resolves both original cases. |
+
+**C55 night variant.** Replace the dip with a night slot. To isolate the daylight check, give the rule an otherwise qualifying expected 1 MW and 0.96 MW actual as synthetic test inputs. Neither case may recover. With the default meter count of one and zero initial meter credits, the first eligible daylight change clears the meter while underperformance needs both eligible readings.
 
 ## Load protocol and evidence
 
