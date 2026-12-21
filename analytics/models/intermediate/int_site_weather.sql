@@ -1,8 +1,14 @@
 -- Never prefilter invalid quality. A withdrawal must interrupt the assessment.
 -- Preserve original availability for historical corrections to the same observation.
-with observations as (
-    select distinct *, min(first_seen) over (partition by station, measured) as original_seen
+with radiation_samples as (
+    select station,measured,first_seen,radiation,quality,sample_id,revision
     from {{ source("raw","observations") }}
+    union all
+    select station,measured,first_seen,value as radiation,quality,sample_id,revision
+    from {{ ref("stg_weather") }} where variable='radiation' and reason is null
+), observations as (
+    select distinct *, min(first_seen) over (partition by station, measured) as original_seen
+    from radiation_samples
 ), samples as (
     select s.*, coalesce(c.station,b.station) as station, coalesce(c.revision,b.revision) as assignment, w.measured,
            w.radiation, w.quality, w.sample_id, w.first_seen,

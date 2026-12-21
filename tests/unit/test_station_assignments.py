@@ -18,3 +18,24 @@ def test_c28_single_primary(start):
     ]
     assert primary("S01", start - timedelta(minutes=1), rows) == "m19027"
     assert primary("S01", start, rows) == "m10099"
+
+
+def test_c29_check_complete_timeline(start):
+    from services.config.sites import ASSIGNMENTS, validate_assignments
+
+    first = ASSIGNMENTS[0]
+    later = first | {"since": start.isoformat(), "revision": "a2"}
+    closed = first | {"until": start.isoformat()}
+    assert validate_assignments([closed, later, *ASSIGNMENTS[1:]])
+    for offset in (-5, 2, 5):
+        with pytest.raises(ValueError):
+            validate_assignments(
+                [
+                    closed,
+                    later | {"since": (start + timedelta(minutes=offset)).isoformat()},
+                    *ASSIGNMENTS[1:],
+                ]
+            )
+    for defect in [{"priority": 2}, {"station": "other"}]:
+        with pytest.raises(ValueError):
+            validate_assignments([first | defect, *ASSIGNMENTS[1:]])

@@ -42,6 +42,7 @@ def energy(db, sites, filters, now):
         {
             "start": local(period) if grain == "hour" else period,
             "grain": grain,
+            "status": "Complete" if n == count else "Partial" if n else "No data",
             "energy_mwh": mw / 12 if mw is not None else None,
             "reported": n,
             "expected": count,
@@ -91,11 +92,19 @@ class Pilot:
                     grid = self.db.execute("select * from fct_slots order by site,slot_end")
                     columns = ", ".join(f'"{c[0]}" {c[1]}' for c in grid.description)
                     slots = grid.fetchall()
+                    attempts = self.db.sql(
+                        "select site,slot_end,attempt_id,rejection from stg_receipts"
+                    ).fetchall()
                     self.db.commit()
                 except Exception:
                     self.db.rollback()
                     raise
                 candidate.execute("set TimeZone='UTC'")
+                candidate.execute(
+                    "create table stg_receipts(site varchar,slot_end timestamp,attempt_id varchar,rejection varchar)"
+                )
+                if attempts:
+                    candidate.executemany("insert into stg_receipts values (?,?,?,?)", attempts)
                 candidate.execute(f"create table fct_slots ({columns})")
                 candidate.executemany(
                     "insert into fct_slots values (" + ",".join("?" for _ in slots[0]) + ")", slots

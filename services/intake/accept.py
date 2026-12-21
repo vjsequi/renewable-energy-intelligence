@@ -10,8 +10,8 @@ from uuid import uuid4
 
 from jwt import InvalidTokenError
 
-from services.calendar import utc
-from services.config.sites import load
+from services.calendar import STEP, utc
+from services.config.sites import SITES, load
 
 SCHEMAS = load("event_schemas")
 ID = re.compile(r"[a-zA-Z0-9._:-]{1,128}")
@@ -80,8 +80,30 @@ def validate(body):
     return kind, claim
 
 
+class SchemaPolicy:
+    """Live admission only. Archive decoding keeps all supported mappings."""
+
+    def __init__(self):
+        self.live = {kind: frozenset(majors) for kind, majors in SCHEMAS.items()}
+
+    def enabled(self, kind, major):
+        return isinstance(kind, str) and type(major) is int and major in self.live.get(kind, ())
+
+    def retire(self, kind, major, *, migrated, outstanding):
+        if (
+            migrated is not True
+            or type(outstanding) is not int
+            or outstanding != 0
+            or not self.enabled(kind, major)
+            or len(self.live[kind]) == 1
+        ):
+            raise ValueError("migration or pending retries prevent retirement")
+        self.live[kind] = self.live[kind] - {major}
+
+
 class Intake:
-    def __init__(self, clock, verify, policy, publish, audit, *, window=None):
+    def __init__(self, clock, verify, policy, publish, audit, *, window=None, schemas=None):
+        self.schemas = schemas or SchemaPolicy()
         self.window = window
         self.clock, self.verify, self.policy, self.publish, self.audit = (
             clock,
@@ -98,14 +120,16 @@ class Intake:
         dispatched = False
         decision = {"at": at, "action": "submit", "attempt": attempt}
 
-        def reject(status):
+        def reject(status, reason=None):
+            if reason:
+                decision["reason"] = reason
             if tracked and at is not None and not dispatched:
                 self.window.resolve(attempt, published=False)
             try:
                 self.audit(decision | {"status": status})
             except OSError:
                 status = 503
-            return status, {"request": attempt}
+            return status, {"request": attempt} | ({"reason": reason} if reason else {})
 
         if at is None:
             decision["at"] = utc(self.clock())
@@ -124,6 +148,12 @@ class Intake:
             return reject(503)
         try:
             body = json.loads(raw, object_pairs_hook=unique, parse_constant=lambda _: float("nan"))
+            if (
+                isinstance(body, dict)
+                and "kind" in body
+                and not self.schemas.enabled(body["kind"], body.get("schema"))
+            ):
+                return reject(400, "unsupported_schema")
             kind, claim = validate(body)
             body_id = fingerprint(body)
         except (json.JSONDecodeError, UnicodeError, RecursionError):
@@ -137,6 +167,15 @@ class Intake:
             return reject(403)
         except OSError:
             return reject(503)
+        if kind == "generation":
+            site = SITES.get(producer)
+            start = utc(body["payload"]["end"]) - STEP
+            if (
+                not site
+                or start < utc(site["since"])
+                or (site["until"] and start >= utc(site["until"]))
+            ):
+                return reject(403, "inactive_site")
         if tracked and not self.window.permits(kind, producer, body["payload"]):
             return reject(403)
         auth = uuid4().hex

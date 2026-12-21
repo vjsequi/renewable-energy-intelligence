@@ -10,6 +10,8 @@ sources:
       - name: observations
       - name: transitions
       - name: releases
+      - name: run_parts
+      - name: weather_items
 models:
   - name: fct_slots
     columns:

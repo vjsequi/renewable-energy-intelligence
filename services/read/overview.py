@@ -66,7 +66,7 @@ def overview(db, sites, evidence=None, *, target=None):
     if [r[0] for r in slots] != sites:
         raise ConnectionError("incomplete expected grid")
     staged = {site: {} for site in sites}
-    if evidence is not None:
+    if evidence is not None or any(s[1] is None for s in slots):
         for site, attempt, reason in db.execute(
             """select site,attempt_id,rejection from stg_receipts
                where slot_end=? and site in (select unnest(?))""",
@@ -98,6 +98,11 @@ def overview(db, sites, evidence=None, *, target=None):
                 "mw": mw,
                 "pending_revision": pending,
                 "previous": previous,
+                **(
+                    {"reason": "invalid power"}
+                    if state == "Unavailable" and "invalid power" in staged[site].values()
+                    else {}
+                ),
             }
         )
 
