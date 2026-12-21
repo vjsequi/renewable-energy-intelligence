@@ -79,3 +79,40 @@ The full run passed 77 Python tests in 52.06 seconds, Ruff checks, the offline d
 [The local monitor](../../../services/intake/monitor.py) uses a private SQLite file per due interval, with the complete site and instance roster supplied by the trusted fixture before intake. An instance closes admission to its assigned interval and can finish work already dispatched. The monitor stores metadata separately from raw reports. Its first grace check is an intake observation. The [overview](../../../services/read/overview.py) combines it with current warehouse evidence. A trusted local probe records visibility only after checking a channel. A read of timing evidence cannot acknowledge delivery.
 
 Before operational use, verify distributed registration, late-report routing, authenticated progress messages, continuously observed deadlines, clock skew, immutable evidence, retention and recovery under sustained load. The local adapter and static HTML snapshot do not exercise live Pub/Sub, BigQuery, browser polling or deployed Firestore. The ordinary pilot must still meet R7 and R9. Revisit ADR-0004 if reliable receipt order or absence cannot be shown. No cloud changes, risk acceptance or stage progression occurred.
+
+## Solar refresh and replay
+
+**21 December 2026 · [Implementation 2af36e5](https://github.com/vjsequi/renewable-energy-intelligence/commit/2af36e5abaed898518b870b34c787a287cc0a0dd)** · Parent `f3c2265`. T016–T023 remain in progress. Codex performed the development checks. Owner review by vjsequi and independent retests remain open.
+
+### Operator exercise
+
+The [portable dashboard](../../../examples/solar-replay.html) and [local service](../../../simulator/live.py) use the same bounded S01 exercise. The worker runs synthetic submissions and station readings in time order against disposable dbt and DuckDB views. It calculates revisions in advance, including interruptions without new submissions. The service exposes the revision selected by its accelerated clock. The portable copy contains the synthetic timeline and permits seeking. Neither mode performs upstream work on a page refresh.
+
+- At 09:50 Madrid three low readings open an investigation. Six identical 3.2 MW readings with a radiation range of 200 W/m² add a suspected frozen sensor at 10:05. The changed reading at 10:10 resolves only the meter warning.
+- C49 and C63 use 6.2 MW against 6.8 MW at 10:15. Weather measured at 10:02 is valid through 10:17:00. One microsecond later the same warning is pending with zero recovery credit. Current generation remains visible. Weather received at 10:21 allows the 10:20 reading to count once. The 6.2 MW reading at 10:25 clears the warning.
+- C50 runs 30 minutes later so both interruptions fit one timeline. At 10:52 the 10:50 report is missing. At 10:58 two attempts for that interval produce one validated slot and add 0.525 MWh. Revised history resolves the second case effective at 10:50. The 10:52 view still shows the original pending state. The 10:55 reading stays at 6.46 MW. A separate [unit check](../../../tests/unit/test_solar.py) substitutes 5.44 MW for the late report and confirms the warning stays open with one recovery credit.
+
+### Failure and retest record
+
+| Check | Initial observation | Retest at 2af36e5 |
+| --- | --- | --- |
+| C22 and C83 · Two sessions with different expiry times | An unchanged response offered 15 seconds when one session had only three seconds left. | Cap each response by that caller's expiry. Recheck grants and revision before disclosure. Deny expired sessions and return only the newly authorized sites after a scope change. |
+| C03 and ST-06D · Receipt exactly two minutes late | The timer incorrectly labelled a received report missing. | Register the intake window before admission. Include receipts at the deadline before proving absence. The resulting slot is complete and absence remains false. |
+| C21 and ST-06A/B · Rebuild and revision integrity | Direct access to the exercise returned a mutable frame. Changing the response could affect a later view. | Copy the result on selection. Direct and cached responses agree at each simulated revision. A stale timer cannot remove a new correction. During 500 same-key requests on 12 threads, one build served all callers. A separate key failed closed at the configured one-build limit. |
+| C22 and C80 · Display lifecycle | A missing previous timestamp caused a rendering error. A separate injected rendering failure skipped the clearing step. | Handle absent timestamps. Clear a failed render or refused view. A disconnected browser marks its last verified view historical and requests a fresh response on return. |
+| C49 · Fixture alignment | The first replay used 6.46 MW at 10:25. Both values meet the strict recovery rule. | Use the specified 6.2 MW and assert it separately from resolution. |
+
+### Reproduction and limits
+
+Follow the [setup and replay instructions](../../../README.md#watch-the-solar-replay). The [integration tests](../../../tests/integration/test_refresh.py) regenerate the example and compare SHA-256 `c7e3e6329ce68a5d3581d247932eb35d630f4bd851a6cd33b91fc977177d8c67`. The [browser timer tests](../../../tests/dashboard/refresh.test.mjs) use built-in Node.js facilities.
+
+```bash
+uv run --offline --frozen --group analytics pytest -q
+node --test tests/dashboard/refresh.test.mjs
+```
+
+The final run passed 85 Python tests and five JavaScript tests with Python 3.12.14 and Node.js 24.22.3. Ruff, the offline lock, environment compatibility and the 119-entry dependency inventory passed. Terraform formatting, validation, TFLint and eight mock tests passed. No dependencies or infrastructure changed.
+
+Separate headless Chromium checks loaded the portable HTML into an offline page at 360, 390 and 1,280 CSS pixels. Controls, automatic progression, recovery, disconnect, keyboard focus and horizontal fit passed with zero network requests. Loopback HTTP checks observed repeated requests, a pause on disconnect and immediate resumption. Responses disabled storage. The service rejected a different host, foreign origin and site query.
+
+The [scheduler](../../../services/summary/deadlines.py) groups events within five seconds or by an earlier deadline. Its test covers both Madrid daylight-saving transitions. The [browser](../../../clients/dashboard/refresh.js) staggers active checks within 15 seconds and shortens the interval at earlier deadlines. Hidden tabs pause polling. The service uses one synthetic operator with an in-process cache for comparison. The six-site pilot retains direct reads. Shared storage, authenticated delegation, protected evidence, distributed retries, maintenance and assignment changes, all-channel comparisons and a 500-user load test remain open. No live credentials, cloud services, deployment, independent assurance or new risk acceptance were involved.

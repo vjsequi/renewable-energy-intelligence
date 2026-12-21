@@ -10,6 +10,8 @@ For each control suffix A covers permitted operation, B denial and C failure. Ad
 
 [Receipt monitor at b11ddbc](stage-5.md#receipt-monitor-and-site-coverage) adds development checks for ST-01C, ST-03, ST-06D and ST-09. Owner review by vjsequi is pending. Recheck the authority for site registration, channel evidence and deadlines independently. The offline probes establish no service guarantee.
 
+[Solar refresh at 2af36e5](stage-5.md#solar-refresh-and-replay) adds local checks relevant to ST-03, ST-06A/B and ST-06D. Compare direct and cached results at each revision, including grants, weather expiry and late evidence. The 500-request exercise used 12 threads in one process. Distributed publication, independent load and assurance tests remain open.
+
 ## Generation identity
 
 **D1 a7cd8dc · 20 December 2026 · Planned, unrun.** The project owner confirmed [SEC-01](security-requirements.md). Use isolated synthetic identities and a recording transport for these [CTRL-01](security-architecture.md) checks. Keep sanitized evidence by test and revision. Extend [C05, C06 and C78](../test-plan.md) without changing their expected results.

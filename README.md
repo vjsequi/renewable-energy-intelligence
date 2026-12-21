@@ -4,6 +4,31 @@ Six fictional sites in mainland Spain support three decisions. Operators investi
 
 **[Stage 4 approved](specs/001-portfolio-operations/stage-4.md) · Stage 5 in progress** · [H3 approval](https://github.com/vjsequi/renewable-energy-intelligence/issues/5#issuecomment-7865844523)
 
+## Watch the solar replay
+
+Download [solar-replay.html](examples/solar-replay.html) using **Download raw file** on GitHub and open it in a recent browser. The file contains only synthetic data for S01 and runs offline. At 60× the full replay takes 83 seconds. Use **Pause**, **Next** or **Jump to…** to inspect a moment. All times are in Madrid.
+
+| Jump to | What to check |
+| --- | --- |
+| 09:50 and 10:05 | Underperformance opens first. A suspected frozen sensor then appears alongside it. |
+| 10:17 | Weather expires just after 10:17. Generation stays at 6.2 MW. The warning becomes pending and recovery resets to zero. |
+| 10:21 and 10:25 | Restored weather lets the 10:20 reading count once. The next eligible reading clears the warning. |
+| 10:52 | The 10:50 report has missed its grace period. The last 6.2 MW is labelled outdated. |
+| 10:58 | A late report and its retry restore 0.525 MWh once. The 10:55 reading of 6.46 MW stays current. |
+
+Try **Disconnect** while the replay is running. The view becomes historical until **Reconnect** checks the current state. The browser never supplies generation or advances a recovery count.
+
+### Run the local service
+
+After the Python setup below, use the first command for browser polling. Open [the loopback address](http://127.0.0.1:8765/) when the terminal reports it is ready. Stop with Ctrl+C. The second command generates a fresh offline copy at a new path.
+
+```bash
+uv run --offline --frozen --group analytics python -m simulator.live --serve
+uv run --offline --frozen --group analytics python -m simulator.live --html /tmp/rei-solar-replay.html
+```
+
+Both modes first compute a finite sequence using dbt, DuckDB and the local refresh worker. The service uses a simulated operator and its own clock. Each browser checks the latest authorized revision. Only the portable file lets you control the timeline. See [refresh tests and limits](specs/001-portfolio-operations/security/stage-5.md#solar-refresh-and-replay).
+
 ## Run the solar example
 
 Use Python 3.12 and uv on a private workstation. Initial setup retrieves the pinned packages. The demonstration creates a temporary local DuckDB database, builds the dbt models, writes warning history and compares authorized reads. All generation and weather inputs are synthetic. No cloud account is needed.
