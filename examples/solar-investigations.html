@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-/RGZvDsxEQj/qQOwrdFDyGIj2Gs9oc6QbnrQeW93DYo='; script-src 'sha256-jXraEwH+K38fiTV/i42kADb6Ir00FQKKeBOT863SebI='; connect-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-7UylyILeSwCimZopYX+0coZgmT76CgBrAVAS57byaPk='; script-src 'sha256-MkEWBQg/LbJSPkUtXHUZ7taU/9maejENOayLLUSBfA4='; connect-src 'none'; base-uri 'none'; form-action 'none'">
     <title>Solar investigations · Simulation</title><style>* { box-sizing: border-box }
 body { margin: 0; background: #f3f5ef; color: #173a33; font: 16px/1.5 system-ui, sans-serif; font-variant-numeric: tabular-nums }
 main { width: min(1120px,92%); margin: 0 auto; padding: 32px 0 }
@@ -44,6 +44,46 @@ button { border:1px solid #aebfb7; color:#21473e; border-radius:6px; background:
 button[aria-pressed=true] { color:white; background:#126451; border-color:#126451 }
 button:focus-visible { outline:3px solid #1464c1; outline-offset:2px }
 @media (max-width: 600px) { nav small { margin:4px 0 0; width:100% } }
+
+.site-map {
+  position:relative; isolation:isolate; overflow:hidden; margin:0 0 24px;
+  background:#eaf0df; border:1px solid #c9d6d1; border-radius:12px;
+}
+.region { display:block; position:relative; left:50%; transform:translateX(-50%) }
+.locator {
+  position:absolute; bottom:14px; left:14px; width:clamp(100px,14vw,164px);
+  pointer-events:none; border:3px solid white; border-radius:9px;
+  box-shadow:0 2px 6px #173a3333;
+}
+.north { position:absolute; right:17px; top:14px; width:23px; font-size:14px; font-weight:700; pointer-events:none }
+.places { fill:#52655c; font-size:13px; font-weight:550; pointer-events:none }
+.places text { paint-order:stroke; stroke:#f7f8ef; stroke-width:3px; stroke-linejoin:round }
+.places circle { stroke:white; stroke-width:1.5px }
+.regions { fill:#617d6e; font-size:12px; font-weight:650; letter-spacing:2px; text-anchor:middle; pointer-events:none }
+.site-map .obscured { visibility:hidden }
+.marker { cursor:pointer; --pin:#126451; outline:none }
+.marker[data-group="1"] { --pin:#b6501d }
+.marker[data-group="2"] { --pin:#c78821 }
+.marker[data-group="3"] { --pin:#667d83 }
+.halo { fill:var(--pin); opacity:.21 }
+.point { fill:var(--pin); stroke:white; stroke-width:3 }
+.tag { fill:white; stroke:#ced9d1; filter:drop-shadow(0 2px 3px #183d3426) }
+.marker text { fill:#113f38; font-size:14px; font-weight:700 }
+.marker .pin-power { font-size:13px; font-weight:500; fill:#465e58 }
+.arrow { fill:none; stroke:#17624f; stroke-width:2; stroke-linecap:round; stroke-linejoin:round }
+.marker:hover .tag, .marker:focus .tag { stroke:#125c50; stroke-width:2 }
+.marker:focus-visible .tag { stroke:#1464c1; stroke-width:3 }
+.marker:hover .halo, .marker:focus .halo { opacity:.4 }
+article[id],.coverage li[id] { scroll-margin-block:16px }
+article:target,.coverage li:target { outline:3px solid #126451; outline-offset:3px }
+@media (max-width: 620px) {
+  .locator { width:clamp(78px,23vw,100px); left:8px; bottom:8px; border-width:2px }
+  .north { width:18px; right:10px; top:10px }
+  .marker .pin-power { display:none }
+  .marker .arrow { transform:translateX(-70px) }
+  .marker .tag { width:66px }
+  .marker rect:first-child { width:103px }
+}
 </style>
     <main><div class="top">REI / Portfolio operations <span>Simulation · Offline snapshot</span></div>
     <h1>Solar investigations</h1>
@@ -52,15 +92,99 @@ button:focus-visible { outline:3px solid #1464c1; outline-offset:2px }
     <div>Sites reporting<strong>3 / 3</strong></div>
     <div>Energy in fixture<strong>17.8 MWh</strong></div>
     <div>Plants to review<strong>3</strong></div></div>
+    <div class="site-map" role="group" aria-label="Site locations in northwest Spain">
+      <svg class="region" width="1120" height="270" viewBox="0 0 1120 270"
+          xmlns="http://www.w3.org/2000/svg" aria-label="Select a site for its details">
+        <g aria-hidden="true" transform="translate(2373.490 14483.000) scale(251.87356 -340)"><svg xmlns="http://www.w3.org/2000/svg" x="-12" y="40" width="9" height="5" viewBox="-12 40 9 5">
+  <!-- Original, simplified regional context. Coordinates are longitude and latitude. -->
+  <rect x="-12" y="40" width="9" height="5" fill="#eaf0df"/>
+  <g fill="#d9e8d0">
+    <path d="M-9.2 42.64 Q-8.5 42.63 -8.32 42.46 T-8 42.55 L-7.9 42.78 -8.16 43.03 -8.9 43Z"/>
+    <path d="M-8.75 41.4 L-8.58 41.89 -8.3 42.03 -8.18 42.23 -7.98 42.16 -7.9 41.96 -7.72 41.8 -7.82 41.57Z"/>
+    <path d="M-7.8 42.29 L-7.65 42.34 -7.47 42.26 -7.3 42.28 -7.21 42.18 -7.38 42.09 -7.56 41.96 -7.61 42.11Z"/>
+    <path d="M-7.04 42.36 L-6.92 42.4 -6.71 42.31 -6.45 42.38 -6.3 42.28 -6.1 42.27 -6.07 42.19 -6.55 42.13 -6.78 42.02 -6.88 42.16 -7.15 42.22Z"/>
+    <path d="M-7.2 42.42 L-7.45 42.68 -7.29 42.78 -7.4 43.04 -7.16 43.24 -7.26 43.78 -4.1 44.1 -4.2 42.7 -5.35 42.8 -5.72 42.64 -6.12 42.61 -6.44 42.74 -6.7 42.65 -6.91 42.71Z"/>
+    <path d="M-5.8 41.48 L-5.93 41.84 -6.23 41.95 -6.5 41.82 -6.9 41.9 -7.21 41.68 -6.54 41.35Z"/>
+  </g>
+  <g fill="#c8dfc3">
+    <path d="M-8.31 41.84 L-8.17 42.12 -8 42.04 -7.94 41.85 -8.1 41.76Z"/>
+    <path d="M-7.55 42.22 L-7.34 42.24 -7.25 42.19 -7.33 42.14 -7.52 42.06Z"/>
+    <path d="M-6.91 42.27 L-6.82 42.21 -6.78 42.11 -6.63 42.17 -6.45 42.25 -6.67 42.3Z"/>
+    <path d="M-7.16 42.52 L-7.04 42.77 -7.15 42.91 -6.98 43.11 -6.75 43.12 -6.63 42.91 -6.9 42.75 -6.97 42.61Z"/>
+    <path d="M-6.42 42.88 L-6.23 43.12 -5.84 43.04 -5.57 43.2 -5.37 43.15 -5.52 42.9 -6.12 42.71Z"/>
+  </g>
+  <!-- Coast, estuaries and the Portuguese border -->
+  <path fill="#c0dfe5" d="M-12 40 L-8.9 40 -8.73 40.64 -8.67 41.18 -8.78 41.62 -8.87 41.87 -8.9 42.09 -8.8 42.1 -8.72 42.24 -8.61 42.29 -8.68 42.34 -8.84 42.25 -8.86 42.36 -8.67 42.41 -8.71 42.44 -8.87 42.47 -8.91 42.55 -8.76 42.61 -8.83 42.64 -9.04 42.5 -8.99 42.65 -8.89 42.74 -9.08 42.76 -9.14 42.93 -9.27 42.88 -9.22 43.11 -9.05 43.21 -8.97 43.3 -8.68 43.31 -8.45 43.39 -8.37 43.32 -8.25 43.41 -8.33 43.51 -8.2 43.61 -8.06 43.67 -7.88 43.77 -7.7 43.72 -7.61 43.57 -7.48 43.7 -7.23 43.57 -7.05 43.54 -6.71 43.57 -6.2 43.57 -5.85 43.65 -5.66 43.54 -5.42 43.55 -4.64 43.39 -3 43.47 -3 45 -12 45Z"/>
+  <path fill="#ece7d6" stroke="#958e79" stroke-width="1.3" vector-effect="non-scaling-stroke" stroke-dasharray="5 3" d="M-8.87 41.87 -8.77 41.9 -8.63 42.04 -8.48 42.08 -8.35 42.08 -8.21 42.15 -8.15 42.08 -8.16 41.98 -8.08 41.91 -8.1 41.82 -7.9 41.88 -7.88 41.93 -7.69 41.89 -7.6 41.83 -7.44 41.81 -7.41 41.84 -7.18 41.86 -7.14 41.94 -7.02 41.96 -6.98 41.98 -6.91 41.95 -6.84 41.99 -6.75 41.95 -6.57 41.95 -6.56 41.85 -6.51 41.82 -6.54 41.68 -6.4 41.66 -6.2 41.57 -6.35 41.3 -6.7 41.21 -6.9 41 -6.95 40 -8.9 40 -8.73 40.64 -8.67 41.18 -8.78 41.62Z"/>
+  <g fill="none" stroke="#9fbaa2" stroke-width=".004" stroke-dasharray=".016 .012">
+    <path d="M-6.95 41.97 L-6.91 42.09 -6.82 42.15 -6.92 42.22 -6.73 42.35 -6.83 42.47 -7.04 42.49 -7.08 42.62 -7.03 42.69 -6.84 42.83 -6.88 43.03 -6.99 43.16 -7.1 43.24 -7.04 43.37 -7.06 43.54"/>
+  </g>
+  <!-- Miño, Sil and tributaries -->
+  <g fill="none" stroke="#92c8d6" stroke-width=".009" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M-7.48 43.34 Q-7.67 43.22 -7.56 43.02 L-7.62 42.89 -7.6 42.81 -7.69 42.76 -7.69 42.62 -7.76 42.53 -7.72 42.45 -7.78 42.4 -7.87 42.34 -7.92 42.35 -8.02 42.3 -8.14 42.29 -8.15 42.21 -8.21 42.15 -8.35 42.08 -8.48 42.08 -8.63 42.04 -8.77 41.9 -8.87 41.87"/>
+    <path d="M-6.34 42.95 L-6.48 42.85 -6.5 42.71 -6.62 42.65 -6.6 42.55 -6.7 42.54 -6.78 42.45 -6.9 42.41 -7.01 42.39 -7.1 42.37 -7.2 42.4 -7.26 42.48 -7.37 42.47 -7.42 42.45 -7.51 42.47 -7.58 42.41 -7.65 42.43 -7.72 42.45"/>
+    <path d="M-7.02 42.06 Q-7.18 42.14 -7.13 42.21 T-7.2 42.4 M-7.47 42.14 L-7.44 41.94 -7.47 41.85 -7.47 41.73 -7.58 41.5 M-6.84 42.23 L-6.76 42.13 -6.72 42.06 -6.52 42.02 -6.33 41.98 -6.04 42 -5.67 41.94 M-6 42.98 L-5.9 42.78 -5.88 42.5 -5.8 42.37 -5.81 42.18 -5.7 42 -5.66 41.76" stroke-width=".005"/>
+  </g>
+  <!-- Selected transport corridors for orientation, simplified for the overview. -->
+  <g fill="none" stroke="#fff" stroke-width=".008" stroke-linejoin="round">
+    <path d="M-8.72 42.24 L-8.65 42.14 -8.64 42.05 -8.67 41.84 M-8.64 42.43 L-8.51 42.47 -8.3 42.4 -8.14 42.29 M-8.54 42.88 L-8.1 42.66 -7.82 42.58 -7.86 42.34 -7.61 42.39 -7.39 42.37 -7.2 42.4 -6.98 42.4 -6.85 42.46 -6.6 42.55 M-7.86 42.34 L-7.72 42.49 -7.51 42.52 -7.34 42.65 -7.03 42.69 M-7.56 43.01 L-7.64 42.74 -7.62 42.55 -7.52 42.48 M-7.44 41.94 L-7.45 41.8 -7.47 41.73 M-6.75 41.81 L-6.65 41.93 -6.63 42.05 M-6.05 42.46 L-5.98 42.31 -6.12 42.21 -6.32 42.13 -6.63 42.05"/>
+    <path stroke-width=".014" d="M-8.41 43.36 L-8.38 43.18 -8.54 42.88 -8.65 42.6 -8.64 42.43 -8.68 42.28 -8.72 42.24 -8.62 42.17 -8.51 42.16 -8.37 42.2 -8.16 42.23 -8.07 42.28 -7.93 42.31 -7.86 42.34 -7.75 42.27 -7.72 42.17 -7.6 42.08 -7.53 41.98 -7.44 41.94 -7.3 41.96 -7.24 42.03 -7.04 42.06 -6.89 42.05 -6.78 42.09 -6.63 42.05 -6.46 42.06 -6.32 42 -6.12 42.01 -5.68 42"/>
+    <path stroke-width=".014" d="M-8.41 43.36 L-8.13 43.19 -7.83 43.15 -7.56 43.01 -7.39 42.87 -7.16 42.78 -7.03 42.69 -6.88 42.62 -6.6 42.55 -6.4 42.58 -6.28 42.51 -6.05 42.46 -5.91 42.32 -5.8 42.28 -5.67 42 -5.65 41.64 M-6.05 42.46 L-5.84 42.54 -5.57 42.6"/>
+  </g>
+</svg>
+</g>
+        <g aria-hidden="true" class="places"><g transform="translate(177.15 121.40)"><circle r="3"/><text x="7" y="4">Vigo</text></g><g transform="translate(197.30 56.80)"><circle r="3"/><text x="7" y="4">Pontevedra</text></g><g transform="translate(393.76 87.40)"><circle r="3"/><text x="7" y="4">Ourense</text></g><g transform="translate(711.12 16.00)"><circle r="3"/><text x="7" y="4">Ponferrada</text></g><g transform="translate(849.65 46.60)"><circle r="3"/><text x="7" y="4">Astorga</text></g><g transform="translate(703.57 186.00)"><circle r="3"/><text x="7" y="4">Puebla de Sanabria</text></g><g transform="translate(499.55 223.40)"><circle r="3"/><text x="7" y="4">Verín</text></g><g transform="translate(970.55 -1.00)"><circle r="3"/><text x="7" y="4">León</text></g><g transform="translate(469.33 -140.40)"><circle r="3"/><text x="7" y="4">Lugo</text></g><g transform="translate(222.49 -96.20)"><circle r="3"/><text x="7" y="4">Santiago de Compostela</text></g><g transform="translate(255.23 -259.40)"><circle r="3"/><text x="7" y="4">A Coruña</text></g></g>
+        <g aria-hidden="true" class="regions"><text transform="translate(497.03 26.20)">GALICIA</text><text transform="translate(900.03 121.40)">CASTILLA Y LEÓN</text><text transform="translate(333.31 250.60)">PORTUGAL</text></g>
+        <a class="marker" data-group="1" href="#site-S01"
+            aria-label="S01, 2.4 MW, view site details" transform="translate(610.37 203.00)">
+          <rect x="-21" y="-22" width="171" height="44" fill="transparent"/>
+          <circle r="16" class="halo"/><circle r="8" class="point"/>
+          <rect x="14" y="-17" width="136" height="34" rx="8" class="tag"/>
+          <text x="24" y="5">S01</text><text x="58" y="5" class="pin-power">2.4 MW</text>
+          <path d="M135 -4 l4 4 -4 4" class="arrow"/>
+        </a><a class="marker" data-group="2" href="#site-S02"
+            aria-label="S02, 12 MW, view site details" transform="translate(560.00 135.00)">
+          <rect x="-21" y="-22" width="171" height="44" fill="transparent"/>
+          <circle r="16" class="halo"/><circle r="8" class="point"/>
+          <rect x="14" y="-17" width="136" height="34" rx="8" class="tag"/>
+          <text x="24" y="5">S02</text><text x="58" y="5" class="pin-power">12 MW</text>
+          <path d="M135 -4 l4 4 -4 4" class="arrow"/>
+        </a><a class="marker" data-group="3" href="#site-S03"
+            aria-label="S03, 3.2 MW, view site details" transform="translate(509.63 67.00)">
+          <rect x="-21" y="-22" width="171" height="44" fill="transparent"/>
+          <circle r="16" class="halo"/><circle r="8" class="point"/>
+          <rect x="14" y="-17" width="136" height="34" rx="8" class="tag"/>
+          <text x="24" y="5">S03</text><text x="58" y="5" class="pin-power">3.2 MW</text>
+          <path d="M135 -4 l4 4 -4 4" class="arrow"/>
+        </a>
+      </svg>
+      <svg xmlns="http://www.w3.org/2000/svg" class="locator" viewBox="0 0 180 144" role="img" aria-label="Northwest Spain">
+  <rect width="180" height="144" fill="#d2e8ec"/>
+  <path fill="#f3f4e9" d="M92 0H180V13L167 14 162 25 139 40 112 27 99 26 103 18 98 18Z"/>
+  <path fill="#f3f4e9" d="M17 40 18 51 24 68 20 80 13 89 9 91 12 96 17 95 14 100 19 99 17 114 15 119 27 118 34 120 57 112 49 37Z"/>
+  <path fill="#93bba4" stroke="#53806d" stroke-linejoin="round" d="M17 40 16 36 20 32 14 33 16 29 13 27 12 23 14 19 21 16 24 17 26 13 31 10 38 14 45 13 53 12 60 15 70 15 76 18 82 18 91 16 97 17 102 20 100 23 110 25 116 29 128 29 135 33 141 31 150 34 154 30 162 31 159 34 162 38 156 44 148 47 143 50 135 52 131 57 132 59 129 59 122 67 119 74 120 80 126 84 120 88 117 91 114 97 114 101 109 102 105 109 103 115 99 113 95 115 92 119 82 118 75 119 70 118 65 121 62 124 59 129 56 127 55 131 51 134 47 130 45 124 41 120 34 119 34 114 39 110 38 106 36 101 38 98 36 94 32 87 36 84 39 78 38 75 41 71 40 62 44 60 46 54 46 51 49 48 46 40 41 39 38 40 33 41 29 39 26 40 22 38Z"/>
+  <path fill="#daebe3" d="M45 144 51 136 61 136 68 140 92 142 108 136 126 135 145 129 168 124 180 124V144Z"/>
+  <path fill="#93bba4" d="M151 79 156 74 163 73 164 77 161 80 155 81Z M170 71 175 70 177 73 173 73Z M139 87 142 85 143 88 140 89Z"/>
+  <text x="84" y="71" text-anchor="middle" fill="#143f35" font-size="17" font-weight="700" letter-spacing="2">SPAIN</text>
+  <circle cx="36.6" cy="34.8" r="13" fill="#084b3e" fill-opacity=".19"/>
+  <circle cx="36.6" cy="34.8" r="6.5" fill="#084b3e" stroke="white" stroke-width="2.5"/>
+</svg>
+
+      <svg class="north" viewBox="0 0 26 44" aria-hidden="true">
+        <text x="13" y="12" text-anchor="middle">N</text>
+        <path d="M13 17 4 41 13 36 22 41Z" fill="#fff" stroke="currentColor"/>
+        <path d="M13 17 4 41 13 36Z" fill="currentColor"/>
+      </svg>
+    </div>
     <details class="coverage">
     <summary>Site coverage · Complete</summary>
-    <ul><li><b>S01</b><span>Reported</span><b>2.4 MW</b></li><li><b>S02</b><span>Reported</span><b>12 MW</b></li><li><b>S03</b><span>Reported</span><b>3.2 MW</b></li></ul></details>
+    <ul><li id="coverage-S01" tabindex="-1"><b>S01</b><span>Reported</span><b>2.4 MW</b></li><li id="coverage-S02" tabindex="-1"><b>S02</b><span>Reported</span><b>12 MW</b></li><li id="coverage-S03" tabindex="-1"><b>S03</b><span>Reported</span><b>3.2 MW</b></li></ul></details>
     <nav id="choose" aria-label="Filter investigations" hidden>
       <button value="all" aria-pressed="true">Show all</button>
       <button value="1">Underperformance</button><button value="2">Meter check</button>
       <button value="3">Pending</button><small id="shown" aria-live="polite"></small>
     </nav>
-    <div class="cards"><article data-group="1"><header><h2>S01</h2>
+    <div class="cards"><article id="site-S01" tabindex="-1" data-group="1"><header><h2>S01</h2>
       <span>1 · Underperformance</span></header>
       <p class="reading">2.4 MW <small>of 5.1 MW expected</small></p>
       <p>52.941% below expected · Reported</p><section><span class="state">Active</span>
@@ -72,7 +196,7 @@ button:focus-visible { outline:3px solid #1464c1; outline-offset:2px }
     <p>Reassess on the next eligible reading · 11:05 +0100</p></section>
       <details><summary>How was this calculated?</summary>
       <p>Expected power = rated MW × radiation / 1,000 × factor, capped at rated power.</p>
-      <dl><div><dt>Measurement end</dt><dd>11:00 +0100</dd></div><div><dt>Assessed</dt><dd>11:00 +0100</dd></div><div><dt>Station</dt><dd>Xinzo · 19027</dd></div><div><dt>Source</dt><dd>MeteoGalicia</dd></div><div><dt>Observed</dt><dd>11:00 +0100</dd></div><div><dt>Daylight</dt><dd>Yes</dd></div><div><dt>Exact expected MW</dt><dd>5.1</dd></div><div><dt>Shortfall before display rounding</dt><dd>52.94117647058823529411764706%</dd></div><div><dt>Radiation</dt><dd>600 W/m²</dd></div><div><dt>Rated power</dt><dd>10 MW</dd></div><div><dt>Performance factor</dt><dd>0.85</dd></div><div><dt>Uncapped estimate</dt><dd>5.1 MW</dd></div><div><dt>Expected power</dt><dd>5.1 MW</dd></div><div><dt>Reported power</dt><dd>2.4 MW</dd></div><div><dt>Detector floor</dt><dd>1 MW</dd></div><div><dt>Rule</dt><dd>v1</dd></div></dl><p>Evidence 8b0454af8009</p></details></article><article data-group="2"><header><h2>S02</h2>
+      <dl><div><dt>Measurement end</dt><dd>11:00 +0100</dd></div><div><dt>Assessed</dt><dd>11:00 +0100</dd></div><div><dt>Station</dt><dd>Xinzo · 19027</dd></div><div><dt>Source</dt><dd>MeteoGalicia</dd></div><div><dt>Observed</dt><dd>11:00 +0100</dd></div><div><dt>Daylight</dt><dd>Yes</dd></div><div><dt>Exact expected MW</dt><dd>5.1</dd></div><div><dt>Shortfall before display rounding</dt><dd>52.94117647058823529411764706%</dd></div><div><dt>Radiation</dt><dd>600 W/m²</dd></div><div><dt>Rated power</dt><dd>10 MW</dd></div><div><dt>Performance factor</dt><dd>0.85</dd></div><div><dt>Uncapped estimate</dt><dd>5.1 MW</dd></div><div><dt>Expected power</dt><dd>5.1 MW</dd></div><div><dt>Reported power</dt><dd>2.4 MW</dd></div><div><dt>Detector floor</dt><dd>1 MW</dd></div><div><dt>Rule</dt><dd>v1</dd></div></dl><p>Evidence 8b0454af8009</p></details></article><article id="site-S02" tabindex="-1" data-group="2"><header><h2>S02</h2>
       <span>2 · Meter check</span></header>
       <p class="reading">12 MW <small>of 6.12 MW expected</small></p>
       <p>96.078% above expected · Reported</p><section><span class="state">Active</span>
@@ -81,7 +205,7 @@ button:focus-visible { outline:3px solid #1464c1; outline-offset:2px }
     <p>Reassess on the next eligible reading · 11:05 +0100</p></section>
       <details><summary>How was this calculated?</summary>
       <p>Expected power = rated MW × radiation / 1,000 × factor, capped at rated power.</p>
-      <dl><div><dt>Measurement end</dt><dd>11:00 +0100</dd></div><div><dt>Assessed</dt><dd>11:00 +0100</dd></div><div><dt>Station</dt><dd>Ourense-Estacións · 10155</dd></div><div><dt>Source</dt><dd>MeteoGalicia</dd></div><div><dt>Observed</dt><dd>11:00 +0100</dd></div><div><dt>Daylight</dt><dd>Yes</dd></div><div><dt>Exact expected MW</dt><dd>6.12</dd></div><div><dt>Shortfall before display rounding</dt><dd>-96.07843137254901960784313725%</dd></div><div><dt>Radiation</dt><dd>600 W/m²</dd></div><div><dt>Rated power</dt><dd>12 MW</dd></div><div><dt>Performance factor</dt><dd>0.85</dd></div><div><dt>Uncapped estimate</dt><dd>6.12 MW</dd></div><div><dt>Expected power</dt><dd>6.12 MW</dd></div><div><dt>Reported power</dt><dd>12 MW</dd></div><div><dt>Detector floor</dt><dd>1.2 MW</dd></div><div><dt>Rule</dt><dd>v1</dd></div></dl><p>Evidence 67f0fab651ac</p></details></article><article data-group="3"><header><h2>S03</h2>
+      <dl><div><dt>Measurement end</dt><dd>11:00 +0100</dd></div><div><dt>Assessed</dt><dd>11:00 +0100</dd></div><div><dt>Station</dt><dd>Ourense-Estacións · 10155</dd></div><div><dt>Source</dt><dd>MeteoGalicia</dd></div><div><dt>Observed</dt><dd>11:00 +0100</dd></div><div><dt>Daylight</dt><dd>Yes</dd></div><div><dt>Exact expected MW</dt><dd>6.12</dd></div><div><dt>Shortfall before display rounding</dt><dd>-96.07843137254901960784313725%</dd></div><div><dt>Radiation</dt><dd>600 W/m²</dd></div><div><dt>Rated power</dt><dd>12 MW</dd></div><div><dt>Performance factor</dt><dd>0.85</dd></div><div><dt>Uncapped estimate</dt><dd>6.12 MW</dd></div><div><dt>Expected power</dt><dd>6.12 MW</dd></div><div><dt>Reported power</dt><dd>12 MW</dd></div><div><dt>Detector floor</dt><dd>1.2 MW</dd></div><div><dt>Rule</dt><dd>v1</dd></div></dl><p>Evidence 67f0fab651ac</p></details></article><article id="site-S03" tabindex="-1" data-group="3"><header><h2>S03</h2>
       <span>3 · Pending</span></header>
       <p class="reading">3.2 MW <small>· Assessment paused</small></p>
       <p>Maintenance · Reported</p><section><span class="state">Pending reassessment</span>
@@ -100,6 +224,23 @@ export function groupLabel(group) {
 
 export function visible(selected, group) {
   return selected === "all" || selected === String(group);
+}
+
+// Cropping the regional map keeps the site links large on small screens.
+// Hide only background labels that would be clipped or overlap a control.
+function fitLabels(map) {
+  const box = map.getBoundingClientRect();
+  const taken = [...map.querySelectorAll(".marker, .north, .locator")].map(el => el.getBoundingClientRect());
+  for (const label of map.querySelectorAll(".places g, .regions text")) {
+    const rect = label.getBoundingClientRect();
+    const clipped = rect.left < box.left+6 || rect.right > box.right-6 ||
+      rect.top < box.top+6 || rect.bottom > box.bottom-6;
+    const obscured = clipped || taken.some(other =>
+      rect.left < other.right+3 && rect.right > other.left-3 &&
+      rect.top < other.bottom+3 && rect.bottom > other.top-3);
+    label.classList.toggle("obscured", obscured);
+    if (!obscured) taken.push(rect);
+  }
 }
 
 export function mount(root) {
@@ -121,6 +262,20 @@ export function mount(root) {
   for (const button of buttons) {
     if (button.value !== "all") button.textContent = groupLabel(Number(button.value));
     button.onclick = () => apply(button.value);
+  }
+  const map = root.querySelector(".site-map");
+  if (map) {
+    fitLabels(map);
+    new ResizeObserver(() => fitLabels(map)).observe(map);
+  }
+  // Reveal the destination before the browser follows its native fragment link.
+  for (const link of root.querySelectorAll(".marker")) {
+    link.addEventListener("click", () => {
+      const target = root.getElementById(link.getAttribute("href").slice(1));
+      if (target?.hidden) apply("all");
+      const coverage = target?.closest(".coverage");
+      if (coverage) coverage.open = true;
+    });
   }
   apply("all");
   panel.hidden = false;

@@ -41,3 +41,43 @@ button { border:1px solid #aebfb7; color:#21473e; border-radius:6px; background:
 button[aria-pressed=true] { color:white; background:#126451; border-color:#126451 }
 button:focus-visible { outline:3px solid #1464c1; outline-offset:2px }
 @media (max-width: 600px) { nav small { margin:4px 0 0; width:100% } }
+
+.site-map {
+  position:relative; isolation:isolate; overflow:hidden; margin:0 0 24px;
+  background:#eaf0df; border:1px solid #c9d6d1; border-radius:12px;
+}
+.region { display:block; position:relative; left:50%; transform:translateX(-50%) }
+.locator {
+  position:absolute; bottom:14px; left:14px; width:clamp(100px,14vw,164px);
+  pointer-events:none; border:3px solid white; border-radius:9px;
+  box-shadow:0 2px 6px #173a3333;
+}
+.north { position:absolute; right:17px; top:14px; width:23px; font-size:14px; font-weight:700; pointer-events:none }
+.places { fill:#52655c; font-size:13px; font-weight:550; pointer-events:none }
+.places text { paint-order:stroke; stroke:#f7f8ef; stroke-width:3px; stroke-linejoin:round }
+.places circle { stroke:white; stroke-width:1.5px }
+.regions { fill:#617d6e; font-size:12px; font-weight:650; letter-spacing:2px; text-anchor:middle; pointer-events:none }
+.site-map .obscured { visibility:hidden }
+.marker { cursor:pointer; --pin:#126451; outline:none }
+.marker[data-group="1"] { --pin:#b6501d }
+.marker[data-group="2"] { --pin:#c78821 }
+.marker[data-group="3"] { --pin:#667d83 }
+.halo { fill:var(--pin); opacity:.21 }
+.point { fill:var(--pin); stroke:white; stroke-width:3 }
+.tag { fill:white; stroke:#ced9d1; filter:drop-shadow(0 2px 3px #183d3426) }
+.marker text { fill:#113f38; font-size:14px; font-weight:700 }
+.marker .pin-power { font-size:13px; font-weight:500; fill:#465e58 }
+.arrow { fill:none; stroke:#17624f; stroke-width:2; stroke-linecap:round; stroke-linejoin:round }
+.marker:hover .tag, .marker:focus .tag { stroke:#125c50; stroke-width:2 }
+.marker:focus-visible .tag { stroke:#1464c1; stroke-width:3 }
+.marker:hover .halo, .marker:focus .halo { opacity:.4 }
+article[id],.coverage li[id] { scroll-margin-block:16px }
+article:target,.coverage li:target { outline:3px solid #126451; outline-offset:3px }
+@media (max-width: 620px) {
+  .locator { width:clamp(78px,23vw,100px); left:8px; bottom:8px; border-width:2px }
+  .north { width:18px; right:10px; top:10px }
+  .marker .pin-power { display:none }
+  .marker .arrow { transform:translateX(-70px) }
+  .marker .tag { width:66px }
+  .marker rect:first-child { width:103px }
+}

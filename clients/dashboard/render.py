@@ -5,6 +5,7 @@ from hashlib import sha256
 from html import escape
 from pathlib import Path
 
+from clients.dashboard.site_map import site_map
 from services.calendar import MADRID
 
 
@@ -159,7 +160,7 @@ def card(row):
     note = previous_reading(status.get("previous"))
     if note:
         flags += "<p>" + note + "</p>"
-    return f"""<article data-group="{row["group"]}"><header><h2>{escape(row["site"])}</h2>
+    return f"""<article id="site-{escape(row["site"])}" tabindex="-1" data-group="{row["group"]}"><header><h2>{escape(row["site"])}</h2>
       <span>{label}</span></header>
       <p class="reading">{show(x.get("actual_mw"), " MW")} <small>{expected}</small></p>
       <p>{escape(message)} · {escape(status.get("status", ""))}</p>{flags}{reasons}
@@ -191,7 +192,7 @@ def coverage(overview):
         if row.get("pending_revision"):
             note = "Revision pending"
         details.append(
-            f"<li><b>{name}</b><span>{status}</span><b>{value}</b>"
+            f'<li id="coverage-{name}" tabindex="-1"><b>{name}</b><span>{status}</span><b>{value}</b>'
             + (f"<small>{note}</small>" if note else "")
             + "</li>"
         )
@@ -226,6 +227,7 @@ def snapshot(result):
     <div>Sites reporting<strong>{int(overview.get("reported", 0))} / {int(overview.get("expected", 0))}</strong></div>
     <div>Energy in fixture<strong>{show(energy[0]["energy_mwh"], " MWh") if energy else "—"}</strong></div>
     <div>Plants to review<strong>{sum(bool(r["warnings"]) for r in rows)}</strong></div></div>
+    {site_map(result.get("scope", []), overview, rows, show)}
     {coverage(overview)}
     <nav id="choose" aria-label="Filter investigations" hidden>
       <button value="all" aria-pressed="true">Show all</button>
