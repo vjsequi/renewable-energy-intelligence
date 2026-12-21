@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/bMIYBOCexVeyiTvWj50G+LpS0zbpTfjXos3QcsNCzM='; style-src 'sha256-McZhaAr/HjnqstfLoAJKjEsb8XOJwduvfz8UJcUVq/I='; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Solar operations · S01 simulation</title>
+  <style>* { box-sizing: border-box }
+:root { --ink:#143833; --quiet:#526b67; --line:#dbe4df; --sea:#087563; --paper:#f4f6f2 }
+body { margin:0; color:var(--ink); background:var(--paper); font:16px/1.45 system-ui,sans-serif; font-variant-numeric: tabular-nums }
+[hidden] { display:none !important }
+.wrap { margin:auto; width:min(1136px,92%) }
+header { background:#103c36; color:white }
+.brand,.heading,.row,.controls,#connection,#playback,.key { display:flex; align-items:center; gap:12px }
+.brand { min-height:70px }
+.brand b { font-size:1.55rem; letter-spacing:-.04em }
+.brand span { border-left:1px solid #ffffff47; padding-left:16px; margin-left:6px; color:#d5e8e2; font-size:.94rem }
+.brand small { margin-left:auto; background:#ffdf9a; color:#51390d; font-size:.7rem; font-weight:750; letter-spacing:.12em; padding:5px 10px; border-radius:5px }
+.heading,.row,.controls { justify-content:space-between }
+.heading { margin:32px 0 22px }
+h1,h2,h3,p { margin:0 }
+.eyebrow { font-size:.72rem; color:var(--sea); letter-spacing:.14em; font-weight:750 }
+h1 { font-size:clamp(2rem,4vw,2.7rem); letter-spacing:-.05em; line-height:1.2; margin-top:4px }
+h2 { font-size:1.21rem; letter-spacing:-.025em }
+h3 { font-size:1.03rem; margin:9px 0 6px; letter-spacing:-.01em }
+.clock { text-align:right }
+.clock time { font-size:1.85rem; font-weight:650; line-height:1.3; letter-spacing:-.04em }
+.clock p,.sub,footer,.card p,.metrics p,small { color:var(--quiet); font-size:.86rem }
+.controls,#playback { flex-wrap:wrap; gap:8px }
+#connection { margin-left:auto }
+button,select { color:var(--ink); background:#fff; font:600 .85rem system-ui; border:1px solid #c9d6d1; border-radius:8px; padding:0 12px; height:40px; cursor:pointer }
+button:hover,select:hover { background:#e5efeb }
+#play { background:var(--sea); color:#fff; min-width:78px; border-color:var(--sea) }
+#play:hover { background:#10594d }
+:focus-visible { outline:3px solid #1f7ca1; outline-offset:3px }
+#status { font-size:.81rem; font-weight:600; color:var(--quiet) }
+#status::before { content:""; display:inline-block; background:#d5880f; width:8px; height:8px; border-radius:50%; margin-right:7px }
+#status[data-status=current]::before { background:#098269 }
+#notice,.card #note { padding:12px 14px; border-radius:7px; color:#644216; background:#fff0d6; margin:18px 0 0 }
+.card #note { margin:6px 0 0; background:#eaf4ef; color:#165548 }
+.card #note[data-attention=true] { background:#fff2db; color:#744612 }
+.metrics,.card { border-radius:15px; border:1px solid var(--line); background:white; padding:24px }
+.metrics { display:grid; grid-template-columns:repeat(4,1fr); margin:20px 0; padding:22px 0 }
+.metrics div { padding:0 24px }
+.metrics div + div { border-left:1px solid var(--line) }
+.metrics strong { color:var(--ink); display:block; font-size:clamp(1.65rem,3vw,2.1rem); letter-spacing:-.04em; font-weight:650; margin:4px 0 }
+.metrics strong span { font-size:.95rem; font-weight:550; letter-spacing:-.01em }
+.metrics div:first-child strong { color:var(--sea) }
+.metrics small { display:block }
+.body { display:grid; grid-template-columns:minmax(0,1.7fr) minmax(0,1fr); gap:20px; align-items:start }
+.key { gap:20px; color:var(--quiet); font-size:.81rem; margin:8px 0 0 }
+.key span::before { content:""; display:inline-block; width:21px; border-top:3px solid var(--sea); vertical-align:middle; margin-right:8px }
+.key span+span::before { border-top:3px dashed #cb7712 }
+#plot { display:block; width:100%; height:245px; overflow:visible; margin:5px 0 }
+#plot text { font-size:11px; fill:var(--quiet) }
+.count { font-weight:650; color:#124f43; background:#e2f0e9; border-radius:50%; padding:3px 10px }
+.alert,.entry,details,.empty { border-top:1px solid var(--line); margin-top:16px; padding-top:16px }
+.badge { display:inline-block; font-size:.75rem; font-weight:700; color:#853714; background:#ffeadb; border-radius:5px; padding:4px 8px }
+.badge.pending { color:#6b490a; background:#fff0c1 }
+.badge.resolved,.badge.good { color:#145340; background:#e3f3ec }
+.alert p+p { margin-top:7px }
+.alert .progress { color:var(--ink); font-weight:650 }
+summary { color:var(--sea); cursor:pointer; font-size:.89rem; font-weight:650 }
+#formula { margin:12px 0 }
+table { border-collapse:collapse; width:100%; font-size:.83rem }
+th,td { text-align:right; padding:8px 0; border-top:1px solid var(--line) }
+th:first-child,td:first-child { text-align:left }
+.history { margin-top:20px }
+.entry { display:grid; grid-template-columns:80px 1fr auto; align-items:center; gap:8px; font-size:.9rem; margin-top:11px; padding-top:11px }
+footer { margin:24px 0 34px; font-size:.79rem; text-align:center }
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+@media(max-width:850px) {
+  .body { grid-template-columns:minmax(0,1fr) }
+  .metrics { grid-template-columns:repeat(2,1fr); gap:22px 0 }
+  .metrics div:nth-child(3) { border:0 }
+  .metrics div,.card { padding-inline:17px }
+  .card { padding-block:17px }
+  .heading { margin-top:22px }
+  .controls { gap:12px }
+  #connection { margin:0 }
+}
+@media(max-width:580px) {
+  .brand { min-height:58px }
+  .brand span { display:none }
+  .clock time { font-size:1.36rem }
+  .clock p,.eyebrow,.metrics small,.metrics p,.sub { font-size:.75rem }
+  .eyebrow { font-size:.64rem; letter-spacing:.05em }
+  #connection,#playback { justify-content:space-between; width:100%; gap:5px }
+  #playback select:first-of-type { min-width:0; flex:1; width:80px }
+  button,select { padding-inline:7px; font-size:.79rem; height:40px }
+  #play { min-width:64px }
+  .metrics { margin:12px 0; padding:14px 0; gap:16px 0 }
+  .metrics div { padding-inline:12px }
+  .metrics strong { font-size:1.48rem }
+  .metrics strong span { font-size:.8rem }
+  .entry { grid-template-columns:42px 1fr auto; font-size:.8rem }
+  .body { gap:12px }
+  .history { margin-top:12px }
+  .row { flex-wrap:wrap; gap:6px }
+  #plot { height:195px }
+}
+</style>
+</head>
+<body>
+  <header><div class="wrap brand">
+    <svg viewBox="0 0 42 38" width="38" height="36" aria-hidden="true">
+      <path d="M5 22a16 16 0 0 1 32 0Z" fill="#ffcc70"/>
+      <path d="M2 25h38M6 30h30M12 35h18" stroke="#92e6c6" stroke-width="2.6" stroke-linecap="round"/>
+    </svg>
+    <b>REI</b><span>Portfolio operations</span><small>SIMULATION</small>
+  </div></header>
+  <main class="wrap">
+    <div class="heading">
+      <div><p class="eyebrow">SOLAR OPERATIONS &nbsp; / &nbsp; 10 MW</p>
+        <h1>Plant S01</h1></div>
+      <div class="clock"><time id="clock">—</time><p>19 Dec 2026 · Madrid</p></div>
+    </div>
+    <section class="controls" aria-label="Simulation controls">
+      <div id="playback" hidden>
+        <button id="play" type="button">Pause</button>
+        <button id="next" type="button" aria-label="Next update">Next</button>
+        <select id="jump" aria-label="Jump to a moment">
+          <option value="">Jump to…</option>
+          <option>09:35 · Start</option><option>09:50 · Shortfall</option>
+          <option>10:05 · Frozen sensor</option><option>10:17 · Weather expires</option>
+          <option>10:21 · Weather returns</option><option>10:25 · Recovery</option>
+          <option>10:52 · Missing report</option><option>10:58 · Late report</option>
+        </select>
+        <select id="speed" aria-label="Replay speed"><option value="15">15×</option><option selected value="60">60×</option><option value="120">120×</option></select>
+      </div>
+      <div id="connection"><span id="status" role="status">Checking…</span>
+      <button id="network" type="button">Disconnect</button></div>
+    </section>
+    <p id="notice" role="alert" hidden></p>
+    <p id="changes" class="sr" aria-live="polite"></p>
+    <div id="view" hidden>
+      <div class="metrics">
+        <div><p>Actual power</p><strong id="actual"></strong><small id="slot"></small></div>
+        <div><p>Expected power</p><strong id="expected"></strong><small id="difference"></small></div>
+        <div><p>Solar radiation</p><strong id="sun"></strong><small id="weather"></small></div>
+        <div><p>Energy since 09:10</p><strong id="energy"></strong><small id="coverage"></small></div>
+      </div>
+      <div class="body">
+        <section class="card chart">
+          <div class="row"><h2>Generation</h2><span class="sub">5-minute averages</span></div>
+          <div class="key"><span>Actual</span><span>Expected</span></div>
+          <svg id="plot" role="img" aria-label="Actual and expected power by interval"></svg>
+          <p id="note"></p>
+          <details id="math"><summary>Calculation &amp; readings</summary>
+            <p id="formula"></p>
+            <table><thead><tr><th>End</th><th>Actual MW</th><th>Expected MW</th></tr></thead><tbody id="readings"></tbody></table>
+          </details>
+        </section>
+        <section class="card">
+          <div class="row"><h2>Investigations</h2><span class="count" id="count"></span></div>
+          <div id="warnings"></div>
+        </section>
+      </div>
+      <section class="card history">
+        <div class="row"><h2>Warning history</h2><span id="revised" class="sub"></span></div>
+        <div id="history"></div>
+      </section>
+    </div>
+    <footer>Fictional site and weather · Read-only exercise · No plant connection</footer>
+  </main>
+  <script type="module">const frames=[{"at":"2026-12-19T09:15:00+01:00","cause":"Generation received","late":null,"site":"S01","overview":{"status":"Complete","mw":4.1,"reported":1,"expected":1,"start":"2026-12-19T09:10:00+01:00","end":"2026-12-19T09:15:00+01:00","sites":[{"site":"S01","status":"Reported","mw":4.1,"pending_revision":false,"previous":null}],"previous":null,"missing":[],"processing":[],"delayed":[]},"energy":0.3416666666666667,"weather":{"measured":"2026-12-19T09:15:00+01:00","radiation":500.0,"status":"Current"},"expected":4.25,"rating":10.0,"factor":0.85,"warnings":[],"history":[],"trace":[{"end":"2026-12-19T09:15:00+01:00","mw":4.1,"expected":4.25}],"version":"02f7e12f7e42d7bbd953d19d4d35dd70bf4595b2b78cc96bd510774a9a7f16db"},{"at":"2026-12-19T09:20:00+01:00","cause":"Generation received","late":null,"site":"S01","overview":{"status":"Complete","mw":4.4,"reported":1,"expected":1,"start":"2026-12-19T09:15:00+01:00","end":"2026-12-19T09:20:00+01:00","sites":[{"site":"S01","status":"Reported","mw":4.4,"pending_revision":false,"previous":null}],"previous":null,"missing":[],"processing":[],"delayed":[]},"energy":0.7083333333333334,"weather":{"measured":"2026-12-19T09:20:00+01:00","radiation":540.0,"status":"Current"},"expected":4.59,"rating":10.0,"factor":0.85,"warnings":[],"history":[],"trace":[{"end":"2026-12-19T09:15:00+01:00","mw":4.1,"expected":4.25},{"end":"2026-12-19T09:20:00+01:00","mw":4.4,"expected":4.59}],"version":"f457c2953806209065adb9a035762cef3682028a6e31e52ed8e9546cd3c4906c"},{"at":"2026-12-19T09:25:00+01:00","cause":"Generation received","late":null,"site":"S01","overview":{"status":"Complete","mw":4.75,"reported":1,"expected":1,"start":"2026-12-19T09:20:00+01:00","end":"2026-12-19T09:25:00+01:00","sites":[{"site":"S01","status":"Reported","mw":4.75,"pending_revision":false,"previous":null}],"previous":null,"missing":[],"processing":[],"delayed":[]},"energy":1.1041666666666667,"weather":{"measured":"2026-12-19T09:25:00+01:00","radiation":570.0,"status":"Current"},"expected":4.845,"rating":10.0,"factor":0.85,"warnings":[],"history":[],"trace":[{"end":"2026-12-19T09:15:00+01:00","mw":4.1,"expected":4.25},{"end":"2026-12-19T09:20:00+01:00","mw":4.4,"expected":4.59},{"end":"2026-12-19T09:25:00+01:00","mw":4.75,"expected":4.845}],"version":"4e1a42c41b586f78dbbcb9ca22fed62b4b07076b8d62226c576579e57078a0d0"},{"at":"2026-12-19T09:30:00+01:00","cause":"Generation received","late":null,"site":"S01","overview":{"status":"Complete","mw":4.91,"reported":1,"expected":1,"start":"2026-12-19T09:25:00+01:00","end":"2026-12-19T09:30:00+01:00","sites":[{"site":"S01","status":"Reported","mw":4.91,"pending_revision":false,"previous":null}],"previous":null,"missing":[],"processing":[],"delayed":[]},"energy":1.5133333333333334,"weather":{"measured":"2026-12-19T09:30:00+01:00","radiation":590.0,"status":"Current"},"expected":5.015,"rating":10.0,"factor":0.85,"warnings":[],"history":[],"trace":[{"end":"2026-12-19T09:15:00+01:00","mw":4.1,"expected":4.25},{"end":"2026-12-19T09:20:00+01:00","mw":4.4,"expected":4.59},{"end":"2026-12-19T09:25:00+01:00","mw":4.75,"expected":4.845},{"end":"2026-12-19T09:30:00+01:00","mw":4.91,"expected":5.015}],"version":"f425522c1f3df00ab7285344353a6f2a243f5d5a37d83ee56924ec5da426cf7d"},{"at":"2026-12-19T09:35:00+01:00","cause":"Generation received","late":null,"site":"S01","overview":{"status":"Complete","mw":5.0,"reported":1,"expected":1,"start":"2026-12-19T09:30:00+01:00","end":"2026-12-19T09:35:00+01:00","sites":[{"site":"S01","status":"Reported","mw":5.0,"pending_revision":false,"previous":null}],"previous":null,"missing":[],"processing":[],"delayed":[]},"energy":1.93,"weather":{"measured":"2026-12-19T09:35:00+01:00","radiation":600.0,"status":"Current"},"expected":5.1,"rating":10.0,"factor":0.85,"warnings":[],"history":[],"trace":[{"end":"2026-12-19T09:15:00+01:00","mw":4.1,"expected":4.25},{"end":"2026-12-19T09:20:00+01:00","mw":4.4,"expected":4.59},{"end":"2026-12-19T09:25:00+01:00","mw":4.75,"expected":4.845},{"end":"2026-12-19T09:30:00+01:00","mw":4.91,"expected":5.015},{"end":"2026-12-19T09:35:00+01:00","mw":5.0,"expected":5.1}],"version":"da5b04325c1647acf2bbebe0bd6185d3a0321dd862eaa251a22b9e46444b073d"},{"at":"2026-12-19T09:40:00+01:00","cause":"Generation received","late":null,"site":"S01","overview":{"status":"Complete","mw":3.2,"reported":1,"expected":1,"start":"2026-12-19T09:35:00+01:00","end":"2026-12-19T09:40:00+01:00","sites":[{"site":"S01","status":"Reported","mw":3.2,"pending_revision":false,"previous":null}],"previous":null,"missing":[],"processing":[],"delayed":[]},"energy":2.1966666666666668,"weather":{"measured":"2026-12-19T09:40:00+01:00","radiation":600.0,"status":"Current"},"expected":5.1,"rating":10.0,"factor":0.85,"warnings":[],"history":[],"trace":[{"end":"2026-12-19T09:15:00+01:00","mw":4.1,"expected":4.25},{"end":"2026-12-19T09:20:00+01:00","mw":4.4,"expected":4.59},{"end":"2026-12-19T09:25:00+01:00","mw":4.75,"expected":4.845},{"end":"2026-12-19T09:30:00+01:00","mw":4.91,"expected":5.015},{"end":"2026-12-19T09:35:00+01:00","mw":5.0,"expected":5.1},{"end":"2026-12-19T09:40:00+01:00","mw":3.2,"expected":5.1}],"version":"68f1ea128725efcaab265027fe25d8af2e65b04c410168538c90be282abebc92"},{"at":"2026-12-19T09:45:00+01:00","cause":"Generation received","late":null,"site":"S01","overview":{"status":"Complete","mw":3.2,"reported":1,"expected":1,"start":"2026-12-19T09:40:00+01:00","end":"2026-12-19T09:45:00+01:00","sites":[{"site":"S01","status":"Reported","mw":3.2,"pending_revision":false,"previous":null}],"previous":null,"missing":[],"processing":[],"delayed":[]},"energy":2.4633333333333334,"weather":{"measured":"2026-12-19T09:45:00+01:00","radiation":640.0,"status":"Current"},"expected":5.44,"rating":10.0,"factor":0.85,"warnings":[],"history":[],"trace":[{"end":"2026-12-19T09:15:00+01:00","mw":4.1,"expected":4.25},{"end":"2026-12-19T09:20:00+01:00","mw":4.4,"expected":4.59},{"end":"2026-12-19T09:25:00+01:00","mw":4.75,"expected":4.845},{"end":"2026-12-19T09:30:00+01:00","mw":4.91,"expected":5.015},{"end":"2026-12-19T09:35:00+01:00","mw":5.0,"expected":5.1},{"end":"2026-12-19T09:40:00+01:00","mw":3.2,"expected":5.1},{"end":"2026-12-19T09:45:00+01:00","mw":3.2,"expected":5.44}],"version":"bd3169960b4b0ac9b50f8a54ccdc830bb427fb35f0f3987f942825721c29f84f"},{"at":"2026-12-19T09:50:00+01:00","cause":"Generation received","late":null,"site":"S01","overview":{"status":"Complete","mw":3.2,"reported":1,"expected":1,"start":"2026-12-19T09:45:00+01:00","end":"2026-12-19T09:50:00+01:00","sites":[{"site":"S01","status":"Reported","mw":3.2,"pending_revision":false,"previous":null}],"previous":null,"missing":[],"processing":[],"delayed":[]},"energy":2.73,"weather":{"measured":"2026-12-19T09:50:00+01:00","radiation":680.0,"status":"Current"},"expected":5.78,"rating":10.0,"factor":0.85,"warnings":[{"type":"shortfall","case_id":"shortfall/2026-12-19T09:50:00+01:00","progress":0,"duration_minutes":15,"state":"active","pending_since":null,"shortfall":0.4463667820069204,"last_shortfall_fraction":0.4463667820069204,"required":2,"below":0.1,"last_valid_assessment_at":"2026-12-19T09:50:00+01:00","next_assessment_at":"2026-12-19T09:55:00+01:00","reasons":[],"next_action":"Reassess on the next eligible reading","version":"v1"}],"history":[{"type":"shortfall","case_id":"shortfall/2026-12-19T09:50:00+01:00","state":"active","at":"2026-12-19T09:50:00+01:00"}],"trace":[{"end":"2026-12-19T09:15:00+01:00","mw":4.1,"expected":4.25},{"end":"2026-12-19T09:20:00+01:00","mw":4.4,"expected":4.59},{"end":"2026-12-19T09:25:00+01:00","mw":4.75,"expected":4.845},{"end":"2026-12-19T09:30:00+01:00","mw":4.91,"expected":5.015},{"end":"2026-12-19T09:35:00+01:00","mw":5.0,"expected":5.1},{"end":"2026-12-19T09:40:00+01:00","mw":3.2,"expected":5.1},{"end":"2026-12-19T09:45:00+01:00","mw":3.2,"expected":5.44},{"end":"2026-12-19T09:50:00+01:00","mw":3.2,"expected":5.78}],"version":"90d56c07d5f6cd54e6722180b0da30d3236586a3faf9db13499000d3be4ca2cb"},{"at":"2026-12-19T09:55:00+01:00","cause":"Generation received","late":null,"site":"S01","overview":{"status":"Complete","mw":3.2,"reported":1,"expected":1,"start":"2026-12-19T09:50:00+01:00","end":"2026-12-19T09:55:00+01:00","sites":[{"site":"S01","status":"Reported","mw":3.2,"pending_revision":false,"previous":null}],"previous":null,"missing":[],"processing":[],"delayed":[]},"energy":2.9966666666666666,"weather":{"measured":"2026-12-19T09:55:00+01:00","radiation":720.0,"status":"Current"},"expected":6.12,"rating":10.0,"factor":0.85,"warnings":[{"type":"shortfall","case_id":"shortfall/2026-12-19T09:50:00+01:00","progress":0,"duration_minutes":20,"state":"active","pending_since":null,"shortfall":0.477124183006536,"last_shortfall_fraction":0.477124183006536,"required":2,"below":0.1,"last_valid_assessment_at":"2026-12-19T09:55:00+01:00","next_assessment_at":"2026-12-19T10:00:00+01:00","reasons":[],"next_action":"Reassess on the next eligible reading","version":"v1"}],"history":[{"type":"shortfall","case_id":"shortfall/2026-12-19T09:50:00+01:00","state":"active","at":"2026-12-19T09:50:00+01:00"}],"trace":[{"end":"2026-12-19T09:15:00+01:00","mw":4.1,"expected":4.25},{"end":"2026-12-19T09:20:00+01:00","mw":4.4,"expected":4.59},{"end":"2026-12-19T09:25:00+01:00","mw":4.75,"expected":4.845},{"end":"2026-12-19T09:30:00+01:00","mw":4.91,"expected":5.015},{"end":"2026-12-19T09:35:00+01:00","mw":5.0,"expected":5.1},{"end":"2026-12-19T09:40:00+01:00","mw":3.2,"expected":5.1},{"end":"2026-12-19T09:45:00+01:00","mw":3.2,"expected":5.44},{"end":"2026-12-19T09:50:00+01:00","mw":3.2,"expected":5.78},{"end":"2026-12-19T09:55:00+01:00","mw":3.2,"expected":6.12}],"version":"d23eeba1f8cf100ffeed2707e79ebaf3ad6dd920418e95b667a688cc10cb679f"},{"at":"2026-12-19T10:00:00+01:00","cause":"Generation received","late":null,"site":"S01","overview":{"status":"Complete","mw":3.2,"reported":1,"expected":1,"start":"2026-12-19T09:55:00+01:00","end":"2026-12-19T10:00:00+01:00","sites":[{"site":"S01","status":"Reported","mw":3.2,"pending_revision":false,"previous":null}],"previous":null,"missing":[],"processing":[],"delayed":[]},"energy":3.263333333333333,"weather":{"measured":"2026-12-19T10:00:00+01:00","radiation":760.0,"status":"Current"},"expected":6.46,"rating":10.0,"factor":0.85,"warnings":[{"type":"shortfall","case_id":"shortfall/2026-12-19T09:50:00+01:00","progress":0,"duration_minutes":25,"state":"active","pending_since":null,"shortfall":0.5046439628482973,"last_shortfall_fraction":0.5046439628482973,"required":2,"below":0.1,"last_valid_assessment_at":"2026-12-19T10:00:00+01:00","next_assessment_at":"2026-12-19T10:05:00+01:00","reasons":[],"next_action":"Reassess on the next eligible reading","version":"v1"}],"history":[{"type":"shortfall","case_id":"shortfall/2026-12-19T09:50:00+01:00","state":"active","at":"2026-12-19T09:50:00+01:00"}],"trace":[{"end":"2026-12-19T09:15:00+01:00","mw":4.1,"expected":4.25},{"end":"2026-12-19T09:20:00+01:00","mw":4.4,"expected":4.59},{"end":"2026-12-19T09:25:00+01:00","mw":4.75,"expected":4.845},{"end":"2026-12-19T09:30:00+01:00","mw":4.91,"expected":5.015},{"end":"2026-12-19T09:35:00+01:00","mw":5.0,"expected":5.1},{"end":"2026-12-19T09:40:00+01:00","mw":3.2,"expected":5.1},{"end":"2026-12-19T09:45:00+01:00","mw":3.2,"expected":5.44},{"end":"2026-12-19T09:50:00+01:00","mw":3.2,"expected":5.78},{"end":"2026-12-19T09:55:00+01:00","mw":3.2,"expected":6.12},{"end":"2026-12-19T10:00:00+01:00","mw":3.2,"expected":6.46}],"version":"093d12aec4303b4dc5a336cde24941cdef363a3da10a12b76f2d7438b149edcc"},{"at":"2026-12-19T10:05:00+01:00","cause":"Generation received","late":null,"site":"S01","overview":{"status":"Complete","mw":3.2,"reported":1,"expected":1,"start":"2026-12-19T10:00:00+01:00","end":"2026-12-19T10:05:00+01:00","sites":[{"site":"S01","status":"Reported","mw":3.2,"pending_revision":false,"previous":null}],"previous":null,"missing":[],"processing":[],"delayed":[]},"energy":3.53,"weather":{"measured":"2026-12-19T10:02:00+01:00","radiation":800.0,"status":"Current"},"expected":6.8,"rating":10.0,"factor":0.85,"warnings":[{"type":"shortfall","case_id":"shortfall/2026-12-19T09:50:00+01:00","progress":0,"duration_minutes":30,"state":"active","pending_since":null,"shortfall":0.5294117647058824,"last_shortfall_fraction":0.5294117647058824,"required":2,"below":0.1,"last_valid_assessment_at":"2026-12-19T10:05:00+01:00","next_assessment_at":"2026-12-19T10:10:00+01:00","reasons":[],"next_action":"Reassess on the next eligible reading","version":"v1"},{"type":"frozen","case_id":"frozen/2026-12-19T10:05:00+01:00","progress":0,"duration_minutes":30,"state":"active","pending_since":null,"frozen_mw":3.2,"confidence":"standard","radiation_range":200.0,"required":1,"latest_mw":3.2,"last_valid_assessment_at":"2026-12-19T10:05:00+01:00","next_assessment_at":"2026-12-19T10:10:00+01:00","reasons":[],"next_action":"Reassess on the next eligible reading","version":"v1"}],"history":[{"type":"shortfall","case_id":"shortfall/2026-12-19T09:50:00+01:00","state":"active","at":"2026-12-19T09:50:00+01:00"},{"type":"frozen","case_id":"frozen/2026-12-19T10:05:00+01:00","state":"active","at":"2026-12-19T10:05:00+01:00"}],"trace":[{"end":"2026-12-19T09:15:00+01:00","mw":4.1,"expected":4.25},{"end":"2026-12-19T09:20:00+01:00","mw":4.4,"expected":4.59},{"end":"2026-12-19T09:25:00+01:00","mw":4.75,"expected":4.845},{"end":"2026-12-19T09:30:00+01:00","mw":4.91,"expected":5.015},{"end":"2026-12-19T09:35:00+01:00","mw":5.0,"expected":5.1},{"end":"2026-12-19T09:40:00+01:00","mw":3.2,"expected":5.1},{"end":"2026-12-19T09:45:00+01:00","mw":3.2,"expected":5.44},{"end":"2026-12-19T09:50:00+01:00","mw":3.2,"expected":5.78},{"end":"2026-12-19T09:55:00+01:00","mw":3.2,"expected":6.12},{"end":"2026-12-19T10:00:00+01:00","mw":3.2,"expected":6.46},{"end":"2026-12-19T10:05:00+01:00","mw":3.2,"expected":6.8}],"version":"5033435e583d3401ed540f847feb1d3c76b7e5a03ef19b8e240d148a5c690e61"},{"at":"2026-12-19T10:10:00+01:00","cause":"Generation received","late":null,"site":"S01","overview":{"status":"Complete","mw":4.624,"reported":1,"expected":1,"start":"2026-12-19T10:05:00+01:00","end":"2026-12-19T10:10:00+01:00","sites":[{"site":"S01","status":"Reported","mw":4.624,"pending_revision":false,"previous":null}],"previous":null,"missing":[],"processing":[],"delayed":[]},"energy":3.9153333333333333,"weather":{"measured":"2026-12-19T10:02:00+01:00","radiation":800.0,"status":"Current"},"expected":6.8,"rating":10.0,"factor":0.85,"warnings":[{"type":"shortfall","case_id":"shortfall/2026-12-19T09:50:00+01:00","progress":0,"duration_minutes":35,"state":"active","pending_since":null,"shortfall":0.32,"last_shortfall_fraction":0.32,"required":2,"below":0.1,"last_valid_assessment_at":"2026-12-19T10:10:00+01:00","next_assessment_at":"2026-12-19T10:15:00+01:00","reasons":[],"next_action":"Reassess on the next eligible reading","version":"v1"}],"history":[{"type":"shortfall","case_id":"shortfall/2026-12-19T09:50:00+01:00","state":"active","at":"2026-12-19T09:50:00+01:00"},{"type":"frozen","case_id":"frozen/2026-12-19T10:05:00+01:00","state":"active","at":"2026-12-19T10:05:00+01:00"},{"type":"frozen","case_id":"frozen/2026-12-19T10:05:00+01:00","state":"resolved","at":"2026-12-19T10:10:00+01:00"}],"trace":[{"end":"2026-12-19T09:15:00+01:00","mw":4.1,"expected":4.25},{"end":"2026-12-19T09:20:00+01:00","mw":4.4,"expected":4.59},{"end":"2026-12-19T09:25:00+01:00","mw":4.75,"expected":4.845},{"end":"2026-12-19T09:30:00+01:00","mw":4.91,"expected":5.015},{"end":"2026-12-19T09:35:00+01:00","mw":5.0,"expected":5.1},{"end":"2026-12-19T09:40:00+01:00","mw":3.2,"expected":5.1},{"end":"2026-12-19T09:45:00+01:00","mw":3.2,"expected":5.44},{"end":"2026-12-19T09:50:00+01:00","mw":3.2,"expected":5.78},{"end":"2026-12-19T09:55:00+01:00","mw":3.2,"expected":6.12},{"end":"2026-12-19T10:00:00+01:00","mw":3.2,"expected":6.46},{"end":"2026-12-19T10:05:00+01:00","mw":3.2,"expected":6.8},{"end":"2026-12-19T10:10:00+01:00","mw":4.624,"expected":6.8}],"version":"63619571289995b41f72182a30983b04ae060fd2a9b5949b06ba36d08af1be9b"},{"at":"2026-12-19T10:15:00+01:00","cause":"Generation received","late":null,"site":"S01","overview":{"status":"Complete","mw":6.2,"reported":1,"expected":1,"start":"2026-12-19T10:10:00+01:00","end":"2026-12-19T10:15:00+01:00","sites":[{"site":"S01","status":"Reported","mw":6.2,"pending_revision":false,"previous":null}],"previous":null,"missing":[],"processing":[],"delayed":[]},"energy":4.432,"weather":{"measured":"2026-12-19T10:02:00+01:00","radiation":800.0,"status":"Current"},"expected":6.8,"rating":10.0,"factor":0.85,"warnings":[{"type":"shortfall","case_id":"shortfall/2026-12-19T09:50:00+01:00","progress":1,"duration_minutes":40,"state":"active","pending_since":null,"shortfall":0.08823529411764706,"last_shortfall_fraction":0.08823529411764706,"required":2,"below":0.1,"last_valid_assessment_at":"2026-12-19T10:15:00+01:00","next_assessment_at":"2026-12-19T10:20:00+01:00","reasons":[],"next_action":"Reassess on the next eligible reading","version":"v1"}],"history":[{"type":"shortfall","case_id":"shortfall/2026-12-19T09:50:00+01:00","state":"active","at":"2026-12-19T09:50:00+01:00"},{"type":"frozen","case_id":"frozen/2026-12-19T10:05:00+01:00","state":"active","at":"2026-12-19T10:05:00+01:00"},{"type":"frozen","case_id":"frozen/2026-12-19T10:05:00+01:00","state":"resolved","at":"2026-12-19T10:10:00+01:00"}],"trace":[{"end":"2026-12-19T09:15:00+01:00","mw":4.1,"expected":4.25},{"end":"2026-12-19T09:20:00+01:00","mw":4.4,"expected":4.59},{"end":"2026-12-19T09:25:00+01:00","mw":4.75,"expected":4.845},{"end":"2026-12-19T09:30:00+01:00","mw":4.91,"expected":5.015},{"end":"2026-12-19T09:35:00+01:00","mw":5.0,"expected":5.1},{"end":"2026-12-19T09:40:00+01:00","mw":3.2,"expected":5.1},{"end":"2026-12-19T09:45:00+01:00","mw":3.2,"expected":5.44},{"end":"2026-12-19T09:50:00+01:00","mw":3.2,"expected":5.78},{"end":"2026-12-19T09:55:00+01:00","mw":3.2,"expected":6.12},{"end":"2026-12-19T10:00:00+01:00","mw":3.2,"expected":6.46},{"end":"2026-12-19T10:05:00+01:00","mw":3.2,"expected":6.8},{"end":"2026-12-19T10:10:00+01:00","mw":4.624,"expected":6.8},{"end":"2026-12-19T10:15:00+01:00","mw":6.2,"expected":6.8}],"version":"5b27dcd831d6941a6144adae122bef63b05bd3a64a4f91f35e853f3f8e972d98"},{"at":"2026-12-19T10:17:00.000001+01:00","cause":"Weather expired","late":null,"site":"S01","overview":{"status":"Complete","mw":6.2,"reported":1,"expected":1,"start":"2026-12-19T10:10:00+01:00","end":"2026-12-19T10:15:00+01:00","sites":[{"site":"S01","status":"Reported","mw":6.2,"pending_revision":false,"previous":null}],"previous":null,"missing":[],"processing":[],"delayed":[]},"energy":4.432,"weather":{"measured":"2026-12-19T10:02:00+01:00","radiation":800.0,"status":"Outdated"},"expected":null,"rating":10.0,"factor":0.85,"warnings":[{"type":"shortfall","case_id":"shortfall/2026-12-19T09:50:00+01:00","progress":0,"duration_minutes":40,"state":"pending","pending_since":"2026-12-19T10:17:00.000001+01:00","shortfall":null,"last_shortfall_fraction":0.08823529411764706,"required":2,"below":0.1,"last_valid_assessment_at":"2026-12-19T10:15:00+01:00","next_assessment_at":null,"reasons":["outdated"],"next_action":"Wait for current radiation","version":"v1"}],"history":[{"type":"shortfall","case_id":"shortfall/2026-12-19T09:50:00+01:00","state":"active","at":"2026-12-19T09:50:00+01:00"},{"type":"frozen","case_id":"frozen/2026-12-19T10:05:00+01:00","state":"active","at":"2026-12-19T10:05:00+01:00"},{"type":"frozen","case_id":"frozen/2026-12-19T10:05:00+01:00","state":"resolved","at":"2026-12-19T10:10:00+01:00"},{"type":"shortfall","case_id":"shortfall/2026-12-19T09:50:00+01:00","state":"pending","at":"2026-12-19T10:17:00.000001+01:00"}],"trace":[{"end":"2026-12-19T09:15:00+01:00","mw":4.1,"expected":4.25},{"end":"2026-12-19T09:20:00+01:00","mw":4.4,"expected":4.59},{"end":"2026-12-19T09:25:00+01:00","mw":4.75,"expected":4.845},{"end":"2026-12-19T09:30:00+01:00","mw":4.91,"expected":5.015},{"end":"2026-12-19T09:35:00+01:00","mw":5.0,"expected":5.1},{"end":"2026-12-19T09:40:00+01:00","mw":3.2,"expected":5.1},{"end":"2026-12-19T09:45:00+01:00","mw":3.2,"expected":5.44},{"end":"2026-12-19T09:50:00+01:00","mw":3.2,"expected":5.78},{"end":"2026-12-19T09:55:00+01:00","mw":3.2,"expected":6.12},{"end":"2026-12-19T10:00:00+01:00","mw":3.2,"expected":6.46},{"end":"2026-12-19T10:05:00+01:00","mw":3.2,"expected":6.8},{"end":"2026-12-19T10:10:00+01:00","mw":4.624,"expected":6.8},{"end":"2026-12-19T10:15:00+01:00","mw":6.2,"expected":6.8}],"version":"dd3bf1ee056c8395bce7b8fbdf34d1588fdef947a9921263461d6efc68ba756b"},{"at":"2026-12-19T10:20:00+01:00","cause":"Generation received","late":null,"site":"S01","overview":{"status":"Complete","mw":6.2,"reported":1,"expected":1,"start":"2026-12-19T10:15:00+01:00","end":"2026-12-19T10:20:00+01:00","sites":[{"site":"S01","status":"Reported","mw":6.2,"pending_revision":false,"previous":null}],"previous":null,"missing":[],"processing":[],"delayed":[]},"energy":4.948666666666667,"weather":{"measured":"2026-12-19T10:02:00+01:00","radiation":800.0,"status":"Outdated"},"expected":null,"rating":10.0,"factor":0.85,"warnings":[{"type":"shortfall","case_id":"shortfall/2026-12-19T09:50:00+01:00","progress":0,"duration_minutes":40,"state":"pending","pending_since":"2026-12-19T10:17:00.000001+01:00","shortfall":null,"last_shortfall_fraction":0.08823529411764706,"required":2,"below":0.1,"last_valid_assessment_at":"2026-12-19T10:15:00+01:00","next_assessment_at":null,"reasons":["outdated"],"next_action":"Wait for current radiation","version":"v1"}],"history":[{"type":"shortfall","case_id":"shortfall/2026-12-19T09:50:00+01:00","state":"active","at":"2026-12-19T09:50:00+01:00"},{"type":"frozen","case_id":"frozen/2026-12-19T10:05:00+01:00","state":"active","at":"2026-12-19T10:05:00+01:00"},{"type":"frozen","case_id":"frozen/2026-12-19T10:05:00+01:00","state":"resolved","at":"2026-12-19T10:10:00+01:00"},{"type":"shortfall","case_id":"shortfall/2026-12-19T09:50:00+01:00","state":"pending","at":"2026-12-19T10:17:00.000001+01:00"}],"trace":[{"end":"2026-12-19T09:15:00+01:00","mw":4.1,"expected":4.25},{"end":"2026-12-19T09:20:00+01:00","mw":4.4,"expected":4.59},{"end":"2026-12-19T09:25:00+01:00","mw":4.75,"expected":4.845},{"end":"2026-12-19T09:30:00+01:00","mw":4.91,"expected":5.015},{"end":"2026-12-19T09:35:00+01:00","mw":5.0,"expected":5.1},{"end":"2026-12-19T09:40:00+01:00","mw":3.2,"expected":5.1},{"end":"2026-12-19T09:45:00+01:00","mw":3.2,"expected":5.44},{"end":"2026-12-19T09:50:00+01:00","mw":3.2,"expected":5.78},{"end":"2026-12-19T09:55:00+01:00","mw":3.2,"expected":6.12},{"end":"2026-12-19T10:00:00+01:00","mw":3.2,"expected":6.46},{"end":"2026-12-19T10:05:00+01:00","mw":3.2,"expected":6.8},{"end":"2026-12-19T10:10:00+01:00","mw":4.624,"expected":6.8},{"end":"2026-12-19T10:15:00+01:00","mw":6.2,"expected":6.8},{"end":"2026-12-19T10:20:00+01:00","mw":6.2,"expected":null}],"version":"d4f25588ab937db5b6e9f0b62d74d042084bfbfab5efb647071488a7ec921092"},{"at":"2026-12-19T10:21:00+01:00","cause":"Weather restored","late":null,"site":"S01","overview":{"status":"Complete","mw":6.2,"reported":1,"expected":1,"start":"2026-12-19T10:15:00+01:00","end":"2026-12-19T10:20:00+01:00","sites":[{"site":"S01","status":"Reported","mw":6.2,"pending_revision":false,"previous":null}],"previous":null,"missing":[],"processing":[],"delayed":[]},"energy":4.948666666666667,"weather":{"measured":"2026-12-19T10:19:00+01:00","radiation":800.0,"status":"Current"},"expected":6.8,"rating":10.0,"factor":0.85,"warnings":[{"type":"shortfall","case_id":"shortfall/2026-12-19T09:50:00+01:00","progress":1,"duration_minutes":40,"state":"pending","pending_since":"2026-12-19T10:17:00.000001+01:00","shortfall":0.08823529411764706,"last_shortfall_fraction":0.08823529411764706,"required":2,"below":0.1,"last_valid_assessment_at":"2026-12-19T10:21:00+01:00","next_assessment_at":"2026-12-19T10:25:00+01:00","reasons":[],"next_action":"Reassess on the next eligible reading","version":"v1"}],"history":[{"type":"shortfall","case_id":"shortfall/2026-12-19T09:50:00+01:00","state":"active","at":"2026-12-19T09:50:00+01:00"},{"type":"frozen","case_id":"frozen/2026-12-19T10:05:00+01:00","state":"active","at":"2026-12-19T10:05:00+01:00"},{"type":"frozen","case_id":"frozen/2026-12-19T10:05:00+01:00","state":"resolved","at":"2026-12-19T10:10:00+01:00"},{"type":"shortfall","case_id":"shortfall/2026-12-19T09:50:00+01:00","state":"pending","at":"2026-12-19T10:17:00.000001+01:00"}],"trace":[{"end":"2026-12-19T09:15:00+01:00","mw":4.1,"expected":4.25},{"end":"2026-12-19T09:20:00+01:00","mw":4.4,"expected":4.59},{"end":"2026-12-19T09:25:00+01:00","mw":4.75,"expected":4.845},{"end":"2026-12-19T09:30:00+01:00","mw":4.91,"expected":5.015},{"end":"2026-12-19T09:35:00+01:00","mw":5.0,"expected":5.1},{"end":"2026-12-19T09:40:00+01:00","mw":3.2,"expected":5.1},{"end":"2026-12-19T09:45:00+01:00","mw":3.2,"expected":5.44},{"end":"2026-12-19T09:50:00+01:00","mw":3.2,"expected":5.78},{"end":"2026-12-19T09:55:00+01:00","mw":3.2,"expected":6.12},{"end":"2026-12-19T10:00:00+01:00","mw":3.2,"expected":6.46},{"end":"2026-12-19T10:05:00+01:00","mw":3.2,"expected":6.8},{"end":"2026-12-19T10:10:00+01:00","mw":4.624,"expected":6.8},{"end":"2026-12-19T10:15:00+01:00","mw":6.2,"expected":6.8},{"end":"2026-12-19T10:20:00+01:00","mw":6.2,"expected":6.8}],"version":"31951f88048bdadd5d24c2036d3d2c0149024abe48faa5d7d7b9896c41a8384c"},{"at":"2026-12-19T10:25:00+01:00","cause":"Generation received","late":null,"site":"S01","overview":{"status":"Complete","mw":6.2,"reported":1,"expected":1,"start":"2026-12-19T10:20:00+01:00","end":"2026-12-19T10:25:00+01:00","sites":[{"site":"S01","status":"Reported","mw":6.2,"pending_revision":false,"previous":null}],"previous":null,"missing":[],"processing":[],"delayed":[]},"energy":5.465333333333334,"weather":{"measured":"2026-12-19T10:25:00+01:00","radiation":800.0,"status":"Current"},"expected":6.8,"rating":10.0,"factor":0.85,"warnings":[],"history":[{"type":"shortfall","case_id":"shortfall/2026-12-19T09:50:00+01:00","state":"active","at":"2026-12-19T09:50:00+01:00"},{"type":"frozen","case_id":"frozen/2026-12-19T10:05:00+01:00","state":"active","at":"2026-12-19T10:05:00+01:00"},{"type":"frozen","case_id":"frozen/2026-12-19T10:05:00+01:00","state":"resolved","at":"2026-12-19T10:10:00+01:00"},{"type":"shortfall","case_id":"shortfall/2026-12-19T09:50:00+01:00","state":"pending","at":"2026-12-19T10:17:00.000001+01:00"},{"type":"shortfall","case_id":"shortfall/2026-12-19T09:50:00+01:00","state":"resolved","at":"2026-12-19T10:25:00+01:00"}],"trace":[{"end":"2026-12-19T09:15:00+01:00","mw":4.1,"expected":4.25},{"end":"2026-12-19T09:20:00+01:00","mw":4.4,"expected":4.59},{"end":"2026-12-19T09:25:00+01:00","mw":4.75,"expected":4.845},{"end":"2026-12-19T09:30:00+01:00","mw":4.91,"expected":5.015},{"end":"2026-12-19T09:35:00+01:00","mw":5.0,"expected":5.1},{"end":"2026-12-19T09:40:00+01:00","mw":3.2,"expected":5.1},{"end":"2026-12-19T09:45:00+01:00","mw":3.2,"expected":5.44},{"end":"2026-12-19T09:50:00+01:00","mw":3.2,"expected":5.78},{"end":"2026-12-19T09:55:00+01:00","mw":3.2,"expected":6.12},{"end":"2026-12-19T10:00:00+01:00","mw":3.2,"expected":6.46},{"end":"2026-12-19T10:05:00+01:00","mw":3.2,"expected":6.8},{"end":"2026-12-19T10:10:00+01:00","mw":4.624,"expected":6.8},{"end":"2026-12-19T10:15:00+01:00","mw":6.2,"expected":6.8},{"end":"2026-12-19T10:20:00+01:00","mw":6.2,"expected":6.8},{"end":"2026-12-19T10:25:00+01:00","mw":6.2,"expected":6.8}],"version":"9c1980bd6436ecf591dd0a1919e00d1e22eff161b5f4d246c8d7040c3246abf3"},{"at":"2026-12-19T10:30:00+01:00","cause":"Generation received","late":null,"site":"S01","overview":{"status":"Complete","mw":4.9,"reported":1,"expected":1,"start":"2026-12-19T10:25:00+01:00","end":"2026-12-19T10:30:00+01:00","sites":[{"site":"S01","status":"Reported","mw":4.9,"pending_revision":false,"previous":null}],"previous":null,"missing":[],"processing":[],"delayed":[]},"energy":5.873666666666667,"weather":{"measured":"2026-12-19T10:30:00+01:00","radiation":800.0,"status":"Current"},"expected":6.8,"rating":10.0,"factor":0.85,"warnings":[],"history":[{"type":"shortfall","case_id":"shortfall/2026-12-19T09:50:00+01:00","state":"active","at":"2026-12-19T09:50:00+01:00"},{"type":"frozen","case_id":"frozen/2026-12-19T10:05:00+01:00","state":"active","at":"2026-12-19T10:05:00+01:00"},{"type":"frozen","case_id":"frozen/2026-12-19T10:05:00+01:00","state":"resolved","at":"2026-12-19T10:10:00+01:00"},{"type":"shortfall","case_id":"shortfall/2026-12-19T09:50:00+01:00","state":"pending","at":"2026-12-19T10:17:00.000001+01:00"},{"type":"shortfall","case_id":"shortfall/2026-12-19T09:50:00+01:00","state":"resolved","at":"2026-12-19T10:25:00+01:00"}],"trace":[{"end":"2026-12-19T09:15:00+01:00","mw":4.1,"expected":4.25},{"end":"2026-12-19T09:20:00+01:00","mw":4.4,"expected":4.59},{"end":"2026-12-19T09:25:00+01:00","mw":4.75,"expected":4.845},{"end":"2026-12-19T09:30:00+01:00","mw":4.91,"expected":5.015},{"end":"2026-12-19T09:35:00+01:00","mw":5.0,"expected":5.1},{"end":"2026-12-19T09:40:00+01:00","mw":3.2,"expected":5.1},{"end":"2026-12-19T09:45:00+01:00","mw":3.2,"expected":5.44},{"end":"2026-12-19T09:50:00+01:00","mw":3.2,"expected":5.78},{"end":"2026-12-19T09:55:00+01:00","mw":3.2,"expected":6.12},{"end":"2026-12-19T10:00:00+01:00","mw":3.2,"expected":6.46},{"end":"2026-12-19T10:05:00+01:00","mw":3.2,"expected":6.8},{"end":"2026-12-19T10:10:00+01:00","mw":4.624,"expected":6.8},{"end":"2026-12-19T10:15:00+01:00","mw":6.2,"expected":6.8},{"end":"2026-12-19T10:20:00+01:00","mw":6.2,"expected":6.8},{"end":"2026-12-19T10:25:00+01:00","mw":6.2,"expected":6.8},{"end":"2026-12-19T10:30:00+01:00","mw":4.9,"expected":6.8}],"version":"defbda2487bb788e4a396e6a4fce98c79fbf635f385ceb1fc529cef971e9d98a"},{"at":"2026-12-19T10:35:00+01:00","cause":"Generation received","late":null,"site":"S01","overview":{"status":"Complete","mw":4.4,"reported":1,"expected":1,"start":"2026-12-19T10:30:00+01:00","end":"2026-12-19T10:35:00+01:00","sites":[{"site":"S01","status":"Reported","mw":4.4,"pending_revision":false,"previous":null}],"previous":null,"missing":[],"processing":[],"delayed":[]},"energy":6.240333333333333,"weather":{"measured":"2026-12-19T10:35:00+01:00","radiation":800.0,"status":"Current"},"expected":6.8,"rating":10.0,"factor":0.85,"warnings":[],"history":[{"type":"shortfall","case_id":"shortfall/2026-12-19T09:50:00+01:00","state":"active","at":"2026-12-19T09:50:00+01:00"},{"type":"frozen","case_id":"frozen/2026-12-19T10:05:00+01:00","state":"active","at":"2026-12-19T10:05:00+01:00"},{"type":"frozen","case_id":"frozen/2026-12-19T10:05:00+01:00","state":"resolved","at":"2026-12-19T10:10:00+01:00"},{"type":"shortfall","case_id":"shortfall/2026-12-19T09:50:00+01:00","state":"pending","at":"2026-12-19T10:17:00.000001+01:00"},{"type":"shortfall","case_id":"shortfall/2026-12-19T09:50:00+01:00","state":"resolved","at":"2026-12-19T10:25:00+01:00"}],"trace":[{"end":"2026-12-19T09:15:00+01:00","mw":4.1,"expected":4.25},{"end":"2026-12-19T09:20:00+01:00","mw":4.4,"expected":4.59},{"end":"2026-12-19T09:25:00+01:00","mw":4.75,"expected":4.845},{"end":"2026-12-19T09:30:00+01:00","mw":4.91,"expected":5.015},{"end":"2026-12-19T09:35:00+01:00","mw":5.0,"expected":5.1},{"end":"2026-12-19T09:40:00+01:00","mw":3.2,"expected":5.1},{"end":"2026-12-19T09:45:00+01:00","mw":3.2,"expected":5.44},{"end":"2026-12-19T09:50:00+01:00","mw":3.2,"expected":5.78},{"end":"2026-12-19T09:55:00+01:00","mw":3.2,"expected":6.12},{"end":"2026-12-19T10:00:00+01:00","mw":3.2,"expected":6.46},{"end":"2026-12-19T10:05:00+01:00","mw":3.2,"expected":6.8},{"end":"2026-12-19T10:10:00+01:00","mw":4.624,"expected":6.8},{"end":"2026-12-19T10:15:00+01:00","mw":6.2,"expected":6.8},{"end":"2026-12-19T10:20:00+01:00","mw":6.2,"expected":6.8},{"end":"2026-12-19T10:25:00+01:00","mw":6.2,"expected":6.8},{"end":"2026-12-19T10:30:00+01:00","mw":4.9,"expected":6.8},{"end":"2026-12-19T10:35:00+01:00","mw":4.4,"expected":6.8}],"version":"a9fb13b5671199bddfd8107668f4560802c71f945af597b70a162c9414d9e35f"},{"at":"2026-12-19T10:40:00+01:00","cause":"Generation received","late":null,"site":"S01","overview":{"status":"Complete","mw":4.624,"reported":1,"expected":1,"start":"2026-12-19T10:35:00+01:00","end":"2026-12-19T10:40:00+01:00","sites":[{"site":"S01","status":"Reported","mw":4.624,"pending_revision":false,"previous":null}],"previous":null,"missing":[],"processing":[],"delayed":[]},"energy":6.625666666666667,"weather":{"measured":"2026-12-19T10:40:00+01:00","radiation":800.0,"status":"Current"},"expected":6.8,"rating":10.0,"factor":0.85,"warnings":[{"type":"shortfall","case_id":"shortfall/2026-12-19T10:40:00+01:00","progress":0,"duration_minutes":15,"state":"active","pending_since":null,"shortfall":0.32,"last_shortfall_fraction":0.32,"required":2,"below":0.1,"last_valid_assessment_at":"2026-12-19T10:40:00+01:00","next_assessment_at":"2026-12-19T10:45:00+01:00","reasons":[],"next_action":"Reassess on the next eligible reading","version":"v1"}],"history":[{"type":"shortfall","case_id":"shortfall/2026-12-19T09:50:00+01:00","state":"active","at":"2026-12-19T09:50:00+01:00"},{"type":"frozen","case_id":"frozen/2026-12-19T10:05:00+01:00","state":"active","at":"2026-12-19T10:05:00+01:00"},{"type":"frozen","case_id":"frozen/2026-12-19T10:05:00+01:00","state":"resolved","at":"2026-12-19T10:10:00+01:00"},{"type":"shortfall","case_id":"shortfall/2026-12-19T09:50:00+01:00","state":"pending","at":"2026-12-19T10:17:00.000001+01:00"},{"type":"shortfall","case_id":"shortfall/2026-12-19T09:50:00+01:00","state":"resolved","at":"2026-12-19T10:25:00+01:00"},{"type":"shortfall","case_id":"shortfall/2026-12-19T10:40:00+01:00","state":"active","at":"2026-12-19T10:40:00+01:00"}],"trace":[{"end":"2026-12-19T09:15:00+01:00","mw":4.1,"expected":4.25},{"end":"2026-12-19T09:20:00+01:00","mw":4.4,"expected":4.59},{"end":"2026-12-19T09:25:00+01:00","mw":4.75,"expected":4.845},{"end":"2026-12-19T09:30:00+01:00","mw":4.91,"expected":5.015},{"end":"2026-12-19T09:35:00+01:00","mw":5.0,"expected":5.1},{"end":"2026-12-19T09:40:00+01:00","mw":3.2,"expected":5.1},{"end":"2026-12-19T09:45:00+01:00","mw":3.2,"expected":5.44},{"end":"2026-12-19T09:50:00+01:00","mw":3.2,"expected":5.78},{"end":"2026-12-19T09:55:00+01:00","mw":3.2,"expected":6.12},{"end":"2026-12-19T10:00:00+01:00","mw":3.2,"expected":6.46},{"end":"2026-12-19T10:05:00+01:00","mw":3.2,"expected":6.8},{"end":"2026-12-19T10:10:00+01:00","mw":4.624,"expected":6.8},{"end":"2026-12-19T10:15:00+01:00","mw":6.2,"expected":6.8},{"end":"2026-12-19T10:20:00+01:00","mw":6.2,"expected":6.8},{"end":"2026-12-19T10:25:00+01:00","mw":6.2,"expected":6.8},{"end":"2026-12-19T10:30:00+01:00","mw":4.9,"expected":6.8},{"end":"2026-12-19T10:35:00+01:00","mw":4.4,"expected":6.8},{"end":"2026-12-19T10:40:00+01:00","mw":4.624,"expected":6.8}],"version":"7fd7e4bbed19b992e6fa0b8f2796ea5fbde232befd548067fe73d733cb710362"},{"at":"2026-12-19T10:45:00+01:00","cause":"Generation received","late":null,"site":"S01","overview":{"status":"Complete","mw":6.2,"reported":1,"expected":1,"start":"2026-12-19T10:40:00+01:00","end":"2026-12-19T10:45:00+01:00","sites":[{"site":"S01","status":"Reported","mw":6.2,"pending_revision":false,"previous":null}],"previous":null,"missing":[],"processing":[],"delayed":[]},"energy":7.142333333333333,"weather":{"measured":"2026-12-19T10:45:00+01:00","radiation":800.0,"status":"Current"},"expected":6.8,"rating":10.0,"factor":0.85,"warnings":[{"type":"shortfall","case_id":"shortfall/2026-12-19T10:40:00+01:00","progress":1,"duration_minutes":20,"state":"active","pending_since":null,"shortfall":0.08823529411764706,"last_shortfall_fraction":0.08823529411764706,"required":2,"below":0.1,"last_valid_assessment_at":"2026-12-19T10:45:00+01:00","next_assessment_at":"2026-12-19T10:50:00+01:00","reasons":[],"next_action":"Reassess on the next eligible reading","version":"v1"}],"history":[{"type":"shortfall","case_id":"shortfall/2026-12-19T09:50:00+01:00","state":"active","at":"2026-12-19T09:50:00+01:00"},{"type":"frozen","case_id":"frozen/2026-12-19T10:05:00+01:00","state":"active","at":"2026-12-19T10:05:00+01:00"},{"type":"frozen","case_id":"frozen/2026-12-19T10:05:00+01:00","state":"resolved","at":"2026-12-19T10:10:00+01:00"},{"type":"shortfall","case_id":"shortfall/2026-12-19T09:50:00+01:00","state":"pending","at":"2026-12-19T10:17:00.000001+01:00"},{"type":"shortfall","case_id":"shortfall/2026-12-19T09:50:00+01:00","state":"resolved","at":"2026-12-19T10:25:00+01:00"},{"type":"shortfall","case_id":"shortfall/2026-12-19T10:40:00+01:00","state":"active","at":"2026-12-19T10:40:00+01:00"}],"trace":[{"end":"2026-12-19T09:15:00+01:00","mw":4.1,"expected":4.25},{"end":"2026-12-19T09:20:00+01:00","mw":4.4,"expected":4.59},{"end":"2026-12-19T09:25:00+01:00","mw":4.75,"expected":4.845},{"end":"2026-12-19T09:30:00+01:00","mw":4.91,"expected":5.015},{"end":"2026-12-19T09:35:00+01:00","mw":5.0,"expected":5.1},{"end":"2026-12-19T09:40:00+01:00","mw":3.2,"expected":5.1},{"end":"2026-12-19T09:45:00+01:00","mw":3.2,"expected":5.44},{"end":"2026-12-19T09:50:00+01:00","mw":3.2,"expected":5.78},{"end":"2026-12-19T09:55:00+01:00","mw":3.2,"expected":6.12},{"end":"2026-12-19T10:00:00+01:00","mw":3.2,"expected":6.46},{"end":"2026-12-19T10:05:00+01:00","mw":3.2,"expected":6.8},{"end":"2026-12-19T10:10:00+01:00","mw":4.624,"expected":6.8},{"end":"2026-12-19T10:15:00+01:00","mw":6.2,"expected":6.8},{"end":"2026-12-19T10:20:00+01:00","mw":6.2,"expected":6.8},{"end":"2026-12-19T10:25:00+01:00","mw":6.2,"expected":6.8},{"end":"2026-12-19T10:30:00+01:00","mw":4.9,"expected":6.8},{"end":"2026-12-19T10:35:00+01:00","mw":4.4,"expected":6.8},{"end":"2026-12-19T10:40:00+01:00","mw":4.624,"expected":6.8},{"end":"2026-12-19T10:45:00+01:00","mw":6.2,"expected":6.8}],"version":"ce52645a4f0f7e5405861205c9eff90395ca83cb175056271279ccaa79f56027"},{"at":"2026-12-19T10:50:00+01:00","cause":"Report due","late":null,"site":"S01","overview":{"status":"Awaiting report","mw":null,"reported":0,"expected":1,"start":"2026-12-19T10:45:00+01:00","end":"2026-12-19T10:50:00+01:00","sites":[{"site":"S01","status":"Awaiting report","mw":null,"pending_revision":false,"previous":null}],"previous":null,"missing":[],"processing":[],"delayed":[]},"energy":7.142333333333333,"weather":{"measured":"2026-12-19T10:50:00+01:00","radiation":800.0,"status":"Current"},"expected":null,"rating":10.0,"factor":0.85,"warnings":[{"type":"shortfall","case_id":"shortfall/2026-12-19T10:40:00+01:00","progress":1,"duration_minutes":20,"state":"active","pending_since":null,"shortfall":null,"last_shortfall_fraction":0.08823529411764706,"required":2,"below":0.1,"last_valid_assessment_at":"2026-12-19T10:45:00+01:00","next_assessment_at":"2026-12-19T10:50:00+01:00","reasons":[],"next_action":"Reassess on the next eligible reading","version":"v1"}],"history":[{"type":"shortfall","case_id":"shortfall/2026-12-19T09:50:00+01:00","state":"active","at":"2026-12-19T09:50:00+01:00"},{"type":"frozen","case_id":"frozen/2026-12-19T10:05:00+01:00","state":"active","at":"2026-12-19T10:05:00+01:00"},{"type":"frozen","case_id":"frozen/2026-12-19T10:05:00+01:00","state":"resolved","at":"2026-12-19T10:10:00+01:00"},{"type":"shortfall","case_id":"shortfall/2026-12-19T09:50:00+01:00","state":"pending","at":"2026-12-19T10:17:00.000001+01:00"},{"type":"shortfall","case_id":"shortfall/2026-12-19T09:50:00+01:00","state":"resolved","at":"2026-12-19T10:25:00+01:00"},{"type":"shortfall","case_id":"shortfall/2026-12-19T10:40:00+01:00","state":"active","at":"2026-12-19T10:40:00+01:00"}],"trace":[{"end":"2026-12-19T09:15:00+01:00","mw":4.1,"expected":4.25},{"end":"2026-12-19T09:20:00+01:00","mw":4.4,"expected":4.59},{"end":"2026-12-19T09:25:00+01:00","mw":4.75,"expected":4.845},{"end":"2026-12-19T09:30:00+01:00","mw":4.91,"expected":5.015},{"end":"2026-12-19T09:35:00+01:00","mw":5.0,"expected":5.1},{"end":"2026-12-19T09:40:00+01:00","mw":3.2,"expected":5.1},{"end":"2026-12-19T09:45:00+01:00","mw":3.2,"expected":5.44},{"end":"2026-12-19T09:50:00+01:00","mw":3.2,"expected":5.78},{"end":"2026-12-19T09:55:00+01:00","mw":3.2,"expected":6.12},{"end":"2026-12-19T10:00:00+01:00","mw":3.2,"expected":6.46},{"end":"2026-12-19T10:05:00+01:00","mw":3.2,"expected":6.8},{"end":"2026-12-19T10:10:00+01:00","mw":4.624,"expected":6.8},{"end":"2026-12-19T10:15:00+01:00","mw":6.2,"expected":6.8},{"end":"2026-12-19T10:20:00+01:00","mw":6.2,"expected":6.8},{"end":"2026-12-19T10:25:00+01:00","mw":6.2,"expected":6.8},{"end":"2026-12-19T10:30:00+01:00","mw":4.9,"expected":6.8},{"end":"2026-12-19T10:35:00+01:00","mw":4.4,"expected":6.8},{"end":"2026-12-19T10:40:00+01:00","mw":4.624,"expected":6.8},{"end":"2026-12-19T10:45:00+01:00","mw":6.2,"expected":6.8},{"end":"2026-12-19T10:50:00+01:00","mw":null,"expected":null}],"version":"89d91d14baf788274c73862a871e20aec814d367d85a22bd3e5a1b0627a0f875"},{"at":"2026-12-19T10:52:00+01:00","cause":"Report missing","late":null,"site":"S01","overview":{"status":"No data","mw":null,"reported":0,"expected":1,"start":"2026-12-19T10:45:00+01:00","end":"2026-12-19T10:50:00+01:00","sites":[{"site":"S01","status":"Unavailable","mw":null,"pending_revision":false,"previous":{"mw":6.2,"end":"2026-12-19T10:45:00+01:00","label":"Outdated"}}],"previous":{"mw":6.2,"end":"2026-12-19T10:45:00+01:00","label":"Outdated"},"missing":["S01"],"processing":[],"delayed":[]},"energy":7.142333333333333,"weather":{"measured":"2026-12-19T10:50:00+01:00","radiation":800.0,"status":"Current"},"expected":null,"rating":10.0,"factor":0.85,"warnings":[{"type":"shortfall","case_id":"shortfall/2026-12-19T10:40:00+01:00","progress":0,"duration_minutes":20,"state":"pending","pending_since":"2026-12-19T10:52:00+01:00","shortfall":null,"last_shortfall_fraction":0.08823529411764706,"required":2,"below":0.1,"last_valid_assessment_at":"2026-12-19T10:45:00+01:00","next_assessment_at":"2026-12-19T10:55:00+01:00","reasons":["missing"],"next_action":"Wait for the next eligible reading","version":"v1"}],"history":[{"type":"shortfall","case_id":"shortfall/2026-12-19T09:50:00+01:00","state":"active","at":"2026-12-19T09:50:00+01:00"},{"type":"frozen","case_id":"frozen/2026-12-19T10:05:00+01:00","state":"active","at":"2026-12-19T10:05:00+01:00"},{"type":"frozen","case_id":"frozen/2026-12-19T10:05:00+01:00","state":"resolved","at":"2026-12-19T10:10:00+01:00"},{"type":"shortfall","case_id":"shortfall/2026-12-19T09:50:00+01:00","state":"pending","at":"2026-12-19T10:17:00.000001+01:00"},{"type":"shortfall","case_id":"shortfall/2026-12-19T09:50:00+01:00","state":"resolved","at":"2026-12-19T10:25:00+01:00"},{"type":"shortfall","case_id":"shortfall/2026-12-19T10:40:00+01:00","state":"active","at":"2026-12-19T10:40:00+01:00"},{"type":"shortfall","case_id":"shortfall/2026-12-19T10:40:00+01:00","state":"pending","at":"2026-12-19T10:52:00+01:00"}],"trace":[{"end":"2026-12-19T09:15:00+01:00","mw":4.1,"expected":4.25},{"end":"2026-12-19T09:20:00+01:00","mw":4.4,"expected":4.59},{"end":"2026-12-19T09:25:00+01:00","mw":4.75,"expected":4.845},{"end":"2026-12-19T09:30:00+01:00","mw":4.91,"expected":5.015},{"end":"2026-12-19T09:35:00+01:00","mw":5.0,"expected":5.1},{"end":"2026-12-19T09:40:00+01:00","mw":3.2,"expected":5.1},{"end":"2026-12-19T09:45:00+01:00","mw":3.2,"expected":5.44},{"end":"2026-12-19T09:50:00+01:00","mw":3.2,"expected":5.78},{"end":"2026-12-19T09:55:00+01:00","mw":3.2,"expected":6.12},{"end":"2026-12-19T10:00:00+01:00","mw":3.2,"expected":6.46},{"end":"2026-12-19T10:05:00+01:00","mw":3.2,"expected":6.8},{"end":"2026-12-19T10:10:00+01:00","mw":4.624,"expected":6.8},{"end":"2026-12-19T10:15:00+01:00","mw":6.2,"expected":6.8},{"end":"2026-12-19T10:20:00+01:00","mw":6.2,"expected":6.8},{"end":"2026-12-19T10:25:00+01:00","mw":6.2,"expected":6.8},{"end":"2026-12-19T10:30:00+01:00","mw":4.9,"expected":6.8},{"end":"2026-12-19T10:35:00+01:00","mw":4.4,"expected":6.8},{"end":"2026-12-19T10:40:00+01:00","mw":4.624,"expected":6.8},{"end":"2026-12-19T10:45:00+01:00","mw":6.2,"expected":6.8},{"end":"2026-12-19T10:50:00+01:00","mw":null,"expected":null}],"version":"94e5c58c7d924588b7b52395caabe435927d95a03127adcc3702fa316afeed1c"},{"at":"2026-12-19T10:55:00+01:00","cause":"Generation received","late":null,"site":"S01","overview":{"status":"Complete","mw":6.46,"reported":1,"expected":1,"start":"2026-12-19T10:50:00+01:00","end":"2026-12-19T10:55:00+01:00","sites":[{"site":"S01","status":"Reported","mw":6.46,"pending_revision":false,"previous":null}],"previous":null,"missing":[],"processing":[],"delayed":[]},"energy":7.680666666666666,"weather":{"measured":"2026-12-19T10:55:00+01:00","radiation":800.0,"status":"Current"},"expected":6.8,"rating":10.0,"factor":0.85,"warnings":[{"type":"shortfall","case_id":"shortfall/2026-12-19T10:40:00+01:00","progress":1,"duration_minutes":20,"state":"pending","pending_since":"2026-12-19T10:52:00+01:00","shortfall":0.05,"last_shortfall_fraction":0.05,"required":2,"below":0.1,"last_valid_assessment_at":"2026-12-19T10:55:00+01:00","next_assessment_at":"2026-12-19T11:00:00+01:00","reasons":[],"next_action":"Reassess on the next eligible reading","version":"v1"}],"history":[{"type":"shortfall","case_id":"shortfall/2026-12-19T09:50:00+01:00","state":"active","at":"2026-12-19T09:50:00+01:00"},{"type":"frozen","case_id":"frozen/2026-12-19T10:05:00+01:00","state":"active","at":"2026-12-19T10:05:00+01:00"},{"type":"frozen","case_id":"frozen/2026-12-19T10:05:00+01:00","state":"resolved","at":"2026-12-19T10:10:00+01:00"},{"type":"shortfall","case_id":"shortfall/2026-12-19T09:50:00+01:00","state":"pending","at":"2026-12-19T10:17:00.000001+01:00"},{"type":"shortfall","case_id":"shortfall/2026-12-19T09:50:00+01:00","state":"resolved","at":"2026-12-19T10:25:00+01:00"},{"type":"shortfall","case_id":"shortfall/2026-12-19T10:40:00+01:00","state":"active","at":"2026-12-19T10:40:00+01:00"},{"type":"shortfall","case_id":"shortfall/2026-12-19T10:40:00+01:00","state":"pending","at":"2026-12-19T10:52:00+01:00"}],"trace":[{"end":"2026-12-19T09:15:00+01:00","mw":4.1,"expected":4.25},{"end":"2026-12-19T09:20:00+01:00","mw":4.4,"expected":4.59},{"end":"2026-12-19T09:25:00+01:00","mw":4.75,"expected":4.845},{"end":"2026-12-19T09:30:00+01:00","mw":4.91,"expected":5.015},{"end":"2026-12-19T09:35:00+01:00","mw":5.0,"expected":5.1},{"end":"2026-12-19T09:40:00+01:00","mw":3.2,"expected":5.1},{"end":"2026-12-19T09:45:00+01:00","mw":3.2,"expected":5.44},{"end":"2026-12-19T09:50:00+01:00","mw":3.2,"expected":5.78},{"end":"2026-12-19T09:55:00+01:00","mw":3.2,"expected":6.12},{"end":"2026-12-19T10:00:00+01:00","mw":3.2,"expected":6.46},{"end":"2026-12-19T10:05:00+01:00","mw":3.2,"expected":6.8},{"end":"2026-12-19T10:10:00+01:00","mw":4.624,"expected":6.8},{"end":"2026-12-19T10:15:00+01:00","mw":6.2,"expected":6.8},{"end":"2026-12-19T10:20:00+01:00","mw":6.2,"expected":6.8},{"end":"2026-12-19T10:25:00+01:00","mw":6.2,"expected":6.8},{"end":"2026-12-19T10:30:00+01:00","mw":4.9,"expected":6.8},{"end":"2026-12-19T10:35:00+01:00","mw":4.4,"expected":6.8},{"end":"2026-12-19T10:40:00+01:00","mw":4.624,"expected":6.8},{"end":"2026-12-19T10:45:00+01:00","mw":6.2,"expected":6.8},{"end":"2026-12-19T10:50:00+01:00","mw":null,"expected":null},{"end":"2026-12-19T10:55:00+01:00","mw":6.46,"expected":6.8}],"version":"1ba5a1fabfc4bb64b9e4a72b817460e2e310280195e9bf41ec599063d13f45bb"},{"at":"2026-12-19T10:58:00+01:00","cause":"Late report","late":{"end":"2026-12-19T10:50:00+01:00","energy_delta":0.525},"site":"S01","overview":{"status":"Complete","mw":6.46,"reported":1,"expected":1,"start":"2026-12-19T10:50:00+01:00","end":"2026-12-19T10:55:00+01:00","sites":[{"site":"S01","status":"Reported","mw":6.46,"pending_revision":false,"previous":null}],"previous":null,"missing":[],"processing":[],"delayed":[]},"energy":8.205666666666668,"weather":{"measured":"2026-12-19T10:55:00+01:00","radiation":800.0,"status":"Current"},"expected":6.8,"rating":10.0,"factor":0.85,"warnings":[],"history":[{"type":"shortfall","case_id":"shortfall/2026-12-19T09:50:00+01:00","state":"active","at":"2026-12-19T09:50:00+01:00"},{"type":"frozen","case_id":"frozen/2026-12-19T10:05:00+01:00","state":"active","at":"2026-12-19T10:05:00+01:00"},{"type":"frozen","case_id":"frozen/2026-12-19T10:05:00+01:00","state":"resolved","at":"2026-12-19T10:10:00+01:00"},{"type":"shortfall","case_id":"shortfall/2026-12-19T09:50:00+01:00","state":"pending","at":"2026-12-19T10:17:00.000001+01:00"},{"type":"shortfall","case_id":"shortfall/2026-12-19T09:50:00+01:00","state":"resolved","at":"2026-12-19T10:25:00+01:00"},{"type":"shortfall","case_id":"shortfall/2026-12-19T10:40:00+01:00","state":"active","at":"2026-12-19T10:40:00+01:00"},{"type":"shortfall","case_id":"shortfall/2026-12-19T10:40:00+01:00","state":"resolved","at":"2026-12-19T10:50:00+01:00"}],"trace":[{"end":"2026-12-19T09:15:00+01:00","mw":4.1,"expected":4.25},{"end":"2026-12-19T09:20:00+01:00","mw":4.4,"expected":4.59},{"end":"2026-12-19T09:25:00+01:00","mw":4.75,"expected":4.845},{"end":"2026-12-19T09:30:00+01:00","mw":4.91,"expected":5.015},{"end":"2026-12-19T09:35:00+01:00","mw":5.0,"expected":5.1},{"end":"2026-12-19T09:40:00+01:00","mw":3.2,"expected":5.1},{"end":"2026-12-19T09:45:00+01:00","mw":3.2,"expected":5.44},{"end":"2026-12-19T09:50:00+01:00","mw":3.2,"expected":5.78},{"end":"2026-12-19T09:55:00+01:00","mw":3.2,"expected":6.12},{"end":"2026-12-19T10:00:00+01:00","mw":3.2,"expected":6.46},{"end":"2026-12-19T10:05:00+01:00","mw":3.2,"expected":6.8},{"end":"2026-12-19T10:10:00+01:00","mw":4.624,"expected":6.8},{"end":"2026-12-19T10:15:00+01:00","mw":6.2,"expected":6.8},{"end":"2026-12-19T10:20:00+01:00","mw":6.2,"expected":6.8},{"end":"2026-12-19T10:25:00+01:00","mw":6.2,"expected":6.8},{"end":"2026-12-19T10:30:00+01:00","mw":4.9,"expected":6.8},{"end":"2026-12-19T10:35:00+01:00","mw":4.4,"expected":6.8},{"end":"2026-12-19T10:40:00+01:00","mw":4.624,"expected":6.8},{"end":"2026-12-19T10:45:00+01:00","mw":6.2,"expected":6.8},{"end":"2026-12-19T10:50:00+01:00","mw":6.3,"expected":6.8},{"end":"2026-12-19T10:55:00+01:00","mw":6.46,"expected":6.8}],"version":"5c7ba68373f73c1f0ff77701ae3126975c05d0e5493c81206d96ba11e0e52155"}];
+// The transport owns authorization. This client only holds the last verified version.
+export function poller({
+  read, display, clear, state, rate = () => 1,
+  now = () => performance.now(), random = Math.random,
+  schedule = setTimeout, cancel = clearTimeout,
+}) {
+  let version = null, serial = 0, pending, check, expiry, active = false;
+  function interrupt() {
+    serial++;
+    pending?.abort();
+    pending = null;
+    cancel(check);
+  }
+  function historical() {
+    state(version ? "historical" : "waiting");
+  }
+  function block() {
+    cancel(expiry);
+    version = null;
+    clear();
+    state("blocked");
+  }
+  async function poll() {
+    if (!active) return;
+    interrupt();
+    const ticket = serial, start = now(), speed = rate();
+    const controller = pending = new AbortController();
+    const gap = (12000 + random() * 2000) / speed;
+    let received = false;
+    // A stalled request never postpones the next check or the local expiry.
+    check = schedule(poll, gap);
+    try {
+      const reply = await read(version, controller.signal);
+      received = true;
+      if (ticket !== serial) return;
+      const ttl = Date.parse(reply.next_change) - Date.parse(reply.evaluated_at);
+      if (!Number.isFinite(ttl) || ttl <= 0 ||
+          typeof reply.version !== "string" || !reply.version ||
+          (reply.unchanged ? reply.version !== version : reply.value == null)) {
+        block();
+        return;
+      }
+      const elapsed = now() - start;
+      const remaining = Math.min(ttl, 15000) / speed - elapsed;
+      if (remaining <= 0) {
+        historical();
+        cancel(check);
+        check = schedule(poll, 1);
+        return;
+      }
+      if (!reply.unchanged) display(reply.value);
+      version = reply.version;
+      state("current",reply);
+      cancel(expiry);
+      cancel(check);
+      expiry = schedule(historical, remaining);
+      check = schedule(poll, Math.max(1, Math.min(gap - elapsed, remaining)));
+    } catch (error) {
+      if (ticket !== serial) return;
+      if (received || error?.status || !(error instanceof TypeError)) block();
+      else historical();
+    }
+  }
+  return {
+    resume() {
+      active = true;
+      version = null;
+      state("waiting");
+      poll();
+    },
+    hide() {
+      active = false;
+      interrupt();
+    },
+    disconnect() {
+      active = false;
+      interrupt();
+      historical();
+    },
+    stop() {
+      active = false;
+      interrupt();
+      cancel(expiry);
+      version = null;
+    }
+  };
+}
+// The portable exercise replays approved synthetic frames. In service mode the
+// page receives only the current response, and cannot choose a server clock.
+const el = id => document.getElementById(id);
+const madrid = new Intl.DateTimeFormat("en-GB", { timeZone:"Europe/Madrid", hour:"2-digit", minute:"2-digit" });
+const hm = at => at == null ? "—" : madrid.format(new Date(at));
+const num = (x, places=3) => x == null ? "—" : String(Number(x.toFixed(places)));
+const label = type => type === "frozen" ? "Suspected frozen sensor" : "Solar underperformance";
+const phase = {active:"Active", pending:"Pending reassessment", resolved:"Resolved"};
+const original = el("view").cloneNode(true);
+let shown = null, disconnected = false, paused = false, lastAnnouncement = "";
+
+function add(parent, tag, text, className="") {
+  const part = document.createElement(tag);
+  part.textContent = text;
+  part.className = className;
+  parent.append(part);
+  return part;
+}
+function metric(id, value, unit) {
+  const node=el(id);
+  node.textContent = num(value);
+  if (value != null) add(node,"span"," "+unit);
+}
+function plot(trace) {
+  const svg=el("plot");
+  if (!svg.clientWidth) return;
+  const w=svg.clientWidth, h=svg.clientHeight;
+  const x = i => 36 + i*(w-57)/Math.max(1,trace.length-1);
+  const y = value => h-27-value*(h-48)/8;
+  svg.replaceChildren();
+  function draw(tag, attrs, text) {
+    const part=document.createElementNS("http://www.w3.org/2000/svg",tag);
+    for (const [k,v] of Object.entries(attrs)) part.setAttribute(k,v);
+    if (text) part.textContent=text;
+    svg.append(part);
+  }
+  for (const level of [0,2,4,6,8]) {
+    draw("line",{x1:36,x2:w-21,y1:y(level),y2:y(level),stroke:"#dce6e1"});
+    draw("text",{x:1,y:y(level)+4},level===8?"8 MW":String(level));
+  }
+  const stride = Math.max(1,Math.ceil((trace.length-1)/Math.max(1,Math.floor((w-57)/70))));
+  trace.forEach((r,i)=>{
+    const remaining = trace.length-1-i;
+    if (i===0 || remaining===0 || (i%stride===0 && remaining>=stride)) {
+      draw("text",{x:x(i),y:h-4,"text-anchor":"middle"},hm(r.end));
+    }
+  });
+  for (const [key,color] of [["expected","#c3710a"],["mw","#067361"]]) {
+    let path="", join=false;
+    trace.forEach((row,i)=>{
+      const v=row[key];
+      if (v==null) {join=false;return;}
+      path+=(join?"L":"M")+x(i)+" "+y(v)+" ";
+      join=true;
+    });
+    draw("path",{d:path,stroke:color,fill:"none","stroke-width":key==="mw"?3:2.4,
+      "stroke-dasharray":key==="mw"?"none":"6 5","stroke-linejoin":"round"});
+    trace.forEach((row,i)=>{
+      if (row[key]!=null && (i===trace.length-1 || key==="mw")) {
+        draw("circle",{cx:x(i),cy:y(row[key]),r:i===trace.length-1?4.7:3,
+          fill:color,stroke:"white","stroke-width":1.2});
+      }
+    });
+  }
+}
+function warning(w) {
+  const box=add(el("warnings"),"div","","alert");
+  add(box,"span",phase[w.state],"badge "+w.state);
+  add(box,"h3",label(w.type));
+  if (w.type==="shortfall") {
+    const value = w.shortfall ?? w.last_shortfall_fraction;
+    const when = w.shortfall == null ? "Last assessed at "+hm(w.last_valid_assessment_at)+" · " : "";
+    add(box,"p",when+num(100*value,2)+"% below expected");
+  } else {
+    add(box,"p",num(w.frozen_mw)+" MW unchanged · "+w.confidence+" confidence");
+  }
+  if (w.state==="pending") add(box,"p","Pending since "+hm(w.pending_since));
+  if (w.reasons.includes("outdated")) add(box,"p","Insufficient current weather data");
+  if (w.reasons.includes("missing")) add(box,"p","Generation unavailable");
+  const rule = w.type==="shortfall" ? "shortfall below "+num(w.below*100)+"%" : "different from "+num(w.frozen_mw)+" MW";
+  add(box,"p","Recovery "+w.progress+" of "+w.required+" · "+rule,"progress");
+  add(box,"p",w.next_action+(w.next_assessment_at ? " at "+hm(w.next_assessment_at) : ""));
+}
+function display(f) {
+  const o=f.overview;
+  shown=f;
+  metric("actual",o.mw,"MW");
+  metric("expected",f.expected,"MW");
+  metric("sun",f.weather.radiation,"W/m²");
+  metric("energy",f.energy,"MWh");
+  el("slot").textContent=(o.mw==null?o.sites[0].status:"Reported")+" · "+hm(o.end);
+  el("weather").textContent=f.weather.status+" · "+hm(f.weather.measured);
+  const fraction = f.expected>0 && o.mw!=null ? (o.mw-f.expected)/f.expected : null;
+  el("difference").textContent=fraction==null?"Assessment paused":fraction===0?"On target":
+    num(Math.abs(fraction)*100,1)+"% "+(fraction<0?"below":"above")+" expected";
+  const n=f.trace.filter(r=>r.mw!=null).length;
+  el("coverage").textContent=n+" of "+f.trace.length+" intervals";
+  const note=el("note");
+  const messages={
+    "Report due":"Waiting for the report. The two-minute grace period is still open.",
+    "Report missing":"Generation unavailable. The last reading was "+num(o.previous?.mw)+" MW at "+hm(o.previous?.end)+" (outdated).",
+    "Late report":f.late && "The "+hm(f.late.end)+" report arrived at "+hm(f.at)+". Energy increased by "+
+      num(f.late.energy_delta)+" MWh. The "+hm(o.end)+" reading remains current.",
+    "Weather restored":"Current weather restored. The 10:20 reading has been reassessed.",
+  };
+  note.dataset.attention=String(o.mw==null || f.weather.status==="Outdated");
+  note.textContent=f.weather.status==="Outdated" ? "Insufficient current weather data. Generation remains visible while assessment is paused." :
+    messages[f.cause] || "Average power for the five minutes ending "+hm(o.end)+" in Madrid.";
+  el("formula").textContent="Expected power uses "+num(f.rating)+" MW × radiation / 1,000 × "+num(f.factor)+
+    ", capped at rated capacity. Times are interval ends in Madrid.";
+  el("readings").replaceChildren();
+  for (const r of [...f.trace].reverse()) {
+    const row=add(el("readings"),"tr","");
+    for (const v of [hm(r.end),num(r.mw),num(r.expected)]) add(row,"td",v);
+  }
+  el("count").textContent=String(f.warnings.length);
+  el("warnings").replaceChildren();
+  f.warnings.forEach(warning);
+  if (!f.warnings.length) {
+    const empty=add(el("warnings"),"div","","empty");
+    add(empty,"span","No open warnings","badge good");
+    add(empty,"h3",f.history.length?"Recovery confirmed":"Monitoring generation");
+    add(empty,"p","A shortfall of at least 20% for three consecutive readings opens an investigation.");
+  }
+  el("revised").textContent=f.cause==="Late report"?"Revised at "+hm(f.at):"Effective time · Madrid";
+  el("history").replaceChildren();
+  for (const row of [...f.history].reverse()) {
+    const entry=add(el("history"),"div","","entry");
+    add(entry,"time",hm(row.at));
+    add(entry,"b",label(row.type));
+    add(entry,"span",phase[row.state],"badge "+row.state);
+  }
+  if (!f.history.length) add(el("history"),"p","No warnings in this period.","empty");
+  const message = o.sites[0].status+" · Weather "+f.weather.status+" · "+
+    (f.warnings.map(w=>label(w.type)+" "+phase[w.state]).join(", ") || "No open warnings");
+  if (message!==lastAnnouncement) el("changes").textContent=lastAnnouncement=message;
+}
+function state(status,reply) {
+  if (status==="current") {
+    el("clock").textContent=hm(reply.evaluated_at);
+    el("view").hidden=false;
+    plot(shown.trace);
+  }
+  el("status").dataset.status=status;
+  el("status").textContent={current:shown?.late?"Replay complete":paused?"Paused":frames?"Replay":"Local replay · 60×",
+    historical:"Historical",waiting:"Checking…",blocked:"Access unavailable"}[status];
+  el("notice").hidden=status==="current" || status==="waiting";
+  el("notice").textContent=status==="blocked"?"Unable to verify this view. Data cleared.":
+    "Historical view · Last verified at "+el("clock").textContent+". Reconnect to check for changes.";
+  if (status==="waiting" || status==="blocked") el("view").hidden=true;
+}
+function clear() {
+  shown=null;
+  el("view").replaceWith(original.cloneNode(true));
+  el("clock").textContent="—";
+  el("changes").textContent=lastAnnouncement="";
+}
+async function request(known,signal) {
+  const response=await fetch("/api/solar",{signal,cache:"no-store",redirect:"error",
+    headers:known?{"X-Known-Version":known}:{}});
+  if (!response.ok) throw Object.assign(new Error(),{status:response.status});
+  return response.json();
+}
+
+// JS timers resolve milliseconds. Keep a microsecond expiry on the far side of the inclusive limit.
+function millis(iso) {
+  return Date.parse(iso)+(/\.\d{3}\d*[1-9]\d*(?:Z|[+-]\d\d:\d\d)$/.test(iso)?1:0);
+}
+const times=frames?.map(f=>millis(f.at));
+const initial=frames?.findIndex(f=>hm(f.at)==="09:35") ?? 0;
+let anchor=times?.[Math.max(0,initial)], since=performance.now();
+const speed=()=>frames?Number(el("speed").value):60;
+const cursor=()=>Math.min(times.at(-1),anchor+(paused?0:(performance.now()-since)*speed()));
+function replay(known) {
+  const t=cursor();
+  const i=times.findLastIndex(time=>time<=t);
+  const value=frames[i];
+  const next=paused?t+15000:Math.min(t+15000,times[i+1]??Infinity);
+  if (i===frames.length-1 && !paused) {
+    paused=true; anchor=t; el("play").textContent="Restart";
+  }
+  return {version:value.version,evaluated_at:new Date(t).toISOString(),
+    next_change:new Date(next).toISOString(),...(value.version===known?{unchanged:true}:{value})};
+}
+const client=poller({read:frames?replay:request,display,clear,state,rate:speed});
+function resume() {
+  if (document.hidden) client.hide();
+  else if (disconnected || (!frames && !navigator.onLine)) client.disconnect();
+  else client.resume();
+}
+function seek(t,freeze) {
+  anchor=t; since=performance.now(); paused=freeze;
+  el("play").textContent=!paused?"Pause":t>=times.at(-1)?"Restart":"Play";
+  resume();
+}
+if (frames) {
+  el("playback").hidden=false;
+  el("play").onclick=()=>seek(cursor()>=times.at(-1)?times[initial]:cursor(),!paused);
+  el("next").onclick=()=>seek(times.find(t=>t>cursor())??times.at(-1),true);
+  el("jump").onchange=event=>{
+    const i=frames.findIndex(f=>hm(f.at)===event.target.value.slice(0,5));
+    if(i>=0) seek(times[i],true);
+    event.target.value="";
+  };
+  let previousSpeed=speed();
+  el("speed").onchange=()=>{
+    seek(Math.min(times.at(-1),anchor+(paused?0:(performance.now()-since)*previousSpeed)),paused);
+    previousSpeed=speed();
+  };
+}
+el("network").onclick=()=>{
+  disconnected=!disconnected;
+  el("network").textContent=disconnected?"Reconnect":"Disconnect";
+  for (const control of el("playback").querySelectorAll("button,select")) control.disabled=disconnected;
+  resume();
+};
+document.addEventListener("visibilitychange",resume);
+window.addEventListener("pagehide",client.hide);
+window.addEventListener("pageshow",event=>{if(event.persisted)resume();});
+window.addEventListener("resize",()=>{if(shown)plot(shown.trace);});
+if (!frames) {
+  window.addEventListener("offline",client.disconnect);
+  window.addEventListener("online",resume);
+}
+resume();
+</script>
+</body>
+</html>

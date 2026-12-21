@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="{{policy}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Solar operations · S01 simulation</title>
+  <style>{{style}}</style>
+</head>
+<body>
+  <header><div class="wrap brand">
+    <svg viewBox="0 0 42 38" width="38" height="36" aria-hidden="true">
+      <path d="M5 22a16 16 0 0 1 32 0Z" fill="#ffcc70"/>
+      <path d="M2 25h38M6 30h30M12 35h18" stroke="#92e6c6" stroke-width="2.6" stroke-linecap="round"/>
+    </svg>
+    <b>REI</b><span>Portfolio operations</span><small>SIMULATION</small>
+  </div></header>
+  <main class="wrap">
+    <div class="heading">
+      <div><p class="eyebrow">SOLAR OPERATIONS &nbsp; / &nbsp; 10 MW</p>
+        <h1>Plant S01</h1></div>
+      <div class="clock"><time id="clock">—</time><p>19 Dec 2026 · Madrid</p></div>
+    </div>
+    <section class="controls" aria-label="Simulation controls">
+      <div id="playback" hidden>
+        <button id="play" type="button">Pause</button>
+        <button id="next" type="button" aria-label="Next update">Next</button>
+        <select id="jump" aria-label="Jump to a moment">
+          <option value="">Jump to…</option>
+          <option>09:35 · Start</option><option>09:50 · Shortfall</option>
+          <option>10:05 · Frozen sensor</option><option>10:17 · Weather expires</option>
+          <option>10:21 · Weather returns</option><option>10:25 · Recovery</option>
+          <option>10:52 · Missing report</option><option>10:58 · Late report</option>
+        </select>
+        <select id="speed" aria-label="Replay speed"><option value="15">15×</option><option selected value="60">60×</option><option value="120">120×</option></select>
+      </div>
+      <div id="connection"><span id="status" role="status">Checking…</span>
+      <button id="network" type="button">Disconnect</button></div>
+    </section>
+    <p id="notice" role="alert" hidden></p>
+    <p id="changes" class="sr" aria-live="polite"></p>
+    <div id="view" hidden>
+      <div class="metrics">
+        <div><p>Actual power</p><strong id="actual"></strong><small id="slot"></small></div>
+        <div><p>Expected power</p><strong id="expected"></strong><small id="difference"></small></div>
+        <div><p>Solar radiation</p><strong id="sun"></strong><small id="weather"></small></div>
+        <div><p>Energy since 09:10</p><strong id="energy"></strong><small id="coverage"></small></div>
+      </div>
+      <div class="body">
+        <section class="card chart">
+          <div class="row"><h2>Generation</h2><span class="sub">5-minute averages</span></div>
+          <div class="key"><span>Actual</span><span>Expected</span></div>
+          <svg id="plot" role="img" aria-label="Actual and expected power by interval"></svg>
+          <p id="note"></p>
+          <details id="math"><summary>Calculation &amp; readings</summary>
+            <p id="formula"></p>
+            <table><thead><tr><th>End</th><th>Actual MW</th><th>Expected MW</th></tr></thead><tbody id="readings"></tbody></table>
+          </details>
+        </section>
+        <section class="card">
+          <div class="row"><h2>Investigations</h2><span class="count" id="count"></span></div>
+          <div id="warnings"></div>
+        </section>
+      </div>
+      <section class="card history">
+        <div class="row"><h2>Warning history</h2><span id="revised" class="sub"></span></div>
+        <div id="history"></div>
+      </section>
+    </div>
+    <footer>Fictional site and weather · Read-only exercise · No plant connection</footer>
+  </main>
+  <script type="module">{{script}}</script>
+</body>
+</html>

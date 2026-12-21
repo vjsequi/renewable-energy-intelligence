@@ -52,7 +52,7 @@ class Result:
     history: list
 
 
-def assess(slots, rules=Rules()):
+def assess(slots, rules=Rules(), *, interruptions=()):
     """Input is one site's full measurement-ordered timeline, never raw retries."""
     history = []
     current = {}
@@ -76,8 +76,10 @@ def assess(slots, rules=Rules()):
             w.update(
                 progress=0,
                 reasons=reasons,
-                next_action="Wait for the next eligible reading",
-                next_assessment_at=at + STEP,
+                next_action="Wait for current radiation"
+                if "outdated" in reasons
+                else "Wait for the next eligible reading",
+                next_assessment_at=None if "outdated" in reasons else utc(previous.end) + STEP,
             )
 
     def opened(kind, slot, duration):
@@ -94,8 +96,15 @@ def assess(slots, rules=Rules()):
     def resolve(kind, slot):
         transition(current.pop(kind), "resolved", slot.end)
 
+    # Clock-only interruptions live between slots. No synthetic reading, extra
+    # recovery credit or rewritten assessment time is introduced by a timer.
+    pending = iter(sorted((utc(when), reasons) for when, reasons in interruptions))
+    timer = next(pending, None)
     for s in slots:
         at = utc(s.end)
+        while timer and timer[0] <= at:
+            pause(*timer)
+            timer = next(pending, None)
         if previous is not None:
             delta = at - utc(previous.end)
             if delta <= STEP * 0 or delta % STEP:
@@ -120,7 +129,8 @@ def assess(slots, rules=Rules()):
             or s.expected <= 0
             or s.radiation is None
         ):
-            pause(at, s.reasons or (("missing",) if s.actual is None else ("invalid",)))
+            reasons = s.reasons or (("missing",) if s.actual is None else ("invalid",))
+            pause(utc(s.assessed_at) if "missing" in reasons and s.assessed_at else at, reasons)
             continue
         diff = s.expected - s.actual
         shortfall = diff / s.expected
@@ -187,6 +197,9 @@ def assess(slots, rules=Rules()):
                 next_action="Reassess on the next eligible reading",
                 version=s.version,
             )
+    while timer:
+        pause(*timer)
+        timer = next(pending, None)
     return Result([current[k] for k in ("shortfall", "frozen") if k in current], history)
 
 

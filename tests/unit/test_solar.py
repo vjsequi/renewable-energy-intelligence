@@ -58,6 +58,9 @@ def test_c50_absence_and_revision(start):
     slots = series(start, [5.44] * 3 + [6.2, None, 6.46])
     assert assess(slots).warnings[0]["progress"] == 1
     assert not assess([*slots[:4], replace(slots[4], actual=D("6.3")), slots[5]]).warnings
+    revised = assess([*slots[:4], replace(slots[4], actual=D("5.44")), slots[5]])
+    assert revised.warnings[0]["state"] == "active"
+    assert revised.warnings[0]["progress"] == 1
     with pytest.raises(ValueError):
         assess([slots[0], slots[0]])
 

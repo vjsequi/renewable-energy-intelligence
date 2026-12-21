@@ -26,9 +26,8 @@ class Reader:
             policy, scope = self.grants.scope(user, action, sites)
             now = self.grants.clock()
             key = (policy, scope, action, self.revision(scope))
-            body = self.cache.read(key, now) if path == "cache" else None
-            if body is None:
-                epoch = self.cache.reserve(key) if path == "cache" else None
+
+            def build():
                 until = next_check(now, self.deadline(scope))
                 value = self.select(action, scope)
                 body = {"value": value, "version": version(key, value), "next_change": until}
@@ -36,8 +35,9 @@ class Reader:
                     raise PermissionError
                 if self.revision(scope) != key[-1] or self.grants.clock() >= until:
                     raise ConnectionError
-                if epoch and not self.cache.publish(key, epoch, body, until):
-                    raise ConnectionError
+                return body
+
+            body = self.cache.shared(key, now, build) if path == "cache" else build()
             self.audit(
                 {
                     "action": action,
@@ -49,15 +49,18 @@ class Reader:
             )
             if self.grants.scope(user, action, sites) != (policy, scope):
                 raise PermissionError
-            if self.grants.clock() >= body["next_change"] or self.revision(scope) != key[-1]:
+            checked = self.grants.clock()
+            deadline = min(body["next_change"], user.expires)
+            if checked >= deadline or self.revision(scope) != key[-1]:
                 raise ConnectionError
             if known_version == body["version"]:
                 return {
                     "unchanged": True,
                     "version": known_version,
-                    "next_change": body["next_change"],
+                    "evaluated_at": checked,
+                    "next_change": deadline,
                 }
-            return body
+            return body | {"evaluated_at": checked, "next_change": deadline}
         except (PermissionError, ConnectionError):
             self.audit({"action": "read", "decision": "denied"})
             raise

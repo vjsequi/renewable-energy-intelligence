@@ -65,6 +65,8 @@ def prepare(path, *, scenario="hour"):
         actors = {"job-" + s: (s, "generation") for s in SITES}
         db.execute("""create table raw.receipt_export(subscription_name varchar, message_id varchar,
                     publish_time timestamp, data blob, attributes varchar)""")
+        if scenario == "empty":
+            return
         broker = FixtureBroker(lambda: now)
         audit = []
         intake = Intake(
