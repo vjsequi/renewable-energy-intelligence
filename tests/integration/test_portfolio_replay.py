@@ -85,7 +85,7 @@ def test_portable_and_scoped_exports(day):
     assert 'class="tech-filter"' not in limited
     assert list(op.read(286)["frames"][0]["sites"]) == ["S01", "S02"]
     with pytest.raises(PermissionError):
-        page(("S01",), day)
+        page(("S01",), day, day=day[0]["at"].date())
     op.grants.replace("operator", {})
     with pytest.raises(PermissionError):
         op.read(287)
@@ -156,3 +156,20 @@ def test_loopback_day_rejects_foreign_requests_and_checks_scope_each_time():
         finally:
             listener.shutdown()
             thread.join()
+
+
+def test_madrid_light_boundaries_use_the_replay_date():
+    from datetime import date
+
+    from clients.dashboard.day import light_times
+
+    times = light_times(date(2026, 6, 18))
+    assert [t.strftime("%H:%M %z") for t in times] == [
+        "06:11 +0200",
+        "06:49 +0200",
+        "07:25 +0200",
+        "21:06 +0200",
+        "21:42 +0200",
+        "22:20 +0200",
+    ]
+    assert light_times(date(2026, 12, 18))[0].utcoffset() == timedelta(hours=1)

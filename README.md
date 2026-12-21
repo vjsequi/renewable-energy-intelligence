@@ -8,6 +8,10 @@ Six fictional sites in mainland Spain support three decisions. Operators investi
 
 Download [the six-site replay](examples/portfolio-replay.html) using **Download raw file** on GitHub. Open it in a browser with JavaScript enabled. It starts paused at **10:10 Madrid time on 18 June 2026** when the first warning opens at Mérida. Select **Play** to advance five minutes per second or **Next event** to skip to the next warning change. Drag the clock back to investigate earlier evidence. The two technology selectors stay in sync.
 
+[Compare daylight, dusk and night](examples/portfolio-map.png) on the same simulated day. The map follows Madrid’s sun angle, with a gradual colour change between 6° below and 6° above the horizon. Each solar plant still uses its own location for performance checks.
+
+Hover or use the keyboard to reveal a site’s name, ID, output and warning status. On a phone, tap the marker to open its details. The segments around each sun or turbine show reported power as a share of the site’s rating. Zero leaves the ring empty. One segment means positive output below 30%, two mean at least 30% and below 70%, and three mean at least 70%. These visual bands do not open or clear warnings. The **!** badge marks an investigation.
+
 Select a sun or turbine for reported power, cumulative energy and its chart. Solar sites also show expected output when eligible, the simulated station reading and any open investigation. Watch the meter at Alcázar de San Juan freeze at 12:10 and the Tabernas warning go pending at 15:45. The [local sender mode](simulator/README.md#follow-the-portfolio-through-one-day) follows six independent HTTPS senders on one computer. Both modes use invented weather. The wind maintenance comparison below uses a separate December forecast.
 
 ## Explore the portfolio

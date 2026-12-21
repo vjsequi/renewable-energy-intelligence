@@ -103,7 +103,35 @@ function plot(panel, frames, index, id, rating) {
   panel.querySelector(".peak").textContent = "Peak so far · "+powerLabel(peak);
 }
 
-export function mountDay(root, meta, reasons, portable) {
+// Presentation bands are independent of the site's performance and meter rules.
+export function outputBand(mw, rating) {
+  if (!Number.isFinite(mw) || !Number.isFinite(rating) || mw<0 || rating<=0) return "unknown";
+  if (mw===0) return "zero";
+  const fraction = mw/rating;
+  return fraction<0.30 ? "low" : fraction<0.70 ? "medium" : "high";
+}
+
+function outputText(mw, rating, band) {
+  if (band==="unknown") return "Output unavailable";
+  if (band==="zero") return "Zero output · 0%";
+  // A rounded percentage must not move a reading into the next band.
+  const share = Math.floor(mw*1000/rating)/10;
+  const label = band[0].toUpperCase()+band.slice(1);
+  return label+" output · "+(share===0 ? "<0.1" : share)+"%";
+}
+
+export function lightAt(timestamp, times) {
+  const t = Date.parse(timestamp);
+  const [dawn,rise,day,dusk,set,night] = times.map(x=>Date.parse(x));
+  if (t<dawn || t>=night) return {phase:"Night",light:0};
+  if (t>=day && t<dusk) return {phase:"Daylight",light:1};
+  if (t<day) {
+    return {phase:"Dawn",light:t<rise ? .5*(t-dawn)/(rise-dawn) : .5+.5*(t-rise)/(day-rise)};
+  }
+  return {phase:"Dusk",light:t<set ? 1-.5*(t-dusk)/(set-dusk) : .5*(night-t)/(night-set)};
+}
+
+export function mountDay(root, meta, reasons, lighting, portable) {
   const find = id => root.getElementById(id);
   const browser = root.defaultView;
   const frames = portable ?? [];
@@ -126,6 +154,9 @@ export function mountDay(root, meta, reasons, portable) {
     panel.querySelector(".power").textContent = powerLabel(row.mw);
     panel.querySelector(".energy").textContent = reading(row.energy)+" MWh";
     if (!panel.open) return;
+    const {rating} = meta[id];
+    panel.querySelector(".output-summary").textContent =
+      outputText(row.mw,rating,outputBand(row.mw,rating))+" of rated power";
     panel.querySelector(".asof").textContent = stamp(frames[index])+" Madrid";
     if (row.warnings) {
       panel.querySelector(".observation").textContent = row.measured ?
@@ -136,10 +167,25 @@ export function mountDay(root, meta, reasons, portable) {
     plot(panel,frames,index,id,meta[id].rating);
   }
 
+  function paintSky(at) {
+    const {phase,light} = lightAt(at,lighting);
+    const frame = map.parentElement;
+    if (frame.dataset.phase!==phase) {
+      frame.dataset.phase = phase;
+      find("phase").textContent = phase;
+    }
+    // A warm palette at the horizon blends into daytime or nighttime colours.
+    frame.style.setProperty("--night",Math.max(0,1-2*light)*100+"%");
+    frame.style.setProperty("--day",Math.max(0,2*light-1)*100+"%");
+  }
+
   function paintPin(pin) {
     const id = pin.hash.slice(6);
     const row = frames[index].sites[id];
-    const reading = powerLabel(row.mw)+" · "+meta[id].rating+" MW rated";
+    const band = outputBand(row.mw,meta[id].rating);
+    pin.dataset.output = band;
+    const output = outputText(row.mw,meta[id].rating,band);
+    const reading = band==="unknown" ? output : powerLabel(row.mw)+" / "+meta[id].rating+" MW · "+output;
     const state = statusOf(row,reasons);
     pin.classList.toggle("alarm",!!row.warnings?.length);
     pin.querySelector(".pin-reading").textContent = reading;
@@ -147,6 +193,9 @@ export function mountDay(root, meta, reasons, portable) {
     if (!tip.hidden && tip.querySelector("b").textContent.endsWith(" · "+id)) {
       tip.querySelector("span").textContent = reading;
       tip.querySelector("small").textContent = state+" · "+pin.dataset.distance+" km from town centre";
+      // Account for line wraps when a warning or level changes during playback.
+      const y = pin.offsetTop, h = tip.offsetHeight;
+      tip.style.top = (y >= h+32 ? y-h-26 : Math.min(y+26,map.clientHeight-h-6))+"px";
     }
   }
 
@@ -201,6 +250,7 @@ export function mountDay(root, meta, reasons, portable) {
     find("review-label").textContent = solar() ? "Plants to review" : "Rated capacity";
     find("review").textContent = solar() ? total.review : ids.reduce((n,id)=>n+meta[id].rating,0)+" MW";
     for (const id of ids) paintStation(id);
+    paintSky(frame.at);
     for (const pin of pins) paintPin(pin);
     paintHistory();
     const message = find("message");

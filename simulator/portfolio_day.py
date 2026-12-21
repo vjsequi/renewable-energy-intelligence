@@ -256,7 +256,9 @@ class Feed:
 
         with self.lock, self.grants.lock:
             self.check()
-            return page(self.scope, None if live else self.frames)
+            return page(
+                self.scope, None if live else self.frames, day=START.astimezone(MADRID).date()
+            )
 
 
 def server(feed, port):

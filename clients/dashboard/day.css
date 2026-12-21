@@ -106,3 +106,86 @@ footer { margin-top:24px; font-size:.82rem }
   .metrics strong { font-size:clamp(1.05rem,4.7vw,1.26rem) }
   #history li { gap:0 12px }
 }
+
+/* Replay geography. Only the tooltip and the accessible cluster chooser name sites. */
+.map-frame {
+  --night:0%; --day:100%;
+  --sea:color-mix(in srgb,color-mix(in srgb,#b5adbc,#10283e var(--night)),#c0dfe5 var(--day));
+  --land:color-mix(in srgb,color-mix(in srgb,#ffdab0,#2d5063 var(--night)),#e1eed9 var(--day));
+  --neighbour:color-mix(in srgb,color-mix(in srgb,#dec2b4,#1e3b51 var(--night)),#eee9d9 var(--day));
+  --coast:color-mix(in srgb,color-mix(in srgb,#b59180,#517283 var(--night)),#9fb5a4 var(--day));
+  border:1px solid #c9d6d1; border-radius:12px; background:white; margin-bottom:12px;
+}
+.map-frame .site-map { margin:0; border:0; border-radius:11px 11px 0 0 }
+.map-frame .site-map.ready,.map-frame .region { background:var(--sea) }
+.map-frame .pins .marker .tag,.map-frame .places,.map-frame .regions,.map-frame .locator text { display:none }
+/* The referenced SVG has its own tree, outside .map-frame descendant selectors. */
+#peninsula path { stroke:var(--coast) }
+[fill="#c0dfe5"] { fill:var(--sea) }
+[fill="#ece7d6"] { fill:var(--neighbour) }
+[fill="#dfecd6"],[fill="#eaf0df"],
+[fill="#c8dfc3"],[fill="#d9e8d0"] { fill:var(--land) }
+.map-frame .north { color:color-mix(in srgb,#173a33,#d7e6f4 var(--night)); fill:currentColor }
+.map-frame .north path:last-child { fill:#173a33 }
+.map-frame .map-popover { width:min(316px,calc(100% - 12px)); border:1px solid #ffffff50 }
+.map-frame .map-popover span { font-size:.84rem }
+.map-frame .map-popover small { font-size:.78rem }
+.map-frame .marker { --pin:#b65608; --accent:#ec8509; --track:#efe4d4 }
+.map-frame .marker[data-tech=wind] { --pin:#006684; --accent:#0084ad; --track:#d6e8ed }
+[data-output] {
+  --part1:var(--track); --part2:var(--track); --part3:var(--track);
+}
+[data-output=low],[data-output=medium],[data-output=high] { --part1:var(--accent) }
+[data-output=medium],[data-output=high] { --part2:var(--accent) }
+[data-output=high] { --part3:var(--accent) }
+.map-frame .point,.levels i { position:relative }
+.map-frame .point {
+  width:40px; height:40px; border:0; color:var(--pin); background:#fff;
+  box-shadow:0 1px 5px #0e253950,0 0 0 1px #163a4326;
+}
+.map-frame .point::before,.levels i::before {
+  content:""; position:absolute; inset:2px; border-radius:50%;
+  background:conic-gradient(transparent 4deg,var(--part1) 4deg 116deg,transparent 116deg 124deg,
+    var(--part2) 124deg 236deg,transparent 236deg 244deg,var(--part3) 244deg 356deg,transparent 356deg);
+  mask:radial-gradient(closest-side,transparent calc(100% - 4px),black calc(100% - 3.5px));
+}
+.map-frame .point svg { width:21px; height:21px }
+.map-frame .marker[data-output=zero] { --pin:#526572; --track:#d7e0e4 }
+.map-frame .marker[data-output=unknown] .point { outline:2px dashed #53626b }
+.map-frame .marker.alarm .point { box-shadow:0 0 0 2px #ad3b11,0 2px 6px #173a334d }
+.map-frame .marker.alarm .point::after { top:-7px; right:-6px; line-height:16px; width:16px }
+.map-frame .marker:hover .point,.map-frame .marker:focus-visible .point {
+  outline:2px solid #134f43; outline-offset:2px; background:white; color:var(--pin)
+}
+.map-frame[data-phase=Night] .marker:hover .point,
+.map-frame[data-phase=Night] .marker:focus-visible .point { outline-color:white }
+.map-key,.levels,.levels span,.sky { display:flex; align-items:center }
+.map-key { gap:18px; padding:12px 18px; color:#36574e; font-size:.8rem; font-weight:600 }
+.sky { gap:7px; margin-right:auto }
+.sky svg { stroke:currentColor; stroke-width:1.9; stroke-linecap:round; fill:none; color:#a55115 }
+.sky svg>* { display:none }
+[data-phase=Night] .moon,[data-phase=Daylight] .sun,
+[data-phase=Dawn] .horizon,[data-phase=Dusk] .horizon { display:block }
+.sky .moon { color:#284d76; fill:#c6d6ee }
+.sky .sun circle { fill:#fed576 }
+.levels { gap:18px; --track:#d9e3df; --accent:#176753 }
+.levels span { gap:5px }
+.levels small { font-size:.75rem; font-weight:450; color:#536b63 }
+.levels i { width:17px; height:17px; flex:none }
+.levels i::before { inset:0; mask:radial-gradient(closest-side,transparent 58%,black 65%) }
+@media (max-width:880px) {
+  .map-key { gap:9px; flex-wrap:wrap; padding:10px 12px }
+  .levels { gap:12px }
+}
+@media (max-width:740px) {
+  .levels { width:100%; justify-content:space-between; gap:4px }
+  .levels span { display:grid; grid-template-columns:auto auto; gap:1px 4px; font-size:.76rem; align-self:start }
+  .levels small { grid-column:2; font-size:.7rem }
+  .levels i { width:15px; height:15px }
+  .key-label { font-weight:500; font-size:.76rem }
+}
+@media (max-width:370px) {
+  .map-key { padding:9px 7px }
+  .levels span,.levels small { font-size:.68rem }
+  .levels i { width:13px; height:13px }
+}

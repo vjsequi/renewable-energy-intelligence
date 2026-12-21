@@ -2,9 +2,13 @@
 
 from html import escape
 
+from astral import Observer, SunDirection
+from astral.sun import time_at_elevation
+
 from clients.dashboard.playback import ROOT, _hash, serialize
 from clients.dashboard.render import REASONS, show, site_label, technology_filter
-from clients.dashboard.site_map import icon, nearby_places, site_map
+from clients.dashboard.site_map import PLACES, icon, nearby_places, site_map
+from services.calendar import MADRID
 from services.config.sites import SITES
 
 
@@ -26,6 +30,7 @@ def panel(site, names):
       <div class="detail">
         <header><b>{tech.capitalize()} · {SITES[site]["rating_mw"]} MW rated</b>
           <span class="asof"></span></header>
+        <p class="output-summary"></p>
         {evidence}
         <figure>
           <svg viewBox="0 0 576 100" preserveAspectRatio="none" aria-hidden="true">
@@ -40,7 +45,20 @@ def panel(site, names):
     </details>"""
 
 
-def page(scope, frames):
+def light_times(day):
+    """Illustrative Madrid twilight. Plant eligibility still uses the individual site."""
+    city = Observer(*PLACES["Madrid"])
+    return [
+        time_at_elevation(city, angle, day, direction, MADRID, with_refraction=False)
+        for direction, angles in (
+            (SunDirection.RISING, (-6, 0, 6)),
+            (SunDirection.SETTING, (6, 0, -6)),
+        )
+        for angle in angles
+    ]
+
+
+def page(scope, frames, *, day):
     if (
         not scope
         or not set(scope) <= SITES.keys()
@@ -59,11 +77,13 @@ def page(scope, frames):
     mixed = len({v["tech"] for v in metadata.values()}) > 1
     cards = [{"site": s, "group": 0} for s in scope]
     style = (ROOT / "overview.css").read_text() + (ROOT / "day.css").read_text()
+    lighting = light_times(day)
     script = (
         (ROOT / "overview.js").read_text()
         + "\n"
         + (ROOT / "day.js").read_text()
-        + f"\nmountDay(document,{serialize(metadata)},{serialize(REASONS)},{serialize(frames)});"
+        + f"\nmountDay(document,{serialize(metadata)},{serialize(REASONS)},"
+        + f"{serialize(lighting)},{serialize(frames)});"
     )
     connect = "'none'" if frames is not None else "'self'"
     policy = (
@@ -86,7 +106,7 @@ def page(scope, frames):
 <header class="headline"><h1>Portfolio replay</h1>
 {technology_filter("Map technology") if mixed else ""}</header>
 <div class="player" id="player">
-  <div class="clock"><time id="clock"></time><span>18 Jun 2026<br>Madrid · CEST</span></div>
+  <div class="clock"><time id="clock"></time><span>{day:%d %b %Y}<br>Madrid · {lighting[0]:%Z}</span></div>
   <div class="transport">
     <button id="play" type="button">Play</button>
     <button id="step" type="button" aria-label="Advance five minutes">+5 min</button>
@@ -108,7 +128,26 @@ def page(scope, frames):
 <div><span id="energy-label">Day energy</span><strong id="energy"></strong></div>
 <div><span id="review-label">Plants to review</span><strong id="review"></strong></div>
 </section>
+<div class="map-frame">
 {site_map(names, overview, cards, show)}
+<div class="map-key">
+  <span class="sky" title="Simulated light over Madrid">
+    <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true">
+      <path class="moon" d="M20 15.1A9 9 0 0 1 8.9 4a8.6 8.6 0 1 0 11.1 11.1Z"/>
+      <g class="sun"><circle cx="12" cy="12" r="5"/>
+        <path d="M12 1v2m0 18v2M1 12h2m18 0h2M4.2 4.2l1.5 1.5m12.6 12.6 1.5 1.5M4.2 19.8l1.5-1.5m12.6-12.6 1.5-1.5"/></g>
+      <path class="horizon" d="M2 17h20M6 21h12M6 17a6 6 0 0 1 12 0M12 4v3M4 8l2 2m12 0 2-2"/>
+    </svg>
+    <b id="phase"></b>
+  </span>
+  <span class="key-label">Output vs rated power</span>
+  <div class="levels">
+    <span data-output="zero"><i></i>Zero</span>
+    <span data-output="low"><i></i>Low <small>&lt;30%</small></span>
+    <span data-output="medium"><i></i>Medium <small>30–&lt;70%</small></span>
+    <span data-output="high"><i></i>High <small>≥70%</small></span>
+  </div>
+</div></div>
 <div class="summary-line"><div id="message" role="status"></div><span id="coverage"></span></div>
 <header class="headline"><h2>Site readings</h2>
 {technology_filter("Readings technology") if mixed else ""}</header>
