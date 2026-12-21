@@ -23,26 +23,17 @@ def replay_point(tech):
             <path transform="rotate(240 12 10)" d="M11.6 10 10.6 5 12 0 13 5 12.4 10Z"/>
             <circle cx="12" cy="10" r="1.7"/>
           </g></svg>"""
-        weather = '<path class="vane" d="M10 1 17 18 10 14 3 18Z" fill="currentColor"/>'
     else:
         symbol = icon(tech)
-        weather = """<path d="M5 16a4 4 0 0 1-1-7.9A5.5 5.5 0 0 1 14.8 8a4 4 0 1 1 .2 8Z"
-                 stroke="currentColor" stroke-width="1.6" fill="#d9e7ef"/>"""
-    return f"""<span class="point">{symbol}<span class="trend" aria-hidden="true">
-        <svg viewBox="0 0 16 16" stroke="currentColor" fill="none" stroke-width="2.1"
-            stroke-linejoin="round" stroke-linecap="round"><path d="M2 8H14M9 3l5 5-5 5"/></svg>
-      </span></span>
-      <span class="weather-badge" aria-hidden="true">
-        <svg viewBox="0 0 20 20" width="16" height="16">{weather}</svg><span class="weather-reading"></span>
-      </span>"""
+    return f'<span class="point">{symbol}</span>'
 
 
 def layer_controls(technologies):
-    controls = [("weather", "Weather"), ("trends", "Trends")]
+    controls = []
     if "wind" in technologies:
-        controls.append(("motion", "Turbines"))
+        controls.append(("motion", "Animate turbines"))
     if "solar" in technologies:
-        controls.append(("events", "Events"))
+        controls.append(("events", "Timeline markers"))
     return "".join(
         f'<label><input id="layer-{name}" type="checkbox" checked>{label}</label>'
         for name, label in controls
@@ -196,7 +187,26 @@ def page(scope, frames, *, day):
 <div class="layers" role="group" aria-label="Replay layers">
   {layer_controls(technologies)}
 </div>
-<p id="layer-note"></p>
+<template id="site-context">
+  <span class="conditions">
+    <span class="weather-badge">
+      <svg class="weather-icon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+        <path class="vane" d="M10 1 17 18 10 14 3 18Z" fill="currentColor"/>
+        <path class="cloud" d="M5 16a4 4 0 0 1-1-7.9A5.5 5.5 0 0 1 14.8 8a4 4 0 1 1 .2 8Z"
+              stroke="currentColor" stroke-width="1.6" fill="none"/>
+      </svg>
+      <span class="weather-reading"></span>
+    </span>
+    <span class="trend-line">
+      <span class="trend" aria-hidden="true">
+        <svg viewBox="0 0 16 16" width="14" height="14" stroke="currentColor" fill="none"
+          stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M2 8H14M9 3l5 5-5 5"/></svg>
+      </span>
+      <span class="trend-reading"></span>
+    </span>
+  </span>
+</template>
 </div>
 <div class="summary-line"><div id="message" role="status"></div><span id="coverage"></span></div>
 <header class="headline"><h2>Site readings</h2>

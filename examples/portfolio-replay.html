@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gziKf0efCrbXKpJqkFDQQrZJTx4TcIfO6WnmyvsR8Es='; style-src 'sha256-fFXqRVbwXnT8pE84hKrE7t48eWJmzhyCzL/WTm0sI+M='; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TQMKaDx0HdHVo8p51FlJeeQDsTCTTga7EA1aUFmJmuQ='; style-src 'sha256-y9UdJsK43MsUSrupTqYv3CaWJEf+k1r7Nu6rzi4GvHY='; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <title>Portfolio replay · Renewable Energy Intelligence</title><style>* { box-sizing: border-box }
 body { margin: 0; background: #f3f5ef; color: #173a33; font: 16px/1.5 system-ui, sans-serif; font-variant-numeric: tabular-nums }
 main { width: min(1120px,92%); margin: 0 auto; padding: 32px 0 }
@@ -344,39 +344,38 @@ footer { margin-top:24px; font-size:.82rem }
   .levels span,.levels small { font-size:.68rem }
   .levels i { width:13px; height:13px }
 }
-/* Weather moves with the authorised site markers. Only the blades rotate. */
 .rotor { transform-origin:12px 10px }
-.pins .weather-badge {
-  position:absolute; left:48px; display:flex; align-items:center; gap:4px;
-  padding:4px 7px; color:#224f65; background:#f7fcfffa;
-  border:1px solid #a2bfc9; border-radius:8px;
-  box-shadow:0 1px 3px #102e421c; white-space:nowrap; font-size:.75rem;
+.map-frame .map-popover { width:min(312px,calc(100% - 12px)) }
+.map-frame .map-popover small { line-height:1.35 }
+.conditions,.map-popover .conditions {
+  display:grid; gap:4px; padding-top:7px; margin-top:7px; border-top:1px solid #ffffff40;
 }
-.pins .west .weather-badge { left:auto; right:48px }
-.weather-reading { font-weight:650 }
-.vane { transform-origin:10px 10px; color:#00759a }
-.weather-badge svg { flex:none }
-.map-list .weather-badge,.pins .weather-badge[hidden],.point .trend[hidden] { display:none }
-.point .trend {
-  display:grid; place-items:center; position:absolute; bottom:-6px; right:-6px;
-  background:#155c47; color:white; border:1.5px solid white; box-shadow:0 1px 3px #102e4240;
-  width:19px; height:19px; border-radius:50%; font:700 14px/1 system-ui;
+.conditions .weather-badge,.conditions .trend-line {
+  display:flex; align-items:center; gap:8px; margin:0;
 }
-.map-frame .point .trend svg { width:13px; height:13px }
+.conditions .weather-reading,.conditions .trend-reading { font-size:.8rem; margin:0 }
+.map-popover .conditions { color:#f5fff9 }
+.map-frame .map-popover.compact { padding:6px 10px; line-height:1.2 }
+.map-popover.compact > span,.map-popover.compact small { margin-top:2px; line-height:1.2 }
+.map-popover.compact .conditions { margin-top:3px; padding-top:3px; gap:2px }
+.conditions .weather-icon { flex:none }
+.map-popover .weather-icon { color:#aeedff }
+.weather-icon[data-kind=wind] .cloud,.weather-icon[data-kind=cloud] .vane { display:none }
+.conditions .trend:not([hidden]) {
+  display:grid; place-items:center; width:18px; height:18px; border-radius:50%; flex:none;
+  color:#113f38; background:#b9edc3; margin:0;
+}
 .trend[data-sense=up] svg { transform:rotate(-45deg) }
 .trend[data-sense=down] svg { transform:rotate(45deg) }
-.trend[data-sense=down] { background:#644686 }
-.trend[data-sense=steady] { background:#485f6d }
-.map-frame .marker.alarm .point::after { z-index:1 }
-.map-frame .map-popover { width:min(340px,calc(100% - 12px)) }
-.map-frame .map-popover small { line-height:1.45 }
+.conditions .trend[data-sense=down] { background:#e4d7fa }
+.conditions .trend[data-sense=steady] { background:#deebee }
+@media (hover:hover) and (pointer:fine) { .local-context { display:none } }
 .layers { display:flex; flex-wrap:wrap; gap:4px 22px; align-items:center;
   padding:2px 18px; border-top:1px solid #dfe8e3 }
 .layers label:not([hidden]) { display:flex; align-items:center; gap:7px; cursor:pointer;
   font-size:.82rem; font-weight:600; color:#23493e; min-height:40px }
 .layers input { width:16px; height:16px; margin:0; accent-color:#126451; cursor:pointer }
 .layers label:has(input:disabled) { color:#536b63; cursor:default }
-#layer-note { margin:0; padding:0 18px 12px; font-size:.78rem; color:#4a645e }
 #event-track { height:30px; position:relative; margin:0 8px }
 #event-track::after { content:""; position:absolute; inset:50% 0 auto; height:1px; background:#d6e0db; pointer-events:none }
 #event-track button { z-index:1; position:absolute; transform:translateX(-50%); top:0; width:12px;
@@ -397,13 +396,11 @@ footer { margin-top:24px; font-size:.82rem }
   .layers { padding:2px 12px; gap:3px 8px; justify-content:space-between }
   .layers label:not([hidden]) { font-size:.76rem; gap:4px; min-height:42px }
   .layers input { width:14px; height:14px }
-  #layer-note { padding:0 12px 10px; font-size:.73rem }
-  .pins .weather-badge { padding:4px 5px; gap:2px; font-size:.69rem }
-  .weather-badge svg { width:14px; height:14px }
 }
-@media (max-width:375px) {
-  .layers { display:grid; grid-template-columns:repeat(2,1fr); gap:0 12px }
-  .layers label:not([hidden]) { min-height:36px }
+@media (max-width:355px) {
+  .map-frame .map-popover.compact > span { font-size:.77rem }
+  .layers { padding:2px 7px; gap:4px }
+  .layers label:not([hidden]) { font-size:.7rem }
 }
 </style></head>
 <body><main>
@@ -581,14 +578,7 @@ footer { margin-top:24px; font-size:.82rem }
         viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
         stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.6" fill="currentColor" stroke="none"/>
         <path d="M12 1v3m0 16v3M1 12h3m16 0h3M4.2 4.2l2.2 2.2m11.2 11.2 2.2 2.2
-        M4.2 19.8l2.2-2.2M17.6 6.4l2.2-2.2"/></svg><span class="trend" aria-hidden="true">
-        <svg viewBox="0 0 16 16" stroke="currentColor" fill="none" stroke-width="2.1"
-            stroke-linejoin="round" stroke-linecap="round"><path d="M2 8H14M9 3l5 5-5 5"/></svg>
-      </span></span>
-      <span class="weather-badge" aria-hidden="true">
-        <svg viewBox="0 0 20 20" width="16" height="16"><path d="M5 16a4 4 0 0 1-1-7.9A5.5 5.5 0 0 1 14.8 8a4 4 0 1 1 .2 8Z"
-                 stroke="currentColor" stroke-width="1.6" fill="#d9e7ef"/></svg><span class="weather-reading"></span>
-      </span><span class="tag"><b>Mérida</b><small>S01</small></span>
+        M4.2 19.8l2.2-2.2M17.6 6.4l2.2-2.2"/></svg></span><span class="tag"><b>Mérida</b><small>S01</small></span>
           <span class="pin-reading">Solar · Waiting · 10 MW rated</span></a><a class="marker" data-group="0" href="#site-S02"
             data-lat="39.41" data-lon="-3.155" data-distance="5.2" data-tech="solar"
             aria-label="Alcázar de San Juan · S02, Solar · Waiting · 12 MW rated, view site details">
@@ -596,14 +586,7 @@ footer { margin-top:24px; font-size:.82rem }
         viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
         stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.6" fill="currentColor" stroke="none"/>
         <path d="M12 1v3m0 16v3M1 12h3m16 0h3M4.2 4.2l2.2 2.2m11.2 11.2 2.2 2.2
-        M4.2 19.8l2.2-2.2M17.6 6.4l2.2-2.2"/></svg><span class="trend" aria-hidden="true">
-        <svg viewBox="0 0 16 16" stroke="currentColor" fill="none" stroke-width="2.1"
-            stroke-linejoin="round" stroke-linecap="round"><path d="M2 8H14M9 3l5 5-5 5"/></svg>
-      </span></span>
-      <span class="weather-badge" aria-hidden="true">
-        <svg viewBox="0 0 20 20" width="16" height="16"><path d="M5 16a4 4 0 0 1-1-7.9A5.5 5.5 0 0 1 14.8 8a4 4 0 1 1 .2 8Z"
-                 stroke="currentColor" stroke-width="1.6" fill="#d9e7ef"/></svg><span class="weather-reading"></span>
-      </span><span class="tag"><b>Alcázar de San Juan</b><small>S02</small></span>
+        M4.2 19.8l2.2-2.2M17.6 6.4l2.2-2.2"/></svg></span><span class="tag"><b>Alcázar de San Juan</b><small>S02</small></span>
           <span class="pin-reading">Solar · Waiting · 12 MW rated</span></a><a class="marker" data-group="0" href="#site-S03"
             data-lat="37.092" data-lon="-2.32" data-distance="7.8" data-tech="solar"
             aria-label="Tabernas · S03, Solar · Waiting · 8 MW rated, view site details">
@@ -611,14 +594,7 @@ footer { margin-top:24px; font-size:.82rem }
         viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
         stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.6" fill="currentColor" stroke="none"/>
         <path d="M12 1v3m0 16v3M1 12h3m16 0h3M4.2 4.2l2.2 2.2m11.2 11.2 2.2 2.2
-        M4.2 19.8l2.2-2.2M17.6 6.4l2.2-2.2"/></svg><span class="trend" aria-hidden="true">
-        <svg viewBox="0 0 16 16" stroke="currentColor" fill="none" stroke-width="2.1"
-            stroke-linejoin="round" stroke-linecap="round"><path d="M2 8H14M9 3l5 5-5 5"/></svg>
-      </span></span>
-      <span class="weather-badge" aria-hidden="true">
-        <svg viewBox="0 0 20 20" width="16" height="16"><path d="M5 16a4 4 0 0 1-1-7.9A5.5 5.5 0 0 1 14.8 8a4 4 0 1 1 .2 8Z"
-                 stroke="currentColor" stroke-width="1.6" fill="#d9e7ef"/></svg><span class="weather-reading"></span>
-      </span><span class="tag"><b>Tabernas</b><small>S03</small></span>
+        M4.2 19.8l2.2-2.2M17.6 6.4l2.2-2.2"/></svg></span><span class="tag"><b>Tabernas</b><small>S03</small></span>
           <span class="pin-reading">Solar · Waiting · 8 MW rated</span></a><a class="marker" data-group="0" href="#site-W01"
             data-lat="43.495" data-lon="-7.817" data-distance="5.7" data-tech="wind"
             aria-label="As Pontes · W01, Wind · Waiting · 20 MW rated, view site details">
@@ -630,13 +606,7 @@ footer { margin-top:24px; font-size:.82rem }
             <path transform="rotate(120 12 10)" d="M11.6 10 10.6 5 12 0 13 5 12.4 10Z"/>
             <path transform="rotate(240 12 10)" d="M11.6 10 10.6 5 12 0 13 5 12.4 10Z"/>
             <circle cx="12" cy="10" r="1.7"/>
-          </g></svg><span class="trend" aria-hidden="true">
-        <svg viewBox="0 0 16 16" stroke="currentColor" fill="none" stroke-width="2.1"
-            stroke-linejoin="round" stroke-linecap="round"><path d="M2 8H14M9 3l5 5-5 5"/></svg>
-      </span></span>
-      <span class="weather-badge" aria-hidden="true">
-        <svg viewBox="0 0 20 20" width="16" height="16"><path class="vane" d="M10 1 17 18 10 14 3 18Z" fill="currentColor"/></svg><span class="weather-reading"></span>
-      </span><span class="tag"><b>As Pontes</b><small>W01</small></span>
+          </g></svg></span><span class="tag"><b>As Pontes</b><small>W01</small></span>
           <span class="pin-reading">Wind · Waiting · 20 MW rated</span></a><a class="marker" data-group="0" href="#site-W02"
             data-lat="41.55" data-lon="-1.15" data-distance="4.4" data-tech="wind"
             aria-label="La Muela · W02, Wind · Waiting · 24 MW rated, view site details">
@@ -648,13 +618,7 @@ footer { margin-top:24px; font-size:.82rem }
             <path transform="rotate(120 12 10)" d="M11.6 10 10.6 5 12 0 13 5 12.4 10Z"/>
             <path transform="rotate(240 12 10)" d="M11.6 10 10.6 5 12 0 13 5 12.4 10Z"/>
             <circle cx="12" cy="10" r="1.7"/>
-          </g></svg><span class="trend" aria-hidden="true">
-        <svg viewBox="0 0 16 16" stroke="currentColor" fill="none" stroke-width="2.1"
-            stroke-linejoin="round" stroke-linecap="round"><path d="M2 8H14M9 3l5 5-5 5"/></svg>
-      </span></span>
-      <span class="weather-badge" aria-hidden="true">
-        <svg viewBox="0 0 20 20" width="16" height="16"><path class="vane" d="M10 1 17 18 10 14 3 18Z" fill="currentColor"/></svg><span class="weather-reading"></span>
-      </span><span class="tag"><b>La Muela</b><small>W02</small></span>
+          </g></svg></span><span class="tag"><b>La Muela</b><small>W02</small></span>
           <span class="pin-reading">Wind · Waiting · 24 MW rated</span></a><a class="marker" data-group="0" href="#site-W03"
             data-lat="36.075" data-lon="-5.615" data-distance="6.9" data-tech="wind"
             aria-label="Tarifa · W03, Wind · Waiting · 16 MW rated, view site details">
@@ -666,13 +630,7 @@ footer { margin-top:24px; font-size:.82rem }
             <path transform="rotate(120 12 10)" d="M11.6 10 10.6 5 12 0 13 5 12.4 10Z"/>
             <path transform="rotate(240 12 10)" d="M11.6 10 10.6 5 12 0 13 5 12.4 10Z"/>
             <circle cx="12" cy="10" r="1.7"/>
-          </g></svg><span class="trend" aria-hidden="true">
-        <svg viewBox="0 0 16 16" stroke="currentColor" fill="none" stroke-width="2.1"
-            stroke-linejoin="round" stroke-linecap="round"><path d="M2 8H14M9 3l5 5-5 5"/></svg>
-      </span></span>
-      <span class="weather-badge" aria-hidden="true">
-        <svg viewBox="0 0 20 20" width="16" height="16"><path class="vane" d="M10 1 17 18 10 14 3 18Z" fill="currentColor"/></svg><span class="weather-reading"></span>
-      </span><span class="tag"><b>Tarifa</b><small>W03</small></span>
+          </g></svg></span><span class="tag"><b>Tarifa</b><small>W03</small></span>
           <span class="pin-reading">Wind · Waiting · 16 MW rated</span></a></div>
       <div class="map-popover" id="site-tip" role="tooltip" hidden>
         <b></b><span></span><small></small>
@@ -700,9 +658,28 @@ footer { margin-top:24px; font-size:.82rem }
   </div>
 </div>
 <div class="layers" role="group" aria-label="Replay layers">
-  <label><input id="layer-weather" type="checkbox" checked>Weather</label><label><input id="layer-trends" type="checkbox" checked>Trends</label><label><input id="layer-motion" type="checkbox" checked>Turbines</label><label><input id="layer-events" type="checkbox" checked>Events</label>
+  <label><input id="layer-motion" type="checkbox" checked>Animate turbines</label><label><input id="layer-events" type="checkbox" checked>Timeline markers</label>
 </div>
-<p id="layer-note"></p>
+<template id="site-context">
+  <span class="conditions">
+    <span class="weather-badge">
+      <svg class="weather-icon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+        <path class="vane" d="M10 1 17 18 10 14 3 18Z" fill="currentColor"/>
+        <path class="cloud" d="M5 16a4 4 0 0 1-1-7.9A5.5 5.5 0 0 1 14.8 8a4 4 0 1 1 .2 8Z"
+              stroke="currentColor" stroke-width="1.6" fill="none"/>
+      </svg>
+      <span class="weather-reading"></span>
+    </span>
+    <span class="trend-line">
+      <span class="trend" aria-hidden="true">
+        <svg viewBox="0 0 16 16" width="14" height="14" stroke="currentColor" fill="none"
+          stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M2 8H14M9 3l5 5-5 5"/></svg>
+      </span>
+      <span class="trend-reading"></span>
+    </span>
+  </span>
+</template>
 </div>
 <div class="summary-line"><div id="message" role="status"></div><span id="coverage"></span></div>
 <header class="headline"><h2>Site readings</h2>
@@ -1238,10 +1215,36 @@ function trendText(value) {
   return {up:"Rising",down:"Falling",steady:"Steady"}[value.sense]+" · "+delta+" over 15 min";
 }
 
-function mountLayers(root,map,pins,meta,frames,redraw,browse) {
+export function siteContext(frames,index,site,rating) {
+  const sample = frames[index].sites[site].weather;
+  const label = weatherText(sample);
+  const change = trendAt(frames,index,site,rating);
+  return {
+    weather:"Simulated "+label[0].toLowerCase()+label.slice(1),
+    direction:sample?.toward_deg ?? null,
+    sense:change?.sense ?? null,
+    trend:trendText(change)
+  };
+}
+
+function showContext(container,context) {
+  const template = container.ownerDocument.getElementById("site-context");
+  const content = template.content.cloneNode(true);
+  content.querySelector(".weather-reading").textContent = context.weather;
+  const icon = content.querySelector(".weather-icon");
+  icon.dataset.kind = context.direction===null ? "cloud" : "wind";
+  if (context.direction!==null) icon.style.transform = "rotate("+context.direction+"deg)";
+  const arrow = content.querySelector(".trend");
+  arrow.hidden = !context.sense;
+  if (context.sense) arrow.dataset.sense = context.sense;
+  content.querySelector(".trend-reading").textContent = context.trend;
+  container.append(content);
+}
+
+function mountLayers(root,pins,meta,frames,redraw,browse) {
   const get = name=>root.getElementById("layer-"+name);
   const on = name=>get(name)?.checked;
-  const track = root.getElementById("event-track"), note = root.getElementById("layer-note");
+  const track = root.getElementById("event-track");
   const reduced = root.defaultView.matchMedia("(prefers-reduced-motion: reduce)");
   const motion = get("motion");
   const animations = new Map();
@@ -1264,44 +1267,10 @@ function mountLayers(root,map,pins,meta,frames,redraw,browse) {
   reduced.addEventListener("change",()=>{preferences(); redraw();});
   for (const control of root.querySelectorAll(".layers input")) control.onchange = redraw;
 
-  // Anchor the weather labels away from the centre of the fitted portfolio.
-  function place() {
-    const width = map.clientWidth;
-    for (const pin of pins) {
-      if (pin.hidden || !pin.closest(".pins")) continue;
-      const x = pin.offsetLeft, need = pin.dataset.tech==="wind" ? 114 : 90;
-      pin.classList.toggle("west",x>=need && (x<width/2 || width-x<need));
-    }
-  }
-  new ResizeObserver(place).observe(map);
-
-  function describe(id,index) {
-    const parts = [];
-    if (on("weather")) {
-      const label = weatherText(frames[index].sites[id].weather);
-      parts.push("Simulated "+label[0].toLowerCase()+label.slice(1));
-    }
-    if (on("trends")) parts.push(trendText(trendAt(frames,index,id,meta[id].rating)));
-    return parts.join(" · ");
-  }
-
   function paint(pin,index,running) {
-    const id = pin.hash.slice(6);
-    const weather = frames[index].sites[id].weather;
-    const badge = pin.querySelector(".weather-badge");
-    const solar = meta[id].tech==="solar";
-    badge.hidden = !on("weather") || !Number.isFinite(solar ? weather?.cloud_pct : weather?.wind_ms);
-    if (!badge.hidden) {
-      badge.querySelector(".weather-reading").textContent = solar ? weather.cloud_pct+"%" : weather.wind_ms.toFixed(1)+" m/s";
-      if (!solar) badge.querySelector(".vane").style.transform = "rotate("+weather.toward_deg+"deg)";
-    }
-    const change = on("trends") && trendAt(frames,index,id,meta[id].rating);
-    const arrow = pin.querySelector(".trend");
-    arrow.hidden = !change;
-    if (change) arrow.dataset.sense = change.sense;
     const animation = animations.get(pin);
     if (!animation) return;
-    const rate = rotorRate(weather?.wind_ms);
+    const rate = rotorRate(frames[index].sites[pin.hash.slice(6)].weather?.wind_ms);
     if (running && on("motion") && rate && !pin.hidden) {
       if (animation.playbackRate!==rate) animation.updatePlaybackRate(rate);
       if (animation.playState!=="running") animation.play();
@@ -1311,22 +1280,12 @@ function mountLayers(root,map,pins,meta,frames,redraw,browse) {
   let previous = "";
   function markers(passed,ids) {
     const wind = ids.some(id=>meta[id].tech==="wind"), solar = ids.some(id=>meta[id].tech==="solar");
-    const notes = [];
-    if (on("weather")) {
-      const shown = [solar && "cloud cover",wind && "wind (arrows point downwind)"].filter(Boolean);
-      notes.push("Simulated "+shown.join(" and "));
-    }
-    if (on("trends")) notes.push("Output vs 15 min ago");
-    if (on("motion") && wind) notes.push("Rotors turn during playback");
     if (motion) motion.parentElement.hidden = !wind;
     if (get("events")) get("events").parentElement.hidden = !solar;
-    note.textContent = notes.join(" · ");
-    note.hidden = !notes.length;
     track.hidden = !on("events") || !solar;
     const key = ids.join()+"/"+passed.length+"/"+track.hidden;
     if (previous===key) return;
     previous=key;
-    place();
     const items = [];
     if (!track.hidden) for (const event of passed) {
       const button = root.createElement("button");
@@ -1342,7 +1301,7 @@ function mountLayers(root,map,pins,meta,frames,redraw,browse) {
     track.replaceChildren(...items);
   }
 
-  return {paint,describe,markers,stop:()=>animations.forEach(animation=>animation.pause())};
+  return {paint,markers,stop:()=>animations.forEach(animation=>animation.pause())};
 }
 
 // Presentation only. dbt and the detector supply the evidence for every instant.
@@ -1505,8 +1464,8 @@ export function mountDay(root, meta, reasons, lighting, portable) {
     panel.querySelector(".output-summary").textContent =
       outputText(row.mw,rating,outputBand(row.mw,rating))+" of rated power";
     const context = panel.querySelector(".local-context");
-    context.textContent = layers.describe(id,index);
-    context.hidden = !context.textContent;
+    context.replaceChildren();
+    showContext(context,siteContext(frames,index,id,rating));
     panel.querySelector(".asof").textContent = stamp(frames[index])+" Madrid";
     if (row.warnings) {
       panel.querySelector(".observation").textContent = row.measured ?
@@ -1538,16 +1497,29 @@ export function mountDay(root, meta, reasons, lighting, portable) {
     const reading = band==="unknown" ? output : powerLabel(row.mw)+" / "+meta[id].rating+" MW · "+output;
     const state = statusOf(row,reasons);
     layers.paint(pin,index,playing || tracking);
-    const context = layers.describe(id,index);
+    const context = siteContext(frames,index,id,meta[id].rating);
     pin.classList.toggle("alarm",!!row.warnings?.length);
     pin.querySelector(".pin-reading").textContent = reading;
-    pin.setAttribute("aria-label",[meta[id].name,id,meta[id].tech,reading,state,context,"View details"].join(", "));
+    pin.setAttribute("aria-label",[meta[id].name,id,meta[id].tech,reading,state,context.weather,context.trend,"View details"].join(", "));
     if (!tip.hidden && tip.querySelector("b").textContent.endsWith(" · "+id)) {
       tip.querySelector("span").textContent = reading;
-      tip.querySelector("small").textContent = [state,context,pin.dataset.distance+" km from town centre"].filter(Boolean).join(" · ");
-      // Account for line wraps when a warning or level changes during playback.
-      const y = pin.offsetTop, h = tip.offsetHeight;
-      tip.style.top = (y >= h+32 ? y-h-26 : Math.min(y+26,map.clientHeight-h-6))+"px";
+      const detail = tip.querySelector("small");
+      detail.textContent = state+" · "+pin.dataset.distance+" km from centre";
+      showContext(detail,context);
+      // Prefer the open side of the map. On narrow screens use the larger vertical gap.
+      const x = pin.offsetLeft, y = pin.offsetTop, w = tip.offsetWidth;
+      const width = map.clientWidth, height = map.clientHeight;
+      const beside = Math.min(x,width-x) >= w+36;
+      tip.classList.toggle("compact",!beside);
+      const h = tip.offsetHeight;
+      let left = x-w/2;
+      if (beside) {
+        const positions = pins.filter(p=>!p.hidden).map(p=>p.offsetLeft);
+        left = x<width/2 ? Math.min(...positions)-w-30 : Math.max(...positions)+30;
+      }
+      const top = beside ? y-h/2 : (y<height/2 ? y+28 : y-h-28);
+      tip.style.left = Math.max(6,Math.min(left,width-w-6))+"px";
+      tip.style.top = Math.max(6,Math.min(top,height-h-6))+"px";
     }
   }
 
@@ -1654,7 +1626,7 @@ export function mountDay(root, meta, reasons, lighting, portable) {
     find("notice").hidden = !!portable;
     find("dashboard").hidden = false;
     const filterMap = mountMap(map);
-    layers = mountLayers(root,map,pins,meta,frames,draw,browse);
+    layers = mountLayers(root,pins,meta,frames,draw,browse);
     play.onclick = () => playing || tracking ? browse(index) : start();
     find("step").onclick = () => browse(index+1);
     find("speed").onchange = () => {if (playing) tick();};

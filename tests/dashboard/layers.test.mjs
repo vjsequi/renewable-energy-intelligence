@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {trendAt, rotorRate, weatherText, markerTimes} from "../../clients/dashboard/layers.js";
+import {trendAt, rotorRate, weatherText, markerTimes, siteContext} from "../../clients/dashboard/layers.js";
 
 test("trends compare against 15 minutes earlier and distinguish noise from a rise or fall",()=>{
   const rows = [0,5,4,0.2,4.2,4.05].map((mw,i)=>({
@@ -35,4 +35,19 @@ test("event markers expose only elapsed transitions and retain distinct recovery
   assert.deepEqual(markerTimes(events,120),[]);
   assert.deepEqual(markerTimes(events,121),events.slice(0,1));
   assert.deepEqual(markerTimes(events,129),events.slice(0,2));
+});
+
+test("site preview follows the selected interval and omits the trend arrow without a baseline",()=>{
+  const frames = [1,2,3,4,0].map((mw,i)=>({
+    at:new Date(i*300000).toISOString(),
+    sites:{a:{mw,weather:{cloud_pct:10+i}},b:{mw:5,weather:{wind_ms:7.3,toward_deg:90}}}
+  }));
+  assert.equal(siteContext(frames,0,"a",10).sense,null);
+  assert.deepEqual(siteContext(frames,3,"a",10),{
+    weather:"Simulated cloud cover 13%", direction:null, sense:"up", trend:"Rising · +3.00 MW over 15 min"
+  });
+  assert.equal(siteContext(frames,4,"a",10).sense,"down");
+  assert.deepEqual(siteContext(frames,3,"b",20),{
+    weather:"Simulated wind 7.3 m/s toward E", direction:90, sense:"steady", trend:"Steady · 0.00 MW over 15 min"
+  });
 });

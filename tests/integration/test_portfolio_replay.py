@@ -189,3 +189,17 @@ def test_display_weather_is_repeatable_and_isolated():
             assert all(set(w) == {"cloud_pct"} and 0 <= w["cloud_pct"] <= 100 for w in samples)
     assert map_weather("S02", ENDS[144])["cloud_pct"] > 60
     assert map_weather("S02", ENDS[143])["cloud_pct"] < 40
+
+
+def test_site_context_is_not_a_persistent_map_layer():
+    from simulator.portfolio_day import Feed
+
+    html = Feed("portfolio").page(live=True)
+    pins = html.split('<div class="pins">', 1)[1].split('<div class="map-popover"', 1)[0]
+    assert pins.count('class="marker"') == 6 and pins.count('class="rotor"') == 3
+    assert 'class="trend"' not in pins and 'class="weather-badge"' not in pins
+    assert 'id="layer-weather"' not in html and 'id="layer-trends"' not in html
+    assert 'id="layer-motion"' in html and 'id="layer-events"' in html
+    assert 'id="event-track"' in html and 'id="site-tip"' in html
+    preview = html.split('<template id="site-context">', 1)[1].split("</template>", 1)[0]
+    assert 'class="trend"' in preview and 'class="weather-badge"' in preview

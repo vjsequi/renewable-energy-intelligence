@@ -8,18 +8,20 @@ Six fictional sites in mainland Spain support three decisions. Operators investi
 
 Download [the six-site replay](examples/portfolio-replay.html) using **Download raw file** on GitHub. Open it in a browser with JavaScript enabled. It starts paused at **10:10 Madrid time on 18 June 2026** when the first warning opens at Mérida. Select **Play** to advance five minutes per second or **Next event** to skip to the next warning change. Drag the clock back to investigate earlier evidence. The two technology selectors stay in sync.
 
-[Watch the nine-second map demo](examples/portfolio-layers.gif) from 11:55 to 12:35. Pause the interactive replay or change the four switches under its map to compare the layers. They start enabled where applicable. System reduced motion turns off rotation.
+[Watch the nine-second map demo](examples/portfolio-layers.gif) from 11:55 to 12:35. Hover over a site or focus its marker with the keyboard to see its name, ID, output, warning status and simulated weather. On a touchscreen, tap a marker to open the same information in its site details.
+
+The preview shows cloud cover for solar sites or wind speed and direction for wind farms. The trend arrow compares power with 15 minutes earlier. A change smaller than 1% of rated capacity counts as steady. The first three frames have no comparison.
+
+Two switches below the map start enabled where applicable.
 
 | Switch | What to look for |
 | --- | --- |
-| Weather | Clouds show simulated cover at solar sites. Blue arrows at wind farms point downwind and show simulated speed in m/s. |
-| Trends | Small arrows on the pins compare power with 15 minutes earlier. A change smaller than 1% of rated capacity counts as steady. The first three frames have no comparison. |
-| Turbines | During playback or live follow, the blades turn faster at higher simulated wind speeds. Towers stay still. Rotation is illustrative. |
-| Events | Select a diamond for opening, a square for pending reassessment or a circle for recovery. Only elapsed events appear. The warning history gives larger targets with site names and times. |
+| Animate turbines | During playback or live follow, the blades turn faster at higher simulated wind speeds. Towers stay still. Rotation is illustrative and respects the device’s reduced motion setting. |
+| Timeline markers | Select a diamond for opening, a square for pending reassessment or a circle for recovery. Only elapsed events appear. The warning history gives larger targets with site names and times. |
 
 [Compare daylight, dusk and night](examples/portfolio-map.png) on the original map without these layers. The map follows Madrid’s sun angle, with a gradual colour change between 6° below and 6° above the horizon. Each solar plant still uses its own location for performance checks.
 
-Hover or use the keyboard to reveal a site’s name, ID, output and warning status. On a phone, tap the marker to open its details. The segments around each sun or turbine show reported power as a share of the site’s rating. Zero leaves the ring empty. One segment means positive output below 30%, two mean at least 30% and below 70%, and three mean at least 70%. These visual bands do not open or clear warnings. The **!** badge marks an investigation.
+The segments around each sun or turbine show reported power as a share of the site’s rating. Zero leaves the ring empty. One segment means positive output below 30%, two mean at least 30% and below 70%, and three mean at least 70%. These visual bands do not open or clear warnings. The **!** badge marks an investigation.
 
 Select a sun or turbine for reported power, cumulative energy and its chart. Solar sites also show expected output when eligible, the simulated station reading and any open investigation. Watch the meter at Alcázar de San Juan freeze at 12:10 and the Tabernas warning go pending at 15:45. The [local sender mode](simulator/README.md#follow-the-portfolio-through-one-day) follows six independent HTTPS senders on one computer. Both modes use invented weather. The wind maintenance comparison below uses a separate December forecast.
 

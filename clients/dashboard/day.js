@@ -158,8 +158,8 @@ export function mountDay(root, meta, reasons, lighting, portable) {
     panel.querySelector(".output-summary").textContent =
       outputText(row.mw,rating,outputBand(row.mw,rating))+" of rated power";
     const context = panel.querySelector(".local-context");
-    context.textContent = layers.describe(id,index);
-    context.hidden = !context.textContent;
+    context.replaceChildren();
+    showContext(context,siteContext(frames,index,id,rating));
     panel.querySelector(".asof").textContent = stamp(frames[index])+" Madrid";
     if (row.warnings) {
       panel.querySelector(".observation").textContent = row.measured ?
@@ -191,16 +191,29 @@ export function mountDay(root, meta, reasons, lighting, portable) {
     const reading = band==="unknown" ? output : powerLabel(row.mw)+" / "+meta[id].rating+" MW · "+output;
     const state = statusOf(row,reasons);
     layers.paint(pin,index,playing || tracking);
-    const context = layers.describe(id,index);
+    const context = siteContext(frames,index,id,meta[id].rating);
     pin.classList.toggle("alarm",!!row.warnings?.length);
     pin.querySelector(".pin-reading").textContent = reading;
-    pin.setAttribute("aria-label",[meta[id].name,id,meta[id].tech,reading,state,context,"View details"].join(", "));
+    pin.setAttribute("aria-label",[meta[id].name,id,meta[id].tech,reading,state,context.weather,context.trend,"View details"].join(", "));
     if (!tip.hidden && tip.querySelector("b").textContent.endsWith(" · "+id)) {
       tip.querySelector("span").textContent = reading;
-      tip.querySelector("small").textContent = [state,context,pin.dataset.distance+" km from town centre"].filter(Boolean).join(" · ");
-      // Account for line wraps when a warning or level changes during playback.
-      const y = pin.offsetTop, h = tip.offsetHeight;
-      tip.style.top = (y >= h+32 ? y-h-26 : Math.min(y+26,map.clientHeight-h-6))+"px";
+      const detail = tip.querySelector("small");
+      detail.textContent = state+" · "+pin.dataset.distance+" km from centre";
+      showContext(detail,context);
+      // Prefer the open side of the map. On narrow screens use the larger vertical gap.
+      const x = pin.offsetLeft, y = pin.offsetTop, w = tip.offsetWidth;
+      const width = map.clientWidth, height = map.clientHeight;
+      const beside = Math.min(x,width-x) >= w+36;
+      tip.classList.toggle("compact",!beside);
+      const h = tip.offsetHeight;
+      let left = x-w/2;
+      if (beside) {
+        const positions = pins.filter(p=>!p.hidden).map(p=>p.offsetLeft);
+        left = x<width/2 ? Math.min(...positions)-w-30 : Math.max(...positions)+30;
+      }
+      const top = beside ? y-h/2 : (y<height/2 ? y+28 : y-h-28);
+      tip.style.left = Math.max(6,Math.min(left,width-w-6))+"px";
+      tip.style.top = Math.max(6,Math.min(top,height-h-6))+"px";
     }
   }
 
@@ -307,7 +320,7 @@ export function mountDay(root, meta, reasons, lighting, portable) {
     find("notice").hidden = !!portable;
     find("dashboard").hidden = false;
     const filterMap = mountMap(map);
-    layers = mountLayers(root,map,pins,meta,frames,draw,browse);
+    layers = mountLayers(root,pins,meta,frames,draw,browse);
     play.onclick = () => playing || tracking ? browse(index) : start();
     find("step").onclick = () => browse(index+1);
     find("speed").onchange = () => {if (playing) tick();};
