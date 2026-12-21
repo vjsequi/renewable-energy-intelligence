@@ -72,7 +72,7 @@ were byte-identical across the two directories.
 | `python.cdx.json` | `1cb32e3a2279cfe4d9fbdc49095ff6f9ed885d723b76133d9ab7bfcfed1c4f1d` |
 | `review.json` | `b632c6d25566fe880c9ad140a9eef40a0f94c305befe9b947c25849151852271` |
 
-Run `python -m pytest -q -rs tests/build_review` in the locked test environment.
+Run `python -m pytest -q -rs tests/build_review/test_replay.py` in the locked test environment.
 Require all 12 checks for this replay. A skip on a different platform means
 the build evidence is missing. The first run failed with the CLI absent. The
 missing-report regression then exposed an unhelpful interpreter flag in the failure
@@ -81,7 +81,7 @@ All 12 checks passed on the pinned builder. The broader run below passed 36
 checks including the existing [advisory and incident drill](../tests/integration/test_recovery.py).
 
 ```bash
-python -m pytest -q -rs tests/build_review tests/contract/test_evidence_packet.py \
+python -m pytest -q -rs tests/build_review/test_replay.py tests/contract/test_evidence_packet.py \
   tests/contract/test_provenance.py tests/contract/test_offline_build.py \
   tests/integration/test_recovery.py
 ```
@@ -100,6 +100,35 @@ ruff check ci --select S --ignore-noqa
 gitleaks dir --redact=100 ci
 gitleaks dir --redact=100 tests/build_review
 ```
+
+## Compare installed environments separately
+
+Use an external trusted Python 3.12 interpreter on Linux after two offline uv
+installs at the same absolute path. Move each completed tree aside before the
+next install. Set `installed` to their parent directory and keep both trees
+inactive and read-only during comparison.
+
+```bash
+python -I -S ci/installed.py "$installed/first" "$installed/second"
+python -m pytest -q tests/build_review/test_installed.py
+```
+
+The comparator requires distinct roots, the pinned lock, Python 3.12.14 metadata,
+118 Linux package names and versions, the expected uv files and a complete set
+of installed `RECORD` paths. It rejects unclaimed files, unexpected links, special
+files, empty directories and differences. It never follows links or opens paths
+from a `RECORD`. The fingerprint is SHA-256 over compact ASCII JSON rows sorted
+by relative path. Each row contains the path, full POSIX mode and file SHA-256,
+raw link destination or null for a directory. The root is `.`. Timestamps,
+owners and extended attributes are outside this comparison.
+
+The first comparator accepted matching empty directories and ambiguous paths
+containing `missing/../`. Both examples now fail. All 19 fixture checks passed.
+
+**HOLD.** Equal trees can share the same installation-order collision or altered
+package. The tool does not verify `RECORD` hashes, interpreter targets, tool origin,
+runtime behavior or authorization. Preserve the conflicting dbt claims for
+independent review. This fingerprint is separate from the source tar digest.
 
 ## Least-privilege CI proposal
 
