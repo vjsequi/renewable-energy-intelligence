@@ -60,6 +60,7 @@ def to_slot(x):
         rules,
         x["qualifies"],
         x["recovering"],
+        (x["station"], x["factor"], x["minimum_mw"]),
     )
 
 

@@ -158,4 +158,35 @@ def test_c01_c04_c07_c83_scoped_partial_and_corrected(dbt_hour, clock, start, ev
     pilot.refresh()
     assert read("generation_overview", end=start)["mw"] == Decimal("47.5")
     assert read("generation_overview")["end"] == clock.now
+
+    user = Session("limited", True, op.expires)
+    action = "generation_overview"
+    g.replace(user.subject, {action: ["S01", "S02"], "solar_investigations": ["S02"]})
+
+    def page(**options):
+        return pilot.reader.query(user, action, end=start, page_size=1, **options)
+
+    original = page()
+    assert original["value"]["mw"] == 13 and original["total"] == 2
+    token = original["next_page"]
+    ref = pilot.reader.query(user, "solar_investigations")["value"][0]["calculation"]["evidence"]
+
+    def revoke(event):
+        evidence.append(event)
+        if event.get("action") == action:
+            g.replace(user.subject, {action: ["S01"]})
+
+    pilot.reader.audit = revoke
+    with pytest.raises(PermissionError):
+        page(page_token=token)
+    pilot.reader.audit = evidence.append
+    with pytest.raises(PermissionError):
+        page(page_token=token)
+    with pytest.raises(PermissionError):
+        pilot.reader.query(user, "solar_investigations", sites=["S02"], evidence=ref)
+    fresh = page(known_version=original["version"])
+    assert fresh["value"]["mw"] == 6 and fresh["total"] == 1 and "S02" not in repr(fresh)
+    g.available = False
+    with pytest.raises(ConnectionError):
+        page(known_version=fresh["version"])
     pilot.close()

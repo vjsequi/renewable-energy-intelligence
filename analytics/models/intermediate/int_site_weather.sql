@@ -10,7 +10,7 @@ with radiation_samples as (
     select distinct *, min(first_seen) over (partition by station, measured) as original_seen
     from radiation_samples
 ), samples as (
-    select s.*, coalesce(c.station,b.station) as station, coalesce(c.revision,b.revision) as assignment, w.measured,
+    select s.*, coalesce(c.station,b.station) as station, case when c.station<>b.station then c.revision else b.revision end as assignment, w.measured,
            w.radiation, w.quality, w.sample_id, w.first_seen,
            dense_rank() over (partition by s.slot_id order by w.measured desc, w.revision desc) as recency
     from {{ ref("fct_slots") }} s

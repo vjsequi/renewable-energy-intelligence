@@ -16,6 +16,7 @@ from clients.chat.questions import ask
 from clients.mcp.tools import call
 from services.config.sites import ROOT, SITES
 from services.evidence.record import Ledger
+from services.evidence.transitions import reconcile
 from services.read.grants import Grants, Session
 from services.read.query import Reader
 from services.read.versions import version
@@ -28,32 +29,28 @@ __all__ = ["portfolio", "rebuild"]
 def rebuild(conn):
     """Only the model writer appends transitions. A reader never calls this path."""
     conn.execute("set TimeZone='UTC'")
-    existing = set(conn.sql("select distinct site,revision from raw.transitions").fetchall())
-    batch = []
-    for site, rows in records(conn, list(SITES)).items():
-        revision = version(site, rows)
-        if (site, revision) in existing:
-            continue
-        for change in evaluate(rows).history:
-            batch.append(
-                [
-                    site,
-                    site + "/" + change["case_id"],
-                    change["type"],
-                    change["at"],
-                    change["state"],
-                    revision,
-                    json.dumps(change, default=str),
-                ]
+    conn.begin()
+    try:
+        for site, rows in records(conn, list(SITES)).items():
+            detected = max(
+                max(
+                    r["assessed_at"],
+                    r["received_at"] or r["assessed_at"],
+                    r["first_seen"] or r["assessed_at"],
+                )
+                for r in rows
             )
-    if batch:
-        conn.begin()
-        try:
-            conn.executemany("insert into raw.transitions values (?,?,?,?,?,?,?)", batch)
-            conn.commit()
-        except Exception:
-            conn.rollback()
-            raise
+            reconcile(
+                conn,
+                site,
+                evaluate(rows).history,
+                version(site, rows),
+                detected.replace(tzinfo=UTC),
+            )
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
 
 
 def demonstrate(db, role):

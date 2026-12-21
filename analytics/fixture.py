@@ -50,7 +50,9 @@ def prepare(path, *, scenario="hour"):
           recovery_shortfall_fraction decimal(12,9), min_radiation_range_w_m2 decimal(16,6),
           alert_w_m2 decimal(16,6), unique(site,since))""")
         db.execute("""create table raw.transitions(site varchar, case_id varchar, detector varchar,
-             effective_at timestamp, state varchar, revision varchar, evidence varchar)""")
+             effective_at timestamp, state varchar, revision varchar primary key, evidence varchar,
+             identity varchar, supersedes varchar, detected_at timestamp, sequence bigint unique,
+             sensor_confidence varchar, rule_version varchar, open_end timestamp)""")
         for code, row in STATIONS.items():
             db.execute(
                 "insert into raw.stations values (?,?,?,?,?,?)",

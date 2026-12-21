@@ -91,3 +91,12 @@ def test_native_export_survives_duplicate_delivery(tmp_path):
         for key, at, auth in staged:
             assert decoded[key].at.replace(tzinfo=None) == at
             assert decoded[key].authorization == auth
+
+
+def test_c07_semantic_coverage_ratio_contract():
+    import yaml
+
+    metrics = yaml.safe_load(Path("analytics/semantic/generation.yml").read_text())["metrics"]
+    ratio = next(m for m in metrics if m["name"] == "coverage_fraction")
+    assert ratio["type"] == "ratio"
+    assert ratio["type_params"] == {"numerator": "reported_slots", "denominator": "expected_slots"}

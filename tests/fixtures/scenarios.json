@@ -1,0 +1,6 @@
+{
+  "seed": 71,
+  "faults": {"S01": "frozen", "S02": "shortfall", "S03": "stop"},
+  "prior": {"S01": 4.2},
+  "attempt_seconds": {"S01": [0, 9], "S02": [480], "S03": []}
+}

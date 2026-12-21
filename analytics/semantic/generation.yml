@@ -53,3 +53,9 @@ metrics:
     type: simple
     type_params:
       measure: expected_slots
+  - name: coverage_fraction
+    label: fraction of expected slots reported
+    type: ratio
+    type_params:
+      numerator: reported_slots
+      denominator: expected_slots

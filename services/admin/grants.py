@@ -7,9 +7,10 @@ def change(grants, *, admin, subject, actions, reason, version, reviewer, fresh_
             not grants.available
             or not admin
             or admin.subject not in owners
-            or not admin.mfa
+            or admin.environment != grants.environment
+            or admin.mfa is not True
             or grants.clock() >= admin.expires
-            or not fresh_mfa
+            or fresh_mfa is not True
             or not reviewer
             or not reason
             or len({subject, admin.subject, reviewer}) != 3

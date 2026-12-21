@@ -252,3 +252,40 @@ def test_confirmed_rejection_pending_correction_and_ambiguous_order(warehouse, s
     warehouse.execute("update stg_receipts set rejection=null")
     warehouse.execute("update fct_slots set disputed=true")
     assert overview(warehouse, ["S01"], state)["status"] == "Delayed"
+
+
+def test_c02_c03_c80_grace_deadline_without_warehouse_update(dbt_hour, start, clock, evidence):
+    from services.read.grants import Grants, Session
+    from services.read.pilot import Pilot
+
+    db = dbt_hour
+    target = start + timedelta(minutes=55)
+    clock.now = target + timedelta(seconds=119)
+    db.execute("delete from raw.attempts where site='S01' and slot_end=?", [target])
+    grants = Grants(clock)
+    user = Session("me", True, target + timedelta(hours=1))
+    actions = ("generation_overview", "solar_investigations")
+    grants.replace("me", {a: ["S01"] for a in actions})
+    service = Pilot(db, grants, evidence.append)
+
+    def read():
+        result, item = [service.reader.query(user, a) for a in actions]
+        for a, b in zip(actions, (result, item), strict=True):
+            assert b == service.reader.query(user, a, path="direct")
+        assert item["value"][0]["interval_status"] == result["value"]["sites"][0]
+        return result, item["value"][0]["calculation"]["exclusion"]
+
+    before, why = read()
+    assert why == "awaiting" and before["next_change"] == target + timedelta(minutes=2)
+    clock.now = before["next_change"]
+    delayed, why = read()
+    assert delayed["value"]["status"] == "Delayed" and why == "delayed"
+    assert delayed["version"] != before["version"]
+    db.execute(
+        "update raw.expected set absence_proven=true where site='S01' and slot_end=?", [target]
+    )
+    service.refresh()
+    missing, why = read()
+    assert why == "missing" and missing["value"]["missing"] == ["S01"]
+    assert missing["value"]["previous"]["mw"] == 6
+    service.close()

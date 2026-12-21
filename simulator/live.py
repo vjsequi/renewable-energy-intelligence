@@ -23,6 +23,7 @@ from analytics.fixture import prepare, stage_generation
 from services.calendar import GRACE, MADRID, STEP, utc
 from services.config.sites import ROOT, SITES, primary
 from services.evidence.record import Ledger
+from services.evidence.transitions import reconcile
 from services.intake.accept import Intake
 from services.intake.delivery import Publisher
 from services.intake.identity import Bindings
@@ -103,7 +104,6 @@ class Exercise:
         self.queue = Schedule()
         self.frames = []
         self.inputs = set()
-        self.transitions = set()
         self.broker = FixtureBroker(lambda: self.now)
         self.audit = []
         self.bindings = Bindings("test", {"sender": (SITE, "generation")})
@@ -281,22 +281,13 @@ class Exercise:
         revision = version(
             (SITE, current["rule_version"], current["assignment"], sorted(self.inputs)), state
         )
-        for change in result.history:
-            identity = version(SITE, change)
-            if identity not in self.transitions:
-                self.db.execute(
-                    "insert into raw.transitions values (?,?,?,?,?,?,?)",
-                    [
-                        SITE,
-                        SITE + "/" + change["case_id"],
-                        change["type"],
-                        change["at"],
-                        change["state"],
-                        revision,
-                        json.dumps(change, default=str),
-                    ],
-                )
-                self.transitions.add(identity)
+        self.db.begin()
+        try:
+            reconcile(self.db, SITE, result.history, revision, self.now)
+            self.db.commit()
+        except Exception:
+            self.db.rollback()
+            raise
         return state | {"version": revision}
 
     def run(self):

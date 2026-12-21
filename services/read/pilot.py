@@ -6,13 +6,12 @@ holds a private, read-only snapshot for every decision until the next refresh.
 
 from collections import defaultdict
 from copy import deepcopy
-from datetime import timedelta
 from decimal import Decimal
 from threading import RLock
 
 import duckdb
 
-from services.calendar import MADRID, STEP, utc
+from services.calendar import GRACE, MADRID, STEP, utc
 from services.config.sites import SITES
 from services.read.maintenance import Schedule
 from services.read.overview import overview
@@ -54,12 +53,15 @@ def energy(db, sites, filters, now):
 
 
 class Pilot:
-    def __init__(self, db, grants, audit, *, admission=None, plan=None, notices=None):
+    def __init__(
+        self, db, grants, audit, *, admission=None, plan=None, notices=None, source_limits=None
+    ):
         self.db = db
         self.clock = grants.clock
         self.lock = RLock()
         self.plan = plan or Schedule()
         self.notices = notices
+        self.source_limits = {s: utc(limit) for s, limit in (source_limits or {}).items()}
         self.history = {}
         self.snapshot = None
         self.refresh()
@@ -141,6 +143,14 @@ class Pilot:
                 or any(s not in self.identities for s in sites)
             ):
                 raise ConnectionError("unverified warehouse snapshot")
+            expired = {
+                s
+                for s in sites
+                if s in self.source_limits and utc(self.clock()) >= self.source_limits[s]
+            }
+            if expired:
+                self.history = {key: r for key, r in self.history.items() if key[0] not in expired}
+                raise ConnectionError("source retention expired")
             notice = ()
             if self.notices:
                 notice = self.notices.version(sites)
@@ -153,13 +163,14 @@ class Pilot:
             now = utc(self.clock())
             slot = now.replace(minute=now.minute // 5 * 5, second=0, microsecond=0)
             deadlines = [slot + STEP, midnight(now), self.plan.deadline(sites, now)]
+            deadlines.extend(self.source_limits[s] for s in sites if s in self.source_limits)
             for site in sites:
                 for x in reversed(self.rows.get(site, ())):
                     if local(x["slot_end"]) <= now:
                         if x["measured"]:
                             deadlines.append(weather_expiry(local(x["measured"])))
                         if x["exclusion"] == "awaiting":
-                            deadlines.append(utc(local(x["slot_end"])) + timedelta(minutes=2))
+                            deadlines.append(utc(local(x["slot_end"])) + GRACE)
                         break
             return min(t for t in deadlines if t and t > now)
 
@@ -182,7 +193,7 @@ class Pilot:
                 return energy(self.snapshot, sites, filters, now)
             if action == "generation_overview":
                 target = end.replace(minute=end.minute // 5 * 5, second=0, microsecond=0)
-                return overview(self.snapshot, sites, target=target)
+                return overview(self.snapshot, sites, target=target, as_of=now)
             if action != "solar_investigations":
                 raise PermissionError
             if "evidence" in filters:
@@ -196,7 +207,17 @@ class Pilot:
         inputs = {}
         results = {}
         for site in sites:
-            rows = [x for x in self.rows[site] if local(x["slot_end"]) <= now]
+            rows = []
+            for x in self.rows[site]:
+                end = utc(local(x["slot_end"]))
+                if end > now:
+                    break
+                if x["exclusion"] == "awaiting" and now >= end + GRACE:
+                    x = x | {
+                        "exclusion": "missing" if x["absence_proven"] else "delayed",
+                        "assessed_at": (end + GRACE).replace(tzinfo=None),
+                    }
+                rows.append(x)
             if not rows:
                 raise ConnectionError("no verified interval")
             inputs[site] = rows
@@ -229,9 +250,9 @@ class Pilot:
             if c["observed_at"] and weather_expiry(c["observed_at"]) <= now:
                 c.update(exclusion="outdated", shortfall_fraction=None)
             item["history"] = results[site].history
-            item["interval_status"] = overview(self.snapshot, [site], target=c["slot_end"])[
-                "sites"
-            ][0]
+            item["interval_status"] = overview(
+                self.snapshot, [site], target=c["slot_end"], as_of=now
+            )["sites"][0]
             for w in item["warnings"]:
                 if w["pending_since"]:
                     w["pending_minutes"] = int(

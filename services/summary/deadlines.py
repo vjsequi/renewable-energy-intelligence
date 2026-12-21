@@ -92,3 +92,30 @@ class Schedule:
         with self._lock:
             if self._leases.get(batch.scope) == batch:
                 del self._leases[batch.scope]
+
+
+def cutoff(day):
+    return utc(datetime.combine(day, time(16), MADRID))
+
+
+class Cutoffs:
+    """One local 16:00 obligation per date. A retry retains the original cutoff."""
+
+    def __init__(self):
+        self._lock = Lock()
+        self._completed = set()
+
+    def due(self, now):
+        now = utc(now)
+        day = now.astimezone(MADRID).date()
+        with self._lock:
+            if day not in self._completed and now >= cutoff(day):
+                return cutoff(day)
+        return None
+
+    def complete(self, day, at):
+        with self._lock:
+            if utc(at) != cutoff(day) or day in self._completed:
+                return False
+            self._completed.add(day)
+            return True

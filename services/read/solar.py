@@ -44,6 +44,7 @@ class Slot:
     rules: Rules | None = None
     qualifies: bool | None = None
     recovering: bool | None = None
+    shared: tuple = ()
 
 
 @dataclass
@@ -60,18 +61,32 @@ def assess(slots, rules=Rules(), *, interruptions=()):
     run = []
     previous = None
 
-    def transition(w, state, when):
+    def transition(w, state, when, slot=None):
         if w.get("state") == state:
             return
         w["state"] = state
         w["pending_since"] = when if state == "pending" else None
-        history.append({"type": w["type"], "case_id": w["case_id"], "state": state, "at": when})
+        history.append(
+            {
+                "type": w["type"],
+                "case_id": w["case_id"],
+                "state": state,
+                "at": when,
+                "sensor_confidence": w.get("confidence"),
+                "rule_version": slot.version if slot else w["version"],
+                "open_end": w["open_end"],
+            }
+        )
 
-    def pause(at, reasons):
+    def pause(at, reasons, affected=("shortfall", "frozen")):
         nonlocal count
-        count = 0
-        run.clear()
+        if "shortfall" in affected:
+            count = 0
+        if "frozen" in affected:
+            run.clear()
         for w in current.values():
+            if w["type"] not in affected:
+                continue
             transition(w, "pending", at)
             if w["type"] == "shortfall":
                 w["shortfall"] = None
@@ -90,13 +105,16 @@ def assess(slots, rules=Rules(), *, interruptions=()):
             "case_id": f"{kind}/{slot.end.isoformat()}",
             "progress": 0,
             "duration_minutes": duration,
+            "open_end": slot.end,
         }
-        transition(warning, "active", slot.end)
+        if kind == "frozen":
+            warning["confidence"] = "lower" if slot.actual in (0, slot.rating) else "standard"
+        transition(warning, "active", slot.end, slot)
         current[kind] = warning
         return warning
 
     def resolve(kind, slot):
-        transition(current.pop(kind), "resolved", slot.end)
+        transition(current.pop(kind), "resolved", slot.end, slot)
 
     # Clock-only interruptions live between slots. No synthetic reading, extra
     # recovery credit or rewritten assessment time is introduced by a timer.
@@ -105,7 +123,10 @@ def assess(slots, rules=Rules(), *, interruptions=()):
     for s in slots:
         at = utc(s.end)
         # An interval ending at maintenance start precedes that interruption.
-        while timer and (timer[0] < at or (timer[0] == at and "maintenance" not in timer[1])):
+        evaluated = utc(s.assessed_at) if s.assessed_at else at
+        while timer and (
+            timer[0] < at or ("maintenance" not in timer[1] and timer[0] <= evaluated)
+        ):
             pause(*timer)
             timer = next(pending, None)
         if previous is not None:
@@ -114,12 +135,28 @@ def assess(slots, rules=Rules(), *, interruptions=()):
                 raise ValueError("unique ordered slots required")
             if delta > STEP:
                 pause(utc(previous.end) + STEP, ("gap",))
-            if (previous.assignment, previous.version, previous.rating) != (
+            old, new = previous.rules or rules, s.rules or rules
+            shared_changed = (previous.assignment, previous.rating, previous.shared) != (
                 s.assignment,
-                s.version,
                 s.rating,
-            ):
+                s.shared,
+            )
+            if shared_changed or (previous.version != s.version and old == new and not s.shared):
                 pause(at - STEP, ("settings_change",))
+            else:
+                if (old.open_n, old.open_at, old.recover_n, old.recover_below) != (
+                    new.open_n,
+                    new.open_at,
+                    new.recover_n,
+                    new.recover_below,
+                ):
+                    pause(at - STEP, ("settings_change",), ("shortfall",))
+                if (old.meter_n, old.meter_range, old.meter_recover_n) != (
+                    new.meter_n,
+                    new.meter_range,
+                    new.meter_recover_n,
+                ):
+                    pause(at - STEP, ("settings_change",), ("frozen",))
         previous = s
         rule = s.rules or rules
         if s.reasons and set(s.reasons) <= {"delayed", "processing", "awaiting"}:
@@ -152,7 +189,7 @@ def assess(slots, rules=Rules(), *, interruptions=()):
                 short["duration_minutes"] += 5
             elif not recovering:
                 short["duration_minutes"] = 5
-                transition(short, "active", at)
+                transition(short, "active", at, s)
             short["progress"] = short["progress"] + 1 if recovering else 0
             if short["progress"] >= rule.recover_n:
                 resolve("shortfall", s)
@@ -180,14 +217,13 @@ def assess(slots, rules=Rules(), *, interruptions=()):
                 meter = None
             elif not changed:
                 if frozen:
-                    transition(meter, "active", at)
+                    transition(meter, "active", at, s)
                 if meter["state"] == "active":
                     meter["duration_minutes"] = len(run) * 5
         if not meter and frozen:
             meter = opened("frozen", s, len(run) * 5)
             meter.update(
                 frozen_mw=s.actual,
-                confidence="lower" if s.actual in (0, s.rating) else "standard",
                 radiation_range=span,
             )
         if meter:

@@ -123,7 +123,9 @@ def test_c49_c50_c80_scheduled_replay(tmp_path, clock):
     from hashlib import sha256
     from pathlib import Path
 
+    from clients.chat.questions import ask
     from clients.dashboard.playback import page
+    from clients.mcp.tools import call
     from simulator.live import Feed, compile_replay
 
     frames = compile_replay(tmp_path)
@@ -181,6 +183,9 @@ def test_c49_c50_c80_scheduled_replay(tmp_path, clock):
         clock.now = frame["at"]
         direct = feed.read(path="direct")
         assert direct == feed.read()
+        for channel in (ask, call):
+            for path in ("cache", "direct"):
+                assert channel(feed.reader, feed.user, feed.action, path=path) == direct
         assert direct["value"] == frame
         assert feed.read(direct["version"])["unchanged"]
     clock.now = expiry["at"] - timedelta(microseconds=1)

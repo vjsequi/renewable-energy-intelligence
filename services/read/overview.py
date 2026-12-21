@@ -43,7 +43,7 @@ def _unreported(evidence, site, landed, assessed, end, processing, absence):
     return "Unavailable" if absence else "Delayed"
 
 
-def overview(db, sites, evidence=None, *, target=None):
+def overview(db, sites, evidence=None, *, target=None, as_of=None):
     """The trusted caller supplies the authorized population and target slot."""
     sites = sorted(set(sites))
     if not sites or not set(sites) <= SITES.keys():
@@ -85,6 +85,9 @@ def overview(db, sites, evidence=None, *, target=None):
             powers.append(mw)
             pending = bool(evidence and evidence.accepted[site] - staged[site].keys())
         else:
+            # A timer can end the wait. Only reconciled evidence proves absence.
+            if as_of is not None and evidence is None:
+                assessed = max(assessed, utc(as_of).replace(tzinfo=None))
             state = _unreported(evidence, site, staged[site], assessed, end, processing, absence)
         previous = (
             _outdated([history[site]] if site in history else [])
