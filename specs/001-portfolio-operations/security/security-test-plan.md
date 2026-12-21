@@ -122,3 +122,7 @@ For independent retest, compare projected positions after removal, since two equ
 **21 December 2026 · [Replay map 807d228](https://github.com/vjsequi/renewable-energy-intelligence/commit/807d228e8b44737d166d9f42c507b0bdd9bd6e99) · CTRL-03 and CTRL-10 · Developer checks**
 
 [Results](stage-5.md#replay-map-lighting-and-production-levels) cover offline scope, tooltip and keyboard disclosure, the local data feed and unchanged evidence. Repeat with the restricted roles and inspect the underlying export as well as visible labels. Hiding a name is a display preference. Existing grant and download limitations apply.
+
+**21 December 2026 · [Replay layers a3a62d3](https://github.com/vjsequi/renewable-energy-intelligence/commit/a3a62d3b2f4725216062e994802d1e4aa95efff9) · CTRL-02, CTRL-03 and CTRL-10 · Developer checks**
+
+[Layer results](stage-5.md#switchable-replay-layers) cover the independent map illustration, scoped weather badges, past-only event markers, reduced motion and unchanged assessment evidence. Repeat the 15:45 interruption with weather visible. Confirm that the simulated cloud percentage cannot restore a stale station reading. Repeat with each test role and recheck the underlying site list. Independent review remains open.
