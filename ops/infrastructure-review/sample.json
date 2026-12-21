@@ -1,0 +1,41 @@
+{
+  "usage": {
+    "pilot_active_hours": 32,
+    "queries_per_build": 1,
+    "billed_mib_per_query": 10,
+    "firestore_reads_per_request": 2,
+    "firestore_writes_per_build": 3,
+    "firestore_deletes_per_build": 2,
+    "firestore_bytes_per_build": 2048,
+    "firestore_storage_hours": 24,
+    "run_vcpu_seconds_per_request": 0.02,
+    "run_gib_seconds_per_request": 0.01,
+    "log_bytes_per_request": 512,
+    "evidence_bytes_per_idle_report": 300,
+    "message_bytes_per_report": 1024,
+    "archive_objects_per_hour": 12,
+    "raw_and_evidence_months": 13,
+    "archive_days": 7,
+    "broker_days": 2
+  },
+  "rates_eur": {
+    "bigquery_tib": 6,
+    "firestore_reads_100k": 0.06,
+    "firestore_writes_100k": 0.18,
+    "firestore_deletes_100k": 0.02,
+    "firestore_gib_month": 0.18,
+    "run_requests_million": 0.4,
+    "run_vcpu_seconds": 0.000024,
+    "run_gib_seconds": 0.0000025,
+    "pubsub_standard_tib": 40,
+    "pubsub_export_tib": 50,
+    "pubsub_gib_month": 0.27,
+    "warehouse_gib_month": 0.02,
+    "evidence_gib_month": 0.02,
+    "archive_gib_month": 0.02,
+    "archive_writes_1k": 0.005,
+    "log_ingestion_gib": 0.5,
+    "egress_gib": 0.12,
+    "weather_month": null
+  }
+}
