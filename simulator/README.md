@@ -1,0 +1,50 @@
+# Replay weather as six virtual sites
+
+Use this exercise to test the generation path when a site sits across a network boundary. It uses the existing [generation contract](../specs/001-portfolio-operations/contracts/events.md#authenticated-submission) and the [site identity policy](../ops/identity.yaml) on one computer. No cloud account, service account key or weather API is needed.
+
+## Run a two-hour exercise
+
+From the repository root, use a fresh, private output directory outside the checkout for each command. The first exercise runs as quickly as the receiver responds. The second runs at 300× speed, one five-minute step per second, with one lost acknowledgement.
+
+```bash
+uv run --offline --frozen --group analytics python -m simulator.site_replay --output ../rei-normal
+uv run --offline --frozen --group analytics python -m simulator.site_replay --output ../rei-retry --speed 300 --lose-first-ack
+```
+
+The [example](../tests/fixtures/synthetic_hours.csv) contains **invented weather** for two hours starting 18 June 2024 at 10:00 UTC. The replay clock starts on 18 June 2026 at 10:00 UTC. Each site reports first at 10:05, last at 12:00. At `--speed 1` the first batch is immediate and subsequent batches are five minutes apart. At `--speed 60` they are five seconds apart. A slow handoff can delay the next batch.
+
+The receiver accepts 144 unique site reports in both exercises. In the second, the first publication succeeds but the receiver replies with a temporary error. The sender retries with the original ID and exact bytes. There are 145 receipts and 144 generation values. Both runs yield approximately 87.870 MWh. Energy uses the five-minute average MW divided by twelve for each surviving interval.
+
+## Supply a local weather archive
+
+A permitted historical extract can drive the same exercise. Normalize it to a UTF-8 CSV using this exact header and **hour start in UTC**. The following example rows are fictional.
+
+```csv
+hour_start_utc,site,ghi_w_m2,wind_100m_m_s
+2024-06-18T10:00:00Z,S01,800,
+2024-06-18T10:00:00Z,W01,,6.5
+```
+
+```bash
+uv run --offline --frozen --group analytics python -m simulator.site_replay --history ../weather.csv --start 2026-06-18T10:00:00Z --output ../rei-weather
+```
+
+- Supply one to 168 consecutive UTC hours up to 1 MiB. Use one row per site and hour. For the most representative replay include all six sites at every hour. Missing site rows use the existing independent seeded profile for that site-hour. The summary counts these fallbacks. An entirely absent intervening hour, a conflicting row, an invalid value or an unsupported header stops the exercise before transmission.
+- The first archive hour must match the month, day and UTC hour of the simulated start. Use a start inside the configured operating dates. Each source hour advances exactly one elapsed hour. Check calendar alignment before interpreting a replay across a leap day. Source timestamps stay in the restricted manifests.
+- For solar use hourly **mean global horizontal irradiance in W/m²**. The generator distributes the hourly mean over the minute midpoints in proportion to the positive sine of solar elevation at the replay coordinates. It then applies the configured performance factor and cap. The existing daylight gate, seeded variation and five-minute averaging still apply. Nighttime output is zero in this healthy profile.
+- For wind use **100 m wind speed in m/s**. The synthetic curve yields zero below 3 m/s or at 25 m/s and above, rises cubically from 3 to 12 m/s and stays at rating until cut-out. The hourly input sets the base level for all sixty minutes. Variation is simulated. A 10 m maintenance observation is unsuitable as a hub-height input.
+- For provider data, verify time support before conversion. Shift preceding-hour averages to the correct start. Document any conversion of instantaneous samples to estimated means. Check units, site coordinates, elevation, original model and dataset revision. Keep the approved source record, attribution, permitted uses and retention period with the private source file. Format checks and the input digest do not establish provenance or reuse rights.
+
+## Where to look for data
+
+For a single historical extract across mainland Spain, first examine a **reanalysis** product such as ERA5 through the [Open-Meteo historical weather documentation](https://open-meteo.com/en/docs/historical-weather-api). Check the model-specific availability of shortwave radiation and 100 m wind and the [terms](https://open-meteo.com/en/terms) before obtaining any data. Start with the fictional Mérida and La Muela coordinates in [sites.yaml](../config/sites.yaml). A reanalysis reconstructs past conditions on a grid. It cannot certify a local ridge or serve as an independently measured station feed.
+
+For observations, the earlier MeteoGalicia candidates only cover the original regional experiment. They are unassigned in the national simulation. For forecast evaluation, use an archived forecast with its issue and retrieval history. A weather reconstruction made after the event would give the planner information they never had. No provider has been contacted or qualified by this exercise.
+
+## Trust boundary and limits
+
+A local test coordinator writes the private input manifest, then passes each finished report and a short-lived test token to its own sender process. Each sender receives only its site's messages through a private pipe. It posts to `https://127.0.0.1:<ephemeral port>/v1/submissions` with certificate verification. The local test issuer and TLS certificate are fresh per run. The receiver verifies claims on the real clock, enforces the current site binding on every attempt and stamps receipt time on the simulated clock. Only the receiver can publish through the broker double. There are no routes to GCP or equipment from the sender implementation.
+
+Each tick appends the simulated broker receipts to `receipts.jsonl`. Read these with `services.intake.delivery.decode`. Private minute values, driver references and seeds stay under `private/`. Keep the whole directory restricted and discard it after the exercise. A partial run can leave earlier receipts on disk. A successful summary requires reconciliation across the simulated broker outputs. The existing static dashboard exports are separate examples.
+
+This checks the protocol boundary with real local HTTPS. The processes share a machine and its filesystem permissions. It does not establish independent host isolation, real WAN resilience, durable offline buffering or cloud IAM. The approved pilot still specifies six attached service accounts. Physically moving senders off GCP would require a separate identity and ingress review. Consider short-lived federated identities in that review. Keep weather observations, forecast revisions and detector evidence independent of the private generation inputs.

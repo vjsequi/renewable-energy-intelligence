@@ -16,6 +16,10 @@ Download [the six-site dashboard](examples/portfolio-operations.html) with **Dow
 
 The [site selection study](specs/001-portfolio-operations/site-screen.md) explains the locations, daylight calculations, weather delays and evidence still needed. All six instruments and both forecast revisions are simulated. No live feed, equipment connection or work authorization is involved.
 
+## Simulate six site senders
+
+[Replay a local weather archive](simulator/README.md) with six separate processes and authenticated HTTPS to the local intake. The included two-hour example uses invented hourly weather. Try the lost acknowledgement exercise to see 145 submissions in transit resolve to 144 five-minute site readings with the same energy as the original run. The exercise requires no external service and leaves the dashboard exports unchanged.
+
 ## Compare wind maintenance windows
 
 Select a wind farm on the map or use the site selector in **Wind**. Solar markers still open their investigation cards. The comparison is fixed at 11:00 Madrid time on 19 December 2026. **Simulation only. No work authorization.**
