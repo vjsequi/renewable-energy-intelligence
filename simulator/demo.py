@@ -2,8 +2,6 @@
 
 import argparse
 import json
-import os
-import subprocess
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
@@ -12,9 +10,10 @@ from tempfile import TemporaryDirectory
 import duckdb
 
 from analytics.fixture import prepare
+from analytics.offline import build as build_offline
 from clients.chat.questions import ask
 from clients.mcp.tools import call
-from services.config.sites import ROOT, SITES
+from services.config.sites import SITES
 from services.evidence.record import Ledger
 from services.evidence.transitions import reconcile
 from services.read.grants import Grants, Session
@@ -99,20 +98,7 @@ def main():
     with TemporaryDirectory() as work:
         path = Path(work) / "pilot.duckdb"
         prepare(path, scenario="solar")
-        env = dict(
-            os.environ,
-            REI_DB=str(path),
-            DBT_PROFILES_DIR=str(ROOT / "analytics"),
-            DBT_SEND_ANONYMOUS_USAGE_STATS="false",
-            DBT_TARGET_PATH=work + "/build",
-            DBT_LOG_PATH=work + "/logs",
-        )
-        subprocess.run(
-            ["dbt", "build", "--target", "offline", "--quiet"],
-            cwd=ROOT / "analytics",
-            env=env,
-            check=True,
-        )
+        build_offline(path)
         with duckdb.connect(str(path)) as writer:
             rebuild(writer)
         with duckdb.connect(str(path), read_only=True) as db:

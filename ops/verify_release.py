@@ -26,6 +26,7 @@ def inventory(path):
         files = package.get("wheels", []) + ([package["sdist"]] if "sdist" in package else [])
         if not files or any(
             not re.fullmatch("sha256:[0-9a-f]{64}", f.get("hash", ""))
+            or not isinstance(f["url"], str)
             or not f["url"].startswith("https://files.pythonhosted.org/")
             for f in files
         ):
@@ -40,9 +41,12 @@ def verify(binary, lock, pin, record, reviewers):
             return False
         return bool(
             re.fullmatch(r"[a-f0-9]{40}", pin["source"])
-            and pin["builder"]
+            and all(isinstance(pin[k], str) and pin[k].strip() for k in ("builder", "target"))
+            and isinstance(record["reviewer"], str)
+            and record["reviewer"].strip()
             and all(
-                record[k] == pin[k] for k in ("source", "lock", "digest", "inventory", "builder")
+                record[k] == pin[k]
+                for k in ("source", "lock", "digest", "inventory", "builder", "target")
             )
             and record["reviewer"] in reviewers
             and record["reviewer"] != pin["builder"]
@@ -50,13 +54,16 @@ def verify(binary, lock, pin, record, reviewers):
             and all(record["checks"][k] == "passed" for k in CHECKS)
             and sha(binary) == pin["digest"]
             and sha(lock) == pin["lock"]
+            and inventory_digest(lock) == pin["inventory"]
         )
-    except (OSError, KeyError, TypeError):
+    except (OSError, KeyError, TypeError, ValueError, AttributeError):
         return False
 
 
 def inventory_digest(lock):
     entries = sorted(inventory(lock))
+    if not entries:
+        raise ValueError("empty dependency inventory")
     return sha256("".join(f"{n}=={v}\n" for n, v in entries).encode()).hexdigest()
 
 
@@ -88,6 +95,7 @@ class Candidate:
             and current_grants is True
             and settings_verified is True
             and evidence_available is True
+            and isinstance(record, dict)
         )
         if self.compromised:
             allowed = (
@@ -98,9 +106,7 @@ class Candidate:
             )
         try:
             valid = bool(
-                allowed
-                and verify(self.binary, self.lock, self.pin, record, self.reviewers)
-                and inventory_digest(self.lock) == self.pin["inventory"]
+                allowed and verify(self.binary, self.lock, self.pin, record, self.reviewers)
             )
         except (ValueError, TypeError, OSError, KeyError):
             valid = False

@@ -2,8 +2,6 @@
 
 import argparse
 import json
-import os
-import subprocess
 from bisect import bisect_right
 from copy import deepcopy
 from dataclasses import dataclass
@@ -20,8 +18,9 @@ from astral import Observer
 from astral.sun import elevation
 
 from analytics.fixture import prepare, stage_generation
+from analytics.offline import build as build_offline
 from services.calendar import GRACE, MADRID, STEP, utc
-from services.config.sites import ROOT, SITES, primary
+from services.config.sites import SITES, primary
 from services.evidence.record import Ledger
 from services.evidence.transitions import reconcile
 from services.intake.accept import Intake
@@ -320,19 +319,7 @@ def build_views(folder, *, filename="solar.duckdb"):
     if path.exists():
         raise FileExistsError(path)
     prepare(path, scenario="empty")
-    subprocess.run(
-        ["dbt", "build", "--target", "offline", "--no-partial-parse", "--quiet"],
-        cwd=ROOT / "analytics",
-        check=True,
-        env=dict(
-            os.environ,
-            REI_DB=str(path.resolve()),
-            DBT_PROFILES_DIR=str(ROOT / "analytics"),
-            DBT_TARGET_PATH=str((folder / "build").resolve()),
-            DBT_LOG_PATH=str((folder / "logs").resolve()),
-            DBT_SEND_ANONYMOUS_USAGE_STATS="false",
-        ),
-    )
+    build_offline(path)
     return path
 
 

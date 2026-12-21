@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from datetime import datetime
 
 from services.calendar import utc
-from services.intake.accept import Receipt
+from services.intake.accept import SCHEMAS, Receipt
 from services.intake.delivery import index_batch
 
 
@@ -23,10 +23,15 @@ def _expires(at: datetime) -> datetime:
     return at.replace(year=year, month=month, day=min(at.day, monthrange(year, month)[1]))
 
 
-def restore(messages, now, source_limits: dict[str, datetime]) -> Recovery:
+DECODERS = frozenset((kind, major) for kind, versions in SCHEMAS.items() for major in versions)
+
+
+def restore(messages, now, source_limits: dict[str, datetime], *, decoders=DECODERS) -> Recovery:
     """Supply the complete original attempt history and current trusted source limits.
 
     The caller must establish membership independently before using the result.
+    An isolated worker can supply its installed decoder set. Retiring a live
+    input version never removes it from the historical replay requirements.
     Sorting here only orders the evidence. It never picks a winner for tied times.
     """
     now = utc(now)
@@ -52,6 +57,8 @@ def restore(messages, now, source_limits: dict[str, datetime]) -> Recovery:
             withheld[r.id] = "expired"
         elif r.at > now:
             withheld[r.id] = "future receipt"
+        elif (r.kind, r.schema) not in decoders:
+            raise ValueError("missing historical decoder")
         else:
             allowed.append(r)
     return Recovery(tuple(allowed), withheld)

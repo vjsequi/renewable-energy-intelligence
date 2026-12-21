@@ -1,30 +1,16 @@
-import os
-import subprocess
 from decimal import Decimal as D
-from pathlib import Path
 
 
 def test_solar_demo(tmp_path):
     import duckdb
 
     from analytics.fixture import prepare
+    from analytics.offline import build as build_offline
     from simulator.demo import portfolio, rebuild
 
     db = tmp_path / "solar.duckdb"
     prepare(db, scenario="solar")
-    subprocess.run(
-        ["dbt", "build", "--no-partial-parse", "--quiet"],
-        cwd="analytics",
-        env=dict(
-            os.environ,
-            REI_DB=str(db),
-            DBT_PROFILES_DIR=str(Path("analytics").resolve()),
-            DBT_SEND_ANONYMOUS_USAGE_STATS="false",
-            DBT_TARGET_PATH=str(tmp_path / "build"),
-            DBT_LOG_PATH=str(tmp_path / "logs"),
-        ),
-        check=True,
-    )
+    build_offline(db)
     with duckdb.connect(str(db)) as conn:
         rebuild(conn)
         rebuild(conn)

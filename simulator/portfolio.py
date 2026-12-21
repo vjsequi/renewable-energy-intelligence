@@ -2,8 +2,6 @@
 
 import argparse
 import json
-import os
-import subprocess
 from datetime import UTC, datetime, timedelta
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
@@ -12,9 +10,10 @@ from tempfile import TemporaryDirectory
 import duckdb
 
 from analytics.fixture import prepare as warehouse
+from analytics.offline import build as build_offline
 from clients.dashboard.render import snapshot
 from services.calendar import STEP
-from services.config.sites import ROOT, SITES, primary
+from services.config.sites import SITES, primary
 from services.evidence.record import Ledger
 from services.read.grants import Grants, Session
 from services.read.maintenance import Schedule, Window
@@ -219,19 +218,7 @@ def main():
     with TemporaryDirectory() as work:
         path = Path(work) / "pilot.duckdb"
         warehouse(path)
-        subprocess.run(
-            ["dbt", "build", "--target", "offline", "--no-partial-parse", "--quiet"],
-            cwd=ROOT / "analytics",
-            env=dict(
-                os.environ,
-                REI_DB=str(path),
-                DBT_PROFILES_DIR=str(ROOT / "analytics"),
-                DBT_SEND_ANONYMOUS_USAGE_STATS="false",
-                DBT_TARGET_PATH=work + "/build",
-                DBT_LOG_PATH=work + "/logs",
-            ),
-            check=True,
-        )
+        build_offline(path)
         with duckdb.connect(str(path)) as db:
             db.execute("set TimeZone='UTC'")
             pilot, user = prepare(db, args.role)

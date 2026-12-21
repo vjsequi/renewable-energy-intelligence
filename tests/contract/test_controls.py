@@ -149,6 +149,7 @@ def test_st10_deny_reports_and_recovery(tmp_path, start):
         "source": "1" * 40,
         "lock": sha("uv.lock"),
         "builder": "builder",
+        "target": "isolated-test",
         "inventory": inventory_digest("uv.lock"),
         "digest": sha(artifact),
     }

@@ -1,6 +1,4 @@
 import json
-import os
-import subprocess
 from datetime import datetime, timedelta
 from pathlib import Path
 from shutil import copyfile
@@ -48,22 +46,11 @@ def built_hour(tmp_path_factory):
     tmp_path = tmp_path_factory.mktemp("dbt-template")
 
     from analytics.fixture import prepare
+    from analytics.offline import build as build_offline
 
     path = tmp_path / "case.duckdb"
     prepare(path)
-    subprocess.run(
-        ["dbt", "build", "--no-partial-parse", "--quiet"],
-        cwd="analytics",
-        env=dict(
-            os.environ,
-            REI_DB=str(path),
-            DBT_PROFILES_DIR=str(Path("analytics").resolve()),
-            DBT_SEND_ANONYMOUS_USAGE_STATS="false",
-            DBT_TARGET_PATH=str(tmp_path / "build"),
-            DBT_LOG_PATH=str(tmp_path / "logs"),
-        ),
-        check=True,
-    )
+    build_offline(path)
     return path
 
 
