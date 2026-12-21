@@ -130,3 +130,7 @@ For independent retest, compare projected positions after removal, since two equ
 **21 December 2026 · [Site preview 9102565](https://github.com/vjsequi/renewable-energy-intelligence/commit/9102565d6624fceaf593d2f90c6bddeec918b933) · CTRL-02, CTRL-03 and CTRL-10 · Developer checks**
 
 [Results](stage-5.md#site-weather-and-trends-on-demand) cover the preview, touch details, animation and historical cutoff. Repeat with the operator scope. Move between S01 and S02 and rewind to 00:05. Confirm the preview follows the active site, omits the trend arrow before a baseline exists and clears on Escape. Check the export for unauthorized sites independently of visible labels.
+
+**21 December 2026 · [Issue 4 implementation a74b9fd](https://github.com/vjsequi/renewable-energy-intelligence/commit/a74b9fdcb0a14f6dbd425c5bbac4356d0265b242) · CTRL-02, CTRL-03, CTRL-05, CTRL-06, CTRL-09 and CTRL-10 · Developer checks**
+
+[Outlook results](stage-5.md#next-day-outlook-and-six-month-simulation) cover C16–C18, C44, C68, C71–C74 and C82, including ST-02D. Repeat the late multipart forecast and cache a history page. Dispute a frozen input, verify an unchanged historical quantity with a warning and check the new primary and common-date sets. Revoke a site before the next page. Check refusal across all channels. Repeat with an unavailable registry, independently reviewed clearance and a restored warehouse using the current notice register. Independent disposition remains open.
