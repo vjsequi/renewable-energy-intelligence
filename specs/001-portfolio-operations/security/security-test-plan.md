@@ -155,3 +155,7 @@ ST-08A/B and ST-09D still require effective cloud control evidence for key custo
 ## Additional Stage 5 exercises
 
 The [supplemental release tests](../../../tests/contract/test_release_rehearsal.py) at [02d2344](https://github.com/vjsequi/renewable-energy-intelligence/commit/02d2344f5ebc9b4b3674a06ae544fa17e0477407) passed as part of 29 targeted checks. ST-10B now isolates self-review with an otherwise eligible builder. ST-10D checks a distinct fallback while two affected artifacts stay held. The [review record](../../../ops/release.md#independent-verification-record-for-t045) identifies the additional evidence needed. These developer exercises leave the independent criteria and outcomes above unchanged.
+
+### ST-10A and ST-10C toolchain follow-up
+
+For [candidate 7b20d84](../../../ops/evidence/7b20d84/README.md), the non-author technical reviewer verified saved signatures and archive members, and the delivery lead reproduced an [installation-order discrepancy](../../../ops/toolchain-checks.md#reproduce-the-installation-order-difference). Two overlapping dbt paths have competing digest claims. Reversing the package order changes both files. Repeating the reverse sequence reproduced their bytes. The [full developer regression](../../../ops/validation.md#full-regression-across-all-workstreams) passed on the combined inputs at `ad6a3e8`. Require separate evidence for the final runtime and identity before closing T045. The formal reviewer and decision remain pending.

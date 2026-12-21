@@ -106,3 +106,7 @@ These findings concern baseline `52735b37c0f2664c18dd86f28244e0b18a15d8e6` and [
 ### RISK-10 follow-up on 21 December 2026
 
 The [additional rollback drill](../../../ops/release.md#advisory-exercise-and-retest) used three synthetic artifacts. The fallback was checked using its prior fixture review. The release maintainer still owes a protected [independent verification record](../../../ops/release.md#independent-verification-record-for-t045) before T045 can close. The [task dependency](../tasks.md#dependencies-and-incremental-delivery) called for T045 before T007–T018. Downstream simulation work exists while T045 remains open. Preserve that sequencing gap, keep those results provisional and repeat the applicable downstream checks on the final verified candidate. No retrospective approval or new risk acceptance applies.
+
+### RISK-10 installed dependency files
+
+**21 December 2026 · Open before T045 closure · Release maintainer.** The [offline comparison](../../../ops/toolchain-checks.md) of the `7b20d84` retest and `ad6a3e8` developer environments found differing dbt namespace bytes under identical pins. Three digest claims per environment failed. Order-controlled fixtures explain the difference. No executable statement changed in the compared initializers. Preserve the discrepancy and compare independently built installed trees for any packaged candidate. The provider metadata also confirms a modified source tree. Confirm upstream provenance and the signing key independently. No waiver or acceptance applies.

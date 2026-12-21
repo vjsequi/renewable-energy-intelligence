@@ -40,6 +40,14 @@ The [security comparison](https://github.com/vjsequi/renewable-energy-intelligen
 
 Two separate warehouse runs produced identical reports with SHA-256 `62caf3d097d78edbb87a7cc833159a333f2759dc88845433a5ad2c8b86aa4b18`. The [six-month comparison](https://github.com/vjsequi/renewable-energy-intelligence/blob/1adb82d65e0bc2fff02f12f31b3d5e268fde5052/simulator/assessment/results.md) reproduced the final 30-day score, 24.47 MWh daily mean absolute error and +15.60 MWh bias. The 181-day frozen error was 28.72 MWh with +11.65 MWh bias. Common comparisons exclude 1 and 2 February for missing history and 29 and 31 March for incompatible hour grids. Later forecasts were worse for April solar and July W03. Do not replace historical forecasts with the replay. The labelled detector series is a separate S01 rule test with repeated conditions. Neither run measures real-site performance.
 
+### Full regression across all workstreams
+
+On 21 December 2026 the delivery lead reconstructed the combined worktree at [ad6a3e8](https://github.com/vjsequi/renewable-energy-intelligence/commit/ad6a3e8de9d3cc89ee62ea1a6399f8ffd77a326c) with the five exact revisions in the table above. All 19 additions matched the Git blobs before and after execution. The tracked base stayed clean. There was no merge. This run includes the final infrastructure and forecast tests added after their earlier full-suite collections.
+
+With an isolated home, frozen development environment, UTC, offline uv and telemetry disabled, `python -m pytest -q -rs --junitxml=results.xml` passed **342 tests** in 275.90 seconds from 22:24:53 UTC. No skips, errors or failures. The count includes 132 integration, 104 contract, 42 unit, four load and 60 workstream checks. The separate `node --test tests/dashboard/*.mjs` run passed **26 tests** without skips. Neither count should be added to the previous focused runs. The [installation comparison](toolchain-checks.md#python-package-files) identifies an environment difference despite passing tests.
+
+GitHub reported no combined status entries or workflow runs for either `7b20d84` or `ad6a3e8` at 22:29 UTC. The local results supply developer evidence only. T045 still precedes final T039 handoff and human Stage 5 acceptance.
+
 ## Reproduce the local checks
 
 Use the [offline environment](compatibility.md), a fresh working directory for each generated fixture, the [mock Terraform setup](../terraform/README.md) and the committed HTML examples. The optional accessibility smoke check requires a separate environment with Playwright and local Chromium. The load test runs in its own process because the synthetic roster temporarily replaces the in-memory site configuration.
