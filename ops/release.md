@@ -3,3 +3,36 @@
 Run `python -m ops.verify_release` from the repository root for the exact locked package inventory. No CI actions or base images are used by the local exercise. Build a candidate in isolation from reviewed source and the pinned lock. Record hashes for the artifact, inventory and lock, source SHA, builder, target and signed or independently authenticated evidence for all required scans. Never use a candidate's own assertions as the trusted pin or reviewer list.
 
 An independent release authority must validate the evidence, its binding to this candidate and the reviewed target before using the comparison in `verify_release.verify`. It cannot grant permission or deploy. A failed, absent or unverifiable report blocks promotion. Quarantine affected digests on subsequent advisories. Record the original findings, affected inventory, reviewed replacement or prior known-good digest, independent retest and separate human decision. Verify current grants and holds again on restoration.
+
+## Developer measurements on 21 December 2026
+
+**Hold for T045.** [Source 9c0a586](https://github.com/vjsequi/renewable-energy-intelligence/commit/9c0a58652103130f167acd0f24d66c28fa30cb01) was measured in the local Linux development environment using Git 2.56.1. The source archive includes the runtime project and Terraform. It excludes tests, examples and the subsequent evaluation notes. It is an unsigned reproducibility input. There is no authenticated release builder, signed deployable image or deployment target. The only environment exercised was the isolated test fixture.
+
+```bash
+revision=9c0a58652103130f167acd0f24d66c28fa30cb01
+git archive --format=tar "$revision" analytics clients collectors config ops services simulator terraform pyproject.toml uv.lock | sha256sum
+git show "$revision:uv.lock" | sha256sum
+git show "$revision:terraform/.terraform.lock.hcl" | sha256sum
+# From a checkout of this revision
+python -m ops.verify_release | sha256sum
+uv lock --check --offline
+uv pip check --offline
+```
+
+| Input | SHA-256 |
+| --- | --- |
+| Source tar | `5ddd8679d542e946ea110f6497324d5ce9b875391acdd62a714443429d16e78f` |
+| Python lock | `10e4ef45e44e493b0be3a591e2be59a1211141d0c1a77485a182ddd2e4858d1b` |
+| Terraform lock | `eed49f8986ec77bed909ea4f64304bb38e66168f62d259d316699d2dfc852390` |
+| Sorted locked Python inventory, LF endings | `911419f687b52c156f32dbc331c44e3ccc0ffb40761dbe4408629821735fa5d3` |
+
+The inventory check examined registry, file origin and hash format for 119 external Python packages. Offline installation compatibility passed for 118 packages. The only difference was the platform-specific `tzdata==2026.6` pin for Windows or Emscripten. Both lists matched the earlier six-month simulation environment. The lock check does not attest installed bytes or establish advisory status.
+
+### Failures and retest
+
+- In the starting revision `52735b37c0f2664c18dd86f28244e0b18a15d8e6`, the standalone comparator accepted two matching false inventory claims. [Regression](../tests/contract/test_provenance.py) reproduced that failure. It now recomputes the lock inventory and requires nonempty builder and target identities matching the trusted pin, an eligible independent reviewer and all five passed checks. A substituted inventory, changed target, malformed checks and absent records were denied. The trusted authority still has to authenticate all inputs.
+- The initial optional Ruff security rules reported 11 items. Three dbt launches selected an executable through the shell environment's search path. The [shared launcher](../analytics/offline.py) now uses the running Python interpreter in isolated mode, a fixed entry point and explicit offline target. The module invocation tried during development issued a double-import warning, so the final launcher uses dbt's CLI entry point directly. [Regression](../tests/contract/test_offline_build.py) verifies the command and environment against changed defaults.
+- The repeat `ruff check analytics clients collectors ops services simulator --select S` retained **eight findings**. Four S608 matches involve a [page template](../clients/dashboard/day.py), bound placeholders in [release writes](../services/config/release.py) and [fixture reads and inserts](../services/read/pilot.py) with a fixed choice of grouping expression. Three S311 results refer to deterministic synthetic output in [gateways](../simulator/gateways.py) and the [outlook](../simulator/outlook.py). The S603 match starts a [fixed local sender](../simulator/site_replay.py) using the running interpreter and an empty child environment. The developer found no user-supplied executable, SQL text or security-sensitive random choice at these sites. Independent disposition remains open. No rule was suppressed.
+- A limited local pattern check across 386 tracked paths found no private key headers or matching GitHub or AWS token patterns. This did not examine full history, arbitrary credentials or the eventual build environment. Terraform formatting, validation, eight mock plans and TFLint passed. Full dependency advisory, secret, application and infrastructure scans and authenticated provenance remain outstanding.
+
+Before considering promotion the release maintainer must supply an immutable build, its exact resolved inventory, independently verified builder and destination, full scan reports, dispositions and independent retests. Compare each against the trusted pin. Rebuild and remeasure on any change. An empty evidence record was denied for the measured archive. No review or human authorization was issued by this exercise.

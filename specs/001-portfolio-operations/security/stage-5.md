@@ -270,3 +270,12 @@ The weather is synthetic. Authorization still applies to the complete export, in
 The full Python retest passed 234 cases. Three further regression cases brought the collected total to 237. All 20 outlook tests passed in the final targeted run, including those three cases. All 26 JavaScript tests passed. These checks are developer evidence and carry no stage acceptance.
 
 The project owner vjsequi reviews this increment. The evidence covers local simulation only. The integrity register and current source permissions must come from trusted adapters after restart. An offline HTML copy retains its original scope. Independent scans, signed release evidence, cross-cutting qualification and Stage 6 assurance remain open.
+
+## Cross-cutting qualification
+
+**21 December 2026 · [Implementation 9c0a586](https://github.com/vjsequi/renewable-energy-intelligence/commit/9c0a58652103130f167acd0f24d66c28fa30cb01) · T035–T039 and T045** · Developer evidence for the simulated pilot. See the [validation record](../../../ops/validation.md) for reproduction, limitations and the 37-case index. The earlier evidence remains tied to its original revisions.
+
+- The final run passed 271 Python checks, 26 dashboard tests, offline keyboard checks and eight Terraform mock plans. Revocation between selection and disclosure denied the old view on both routes in all three interfaces.
+- [Capacity](../../../ops/capacity.md) preserves the initial quota failure and the corrected trace. The six completed local traces exercised 24,258 submissions. A separate [day replay](../../../examples/portfolio-replay.html) check measured interaction across 288 frames. Real receipt-to-render time, sustained concurrency and billed usage need a separately authorized environment.
+- [Recovery](../../../ops/recovery.md) preserved 432.25 MWh across the repeated Madrid hour and refused incomplete archive membership and a missing decoder. The [source checks](../../../ops/qualification.md) used synthetic inputs, missed checks, shorter retention and a journal restore. No real data was collected or deleted.
+- [Release evidence](../../../ops/release.md) records the false inventory counterexample, stricter comparison, fixed offline launcher, retained warnings and measured hashes. T045 and final T039 handoff remain open pending independent evidence. The owner has made no new acceptance decision in this exercise.

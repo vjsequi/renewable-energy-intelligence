@@ -134,3 +134,7 @@ For independent retest, compare projected positions after removal, since two equ
 **21 December 2026 · [Issue 4 implementation a74b9fd](https://github.com/vjsequi/renewable-energy-intelligence/commit/a74b9fdcb0a14f6dbd425c5bbac4356d0265b242) · CTRL-02, CTRL-03, CTRL-05, CTRL-06, CTRL-09 and CTRL-10 · Developer checks**
 
 [Outlook results](stage-5.md#next-day-outlook-and-six-month-simulation) cover C16–C18, C44, C68, C71–C74 and C82, including ST-02D. Repeat the late multipart forecast and cache a history page. Dispute a frozen input, verify an unchanged historical quantity with a warning and check the new primary and common-date sets. Revoke a site before the next page. Check refusal across all channels. Repeat with an unavailable registry, independently reviewed clearance and a restored warehouse using the current notice register. Independent disposition remains open.
+
+## Stage 5 qualification evidence
+
+The [37-case index](../../../ops/validation.md#security-case-index) maps each planned case to local evidence and identifies unverified portions at [9c0a586](https://github.com/vjsequi/renewable-energy-intelligence/commit/9c0a58652103130f167acd0f24d66c28fa30cb01). Preserve the [initial failures](../../../ops/validation.md#failure-history) and [candidate hold](../../../ops/release.md) for independent retesting. Use the separate [assurance report](security-assurance-report.md) for the independent review.

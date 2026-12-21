@@ -1,0 +1,352 @@
+[
+  {
+    "route": "direct",
+    "sites": 6,
+    "viewers": 10,
+    "virtual_minutes": 60,
+    "reports": 127,
+    "coverage": [],
+    "channels": {
+      "dashboard": {
+        "reads": 2432,
+        "reports": 127,
+        "p95_ms": 0.441,
+        "worst_visibility_ms": 18.599,
+        "misses": 0,
+        "pass": true
+      },
+      "chat": {
+        "reads": 262,
+        "reports": 127,
+        "p95_ms": 0.342,
+        "worst_visibility_ms": 18.733,
+        "misses": 0,
+        "pass": true
+      },
+      "mcp": {
+        "reads": 262,
+        "reports": 127,
+        "p95_ms": 0.268,
+        "worst_visibility_ms": 18.842,
+        "misses": 0,
+        "pass": true
+      }
+    },
+    "counters": {
+      "evidence_bytes": 867957,
+      "allow": 3083,
+      "intake_bytes": 19829,
+      "peak_queue": 6,
+      "builds": 2956,
+      "scan_budget_bytes": 72646656,
+      "response_bytes": 1642958,
+      "denied": 1,
+      "revoke_us": 32,
+      "reused": 0
+    },
+    "reconnect_p95_ms": 5.874,
+    "max_burst_ms": 18.378,
+    "cpu_s": 0.55,
+    "wall_s": 0.56,
+    "pass": true
+  },
+  {
+    "route": "cache",
+    "sites": 6,
+    "viewers": 10,
+    "virtual_minutes": 60,
+    "reports": 127,
+    "coverage": [],
+    "channels": {
+      "dashboard": {
+        "reads": 2432,
+        "reports": 127,
+        "p95_ms": 0.653,
+        "worst_visibility_ms": 21.002,
+        "misses": 0,
+        "pass": true
+      },
+      "chat": {
+        "reads": 262,
+        "reports": 127,
+        "p95_ms": 0.445,
+        "worst_visibility_ms": 21.166,
+        "misses": 0,
+        "pass": true
+      },
+      "mcp": {
+        "reads": 262,
+        "reports": 127,
+        "p95_ms": 0.59,
+        "worst_visibility_ms": 21.368,
+        "misses": 0,
+        "pass": true
+      }
+    },
+    "counters": {
+      "evidence_bytes": 867957,
+      "allow": 3083,
+      "intake_bytes": 19829,
+      "peak_queue": 6,
+      "builds": 253,
+      "scan_budget_bytes": 6217728,
+      "response_bytes": 1626158,
+      "denied": 1,
+      "revoke_us": 49,
+      "reused": 2703
+    },
+    "reconnect_p95_ms": 3.481,
+    "max_burst_ms": 17.961,
+    "cpu_s": 0.72,
+    "wall_s": 0.72,
+    "pass": true
+  },
+  {
+    "route": "direct",
+    "sites": 500,
+    "viewers": 500,
+    "virtual_minutes": 60,
+    "reports": 6001,
+    "coverage": [
+      [
+        499,
+        9,
+        10
+      ],
+      [
+        500,
+        10,
+        10
+      ]
+    ],
+    "channels": {
+      "dashboard": {
+        "reads": 122804,
+        "reports": 6001,
+        "p95_ms": 0.627,
+        "worst_visibility_ms": 151.987,
+        "misses": 0,
+        "pass": true
+      },
+      "chat": {
+        "reads": 380,
+        "reports": 6001,
+        "p95_ms": 2.583,
+        "worst_visibility_ms": 169.333,
+        "misses": 0,
+        "pass": true
+      },
+      "mcp": {
+        "reads": 380,
+        "reports": 6001,
+        "p95_ms": 3.108,
+        "worst_visibility_ms": 192.649,
+        "misses": 0,
+        "pass": true
+      }
+    },
+    "counters": {
+      "evidence_bytes": 36709965,
+      "allow": 129565,
+      "intake_bytes": 953049,
+      "peak_queue": 500,
+      "builds": 123564,
+      "scan_budget_bytes": 10721034240,
+      "response_bytes": 101574221,
+      "denied": 1,
+      "revoke_us": 42,
+      "reused": 0
+    },
+    "reconnect_p95_ms": 296.663,
+    "max_burst_ms": 151.437,
+    "cpu_s": 28.25,
+    "wall_s": 28.31,
+    "pass": true
+  },
+  {
+    "route": "cache",
+    "sites": 500,
+    "viewers": 500,
+    "virtual_minutes": 60,
+    "reports": 6001,
+    "coverage": [
+      [
+        499,
+        9,
+        10
+      ],
+      [
+        500,
+        10,
+        10
+      ]
+    ],
+    "channels": {
+      "dashboard": {
+        "reads": 122804,
+        "reports": 6001,
+        "p95_ms": 3.211,
+        "worst_visibility_ms": 461.531,
+        "misses": 0,
+        "pass": true
+      },
+      "chat": {
+        "reads": 380,
+        "reports": 6001,
+        "p95_ms": 8.879,
+        "worst_visibility_ms": 588.233,
+        "misses": 0,
+        "pass": true
+      },
+      "mcp": {
+        "reads": 380,
+        "reports": 6001,
+        "p95_ms": 9.257,
+        "worst_visibility_ms": 660.196,
+        "misses": 0,
+        "pass": true
+      }
+    },
+    "counters": {
+      "evidence_bytes": 36709965,
+      "allow": 129565,
+      "intake_bytes": 953049,
+      "peak_queue": 500,
+      "builds": 120009,
+      "scan_budget_bytes": 5405286400,
+      "response_bytes": 101574221,
+      "denied": 1,
+      "revoke_us": 41,
+      "reused": 3555
+    },
+    "reconnect_p95_ms": 332.788,
+    "max_burst_ms": 426.448,
+    "cpu_s": 124.3,
+    "wall_s": 126.76,
+    "pass": true
+  },
+  {
+    "route": "direct",
+    "sites": 500,
+    "viewers": 550,
+    "virtual_minutes": 60,
+    "reports": 6001,
+    "coverage": [
+      [
+        499,
+        9,
+        10
+      ],
+      [
+        500,
+        10,
+        10
+      ]
+    ],
+    "channels": {
+      "dashboard": {
+        "reads": 137014,
+        "reports": 6001,
+        "p95_ms": 2.383,
+        "worst_visibility_ms": 580.403,
+        "misses": 0,
+        "pass": true
+      },
+      "chat": {
+        "reads": 380,
+        "reports": 6001,
+        "p95_ms": 7.316,
+        "worst_visibility_ms": 620.157,
+        "misses": 0,
+        "pass": true
+      },
+      "mcp": {
+        "reads": 380,
+        "reports": 6001,
+        "p95_ms": 5.662,
+        "worst_visibility_ms": 698.407,
+        "misses": 0,
+        "pass": true
+      }
+    },
+    "counters": {
+      "evidence_bytes": 40759815,
+      "allow": 143775,
+      "intake_bytes": 953049,
+      "peak_queue": 500,
+      "builds": 137774,
+      "scan_budget_bytes": 16119971840,
+      "response_bytes": 117474481,
+      "denied": 1,
+      "revoke_us": 76,
+      "reused": 0
+    },
+    "reconnect_p95_ms": 435.95,
+    "max_burst_ms": 572.071,
+    "cpu_s": 82.47,
+    "wall_s": 83.1,
+    "pass": true
+  },
+  {
+    "route": "cache",
+    "sites": 500,
+    "viewers": 550,
+    "virtual_minutes": 60,
+    "reports": 6001,
+    "coverage": [
+      [
+        499,
+        9,
+        10
+      ],
+      [
+        500,
+        10,
+        10
+      ]
+    ],
+    "channels": {
+      "dashboard": {
+        "reads": 137014,
+        "reports": 6001,
+        "p95_ms": 3.721,
+        "worst_visibility_ms": 540.123,
+        "misses": 0,
+        "pass": true
+      },
+      "chat": {
+        "reads": 380,
+        "reports": 6001,
+        "p95_ms": 9.801,
+        "worst_visibility_ms": 688.663,
+        "misses": 0,
+        "pass": true
+      },
+      "mcp": {
+        "reads": 380,
+        "reports": 6001,
+        "p95_ms": 10.342,
+        "worst_visibility_ms": 894.512,
+        "misses": 0,
+        "pass": true
+      }
+    },
+    "counters": {
+      "evidence_bytes": 40759815,
+      "allow": 143775,
+      "intake_bytes": 953049,
+      "peak_queue": 500,
+      "builds": 120249,
+      "scan_budget_bytes": 5415116800,
+      "response_bytes": 117457681,
+      "denied": 1,
+      "revoke_us": 60,
+      "reused": 17525
+    },
+    "reconnect_p95_ms": 501.25,
+    "max_burst_ms": 494.87,
+    "cpu_s": 152.59,
+    "wall_s": 153.64,
+    "pass": true
+  }
+]

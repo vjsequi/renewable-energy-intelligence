@@ -4,6 +4,8 @@ Six fictional sites in mainland Spain support three decisions. Operators investi
 
 **[Stage 4 approved](specs/001-portfolio-operations/stage-4.md) · Stage 5 in progress** · [H3 approval](https://github.com/vjsequi/renewable-energy-intelligence/issues/5#issuecomment-7865844523)
 
+[Stage 5 validation record](ops/validation.md) · [Local capacity measurements](ops/capacity.md) · [Recovery exercise](ops/recovery.md) · [Open release checks](ops/release.md)
+
 ## Estimate tomorrow’s generation
 
 [See the mobile preview](examples/portfolio-outlook.png) or download the [interactive forecast](examples/portfolio-outlook.html) with **Download raw file** and open it locally. The page uses synthetic weather, site measurements and forecast revisions. No connection is required.

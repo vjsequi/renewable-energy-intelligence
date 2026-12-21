@@ -1,6 +1,6 @@
 # D1 · Proposed work by outcome
 
-**Stage 5 in progress.** [Stage 4 approval](stage-4.md) selects T001–T023 and T040–T045 for the first implementation. The project owner subsequently requested T024–T028 for [wind planning](security/stage-5.md#wind-maintenance-comparisons) in the simulated pilot. The owner then requested T029–T034 for [Issue 4](https://github.com/vjsequi/renewable-energy-intelligence/issues/4) and several months of simulated history. The [Stage 3 decision](security/decision.md) covers the simulated pilot. A completed box means the task deliverables exist at the specified scope. Here the scope is an isolated simulation. Independent assurance and deployed behavior require separate evidence. In-progress items remain unchecked until their full criteria are met. Preserve separate authority for live resources, spend and deployment.
+**Stage 5 in progress.** [Stage 4 approval](stage-4.md) selects T001–T023 and T040–T045 for the first implementation. The project owner subsequently requested T024–T028 for [wind planning](security/stage-5.md#wind-maintenance-comparisons) in the simulated pilot. The owner then requested T029–T034 for [Issue 4](https://github.com/vjsequi/renewable-energy-intelligence/issues/4) and several months of simulated history. The owner then requested the remaining isolated qualification work, T035–T039. The [Stage 3 decision](security/decision.md) covers the simulated pilot. A completed box means the task deliverables exist at the specified scope. Here the scope is an isolated simulation. Independent assurance and deployed behavior require separate evidence. In-progress items remain unchecked until their full criteria are met. Preserve separate authority for live resources, spend and deployment.
 
 | Scope | Progress and remaining work |
 | --- | --- |
@@ -11,9 +11,11 @@
 | T040–T045 | Reviewed solar settings, evidence protection, simulated credentials, rollback and [Terraform checks](../../terraform/README.md) run locally. T045 denies incomplete or untrusted evidence. Independent scans and signed artifact verification are outstanding. |
 | T024–T028 | [Wind comparisons](security/stage-5.md#wind-maintenance-comparisons) cover transport completeness, 48 elapsed hours, pinned evidence, updates, disputed inputs and direct and cached reads. The [combined dashboard](../../examples/portfolio-operations.html) includes all six simulated sites. |
 | T029–T034 | [Next-day outlook](../../examples/portfolio-outlook.html), [multi-month generator](../../simulator/README.md#generate-several-months-and-a-next-day-outlook), frozen and latest estimates, scoped sensitivity cases, score revisions, integrity exclusions and persistence comparisons. The [developer record](security/stage-5.md#next-day-outlook-and-six-month-simulation) describes the local evidence. |
-| T035–T039 | Cross-cutting qualification remains open. |
+| T035–T039 | [Client and security checks](../../ops/validation.md), [load trials](../../ops/capacity.md), [recovery drills](../../ops/recovery.md) and [qualification](../../ops/qualification.md) have local evidence. The final candidate handoff remains open. |
 
-**39 of the 40 selected tasks have local deliverables recorded.** One shared task remains open.
+**43 of 45 selected tasks have local deliverables recorded.** Two items remain open.
+
+- T039 has a [37-case developer index and separate review references](../../ops/validation.md). Final handoff awaits T045. All independent decisions remain pending.
 
 - T045 needs independently verified scan reports and provenance for an exact release candidate. The current exercises use synthetic records and verify that missing reports block promotion.
 
@@ -76,10 +78,10 @@ The [developer record](security/stage-5.md) links the implementation, tests, fai
 
 ## Phase 6 · Cross-cutting qualification
 
-- [ ] T035 [P] Add keyboard, focus, accessible status, denial, expiration and cross-interface regression checks in `tests/integration/test_clients.py`. Run C19–C22 and C76–C80, including mixed grants and denial on stale references. Repeat C83 plus the CTRL-03, CTRL-05 and CTRL-06 cases across channels with fresh and cached pages.
-- [ ] T036 [P] Prepare isolated C23 direct and cached trials in `tests/load/portfolio.py` with per-report deadlines, scoped coverage and cost counters. Record separately authorized measurements in `ops/capacity.md`. Cover ST-07A, ST-07B and ST-07C, including authentication and evidence cost, quota refusal and bounded fallback.
-- [ ] T037 [P] Define C24, C33 and C78–C80 replay, decoder retention, live version retirement and rollback drills in `tests/integration/test_recovery.py` and `ops/recovery.md`. Record failure evidence and restored scope. Include C84, ST-01E, ST-02D, ST-07C and ST-07D. Verify expiry, current grants, review time and separate incident records before authorized resumption.
-- [ ] T038 [P] Define C25–C26, C75 and C79 source, regional cost, alert and deletion qualification in `ops/qualification.md` and `tests/integration/test_retention.py`. Record external checks only after separate authorization. Check radiation flags during qualification and ST-08A through ST-08C and ST-09D across effective permissions, logs, backups and isolated restores.
+- [X] T035 [P] Add keyboard, focus, accessible status, denial, expiration and cross-interface regression checks in `tests/integration/test_clients.py`. Run C19–C22 and C76–C80, including mixed grants and denial on stale references. Repeat C83 plus the CTRL-03, CTRL-05 and CTRL-06 cases across channels with fresh and cached pages.
+- [X] T036 [P] Prepare isolated C23 direct and cached trials in `tests/load/portfolio.py` with per-report deadlines, scoped coverage and cost counters. Record separately authorized measurements in `ops/capacity.md`. Cover ST-07A, ST-07B and ST-07C, including authentication and evidence cost, quota refusal and bounded fallback.
+- [X] T037 [P] Define C24, C33 and C78–C80 replay, decoder retention, live version retirement and rollback drills in `tests/integration/test_recovery.py` and `ops/recovery.md`. Record failure evidence and restored scope. Include C84, ST-01E, ST-02D, ST-07C and ST-07D. Verify expiry, current grants, review time and separate incident records before authorized resumption.
+- [X] T038 [P] Define C25–C26, C75 and C79 source, regional cost, alert and deletion qualification in `ops/qualification.md` and `tests/integration/test_retention.py`. Record external checks only after separate authorization. Check radiation flags during qualification and ST-08A through ST-08C and ST-09D across effective permissions, logs, backups and isolated restores.
 - [ ] T039 Prepare distinct Stage 6 assurance, Stage 7 independent QA and Stage 8 operator evidence references in `ops/validation.md`. Retain all failures and reference exact revisions. Leave release to separate human review. Index all 37 security cases, release evidence, blocked checks and retests. Keep independent assessment and risk acceptance pending.
 
 ## Shared security work for the foundation
