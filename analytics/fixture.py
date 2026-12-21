@@ -139,26 +139,31 @@ def prepare(path, *, scenario="hour"):
         db.executemany("insert into raw.receipt_export values (?,?,?,?,?)", broker.warehouse)
         exported = [row[0] for row in db.sql("select data from raw.receipt_export").fetchall()]
         for payload in exported:
-            r = decode(payload)
-            body = json.loads(r.body, parse_float=Decimal)
-            p = body["payload"]
-            db.execute(
-                "insert into raw.attempts values (?,?,?,?,?,?,?,?,?,?)",
-                [
-                    r.id,
-                    r.producer,
-                    p["site"],
-                    r.submission,
-                    r.at,
-                    body["schema"],
-                    r.body_id,
-                    utc(p["end"]),
-                    p["power_mw" if r.schema == 1 else "power_kw"],
-                    r.authorization,
-                ],
-            )
+            stage_generation(db, payload)
         # Observe delivery differences independently of building the warehouse input.
         return reconcile(broker.changes, exported, broker.archive, confirmed=confirmed)
+
+
+def stage_generation(db, payload):
+    """Decode the raw export in the isolated warehouse session."""
+    r = decode(payload)
+    body = json.loads(r.body, parse_float=Decimal)
+    p = body["payload"]
+    db.execute(
+        "insert into raw.attempts values (?,?,?,?,?,?,?,?,?,?)",
+        [
+            r.id,
+            r.producer,
+            p["site"],
+            r.submission,
+            r.at,
+            body["schema"],
+            r.body_id,
+            utc(p["end"]),
+            p["power_mw" if r.schema == 1 else "power_kw"],
+            r.authorization,
+        ],
+    )
 
 
 if __name__ == "__main__":

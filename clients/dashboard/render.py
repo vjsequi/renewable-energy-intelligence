@@ -67,6 +67,44 @@ def card(row):
       <dl>{dl}</dl><p>Evidence {escape(x.get("evidence", "")[:12])}</p></details></article>"""
 
 
+def previous_reading(previous):
+    if not previous:
+        return ""
+    if previous["end"] is None:
+        return "No previous reading · —"
+    at = previous["end"].astimezone(MADRID)
+    return f"Outdated · {show(previous['mw'], ' MW')} at {at:%d %b %Y %H:%M %z}"
+
+
+def coverage(overview):
+    rows = overview.get("sites", [])
+    if not rows:
+        return ""
+    label = escape(overview["status"])
+    details = []
+    for row in rows:
+        name = escape(row["site"])
+        status = escape(row["status"])
+        value = show(row["mw"], " MW") if row["mw"] is not None else "—"
+        note = previous_reading(row.get("previous"))
+        if row.get("pending_revision"):
+            note = "Revision pending"
+        details.append(
+            f"<li><b>{name}</b><span>{status}</span><b>{value}</b>"
+            + (f"<small>{note}</small>" if note else "")
+            + "</li>"
+        )
+    previous = previous_reading(overview.get("previous"))
+    if previous:
+        previous = f"<p>Last portfolio total · {previous}</p>"
+    expanded = (
+        " open" if label != "Complete" or any(r.get("pending_revision") for r in rows) else ""
+    )
+    return f"""<details class="coverage"{expanded}>
+    <summary>Site coverage · {label}</summary>{previous}
+    <ul>{"".join(details)}</ul></details>"""
+
+
 def snapshot(result):
     css = Path(__file__).with_name("overview.css").read_text()
     overview = result.get("overview", {})
@@ -84,6 +122,7 @@ def snapshot(result):
     <div>Sites reporting<strong>{int(overview.get("reported", 0))} / {int(overview.get("expected", 0))}</strong></div>
     <div>Energy in fixture<strong>{show(energy[0]["energy_mwh"], " MWh") if energy else "—"}</strong></div>
     <div>Plants to review<strong>{len(rows)}</strong></div></div>
+    {coverage(overview)}
     <div class="cards">{content}</div>
     <footer>Simulated generation and weather fixtures · No equipment control · {escape(result.get("version", "")[:12])}</footer>
     </main></html>"""

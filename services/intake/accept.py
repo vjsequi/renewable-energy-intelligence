@@ -81,7 +81,8 @@ def validate(body):
 
 
 class Intake:
-    def __init__(self, clock, verify, policy, publish, audit):
+    def __init__(self, clock, verify, policy, publish, audit, *, window=None):
+        self.window = window
         self.clock, self.verify, self.policy, self.publish, self.audit = (
             clock,
             verify,
@@ -91,16 +92,24 @@ class Intake:
         )
 
     def accept(self, token, raw):
-        at, attempt = utc(self.clock()), uuid4().hex
+        attempt = uuid4().hex
+        tracked = self.window is not None
+        at = self.window.begin(attempt) if tracked else utc(self.clock())
+        dispatched = False
         decision = {"at": at, "action": "submit", "attempt": attempt}
 
         def reject(status):
+            if tracked and at is not None and not dispatched:
+                self.window.resolve(attempt, published=False)
             try:
                 self.audit(decision | {"status": status})
             except OSError:
                 status = 503
             return status, {"request": attempt}
 
+        if at is None:
+            decision["at"] = utc(self.clock())
+            return reject(503)
         if not token:
             return reject(401)
         if len(raw) > 256 * 1024:
@@ -128,6 +137,8 @@ class Intake:
             return reject(403)
         except OSError:
             return reject(503)
+        if tracked and not self.window.permits(kind, producer, body["payload"]):
+            return reject(403)
         auth = uuid4().hex
         receipt = Receipt(
             attempt,
@@ -143,11 +154,15 @@ class Intake:
                 decision
                 | {"policy": version, "authorization": auth, "decision": "allow", "scope": producer}
             )
+            # A timeout after this point cannot be counted as a refusal.
+            dispatched = True
             ref = self.publish(receipt)
             if not isinstance(ref, str) or not ref.strip():
                 return reject(503)
         except OSError:
             return reject(503)
+        if tracked:
+            self.window.resolve(attempt, published=True, submission=receipt.submission)
         return 202, {
             "attempt": attempt,
             "submission": receipt.submission,

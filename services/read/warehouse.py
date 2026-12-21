@@ -5,6 +5,7 @@ from decimal import Decimal
 
 from services.calendar import MADRID
 from services.config.sites import SITES, STATIONS
+from services.read.overview import overview
 from services.read.solar import Rules, Slot, assess, ranked
 from services.read.versions import version
 
@@ -99,14 +100,7 @@ def select(conn, action, sites):
     if action == "solar_investigations":
         return portfolio(conn, sites)
     if action == "generation_overview":
-        row = conn.execute(
-            """with scoped as (
-            select * from fct_slots where site in (select unnest(?))
-            ) select sum(power_mw),sum(reported),count(*),max(slot_end)
-              from scoped where slot_end=(select max(slot_end) from scoped)""",
-            [list(sites)],
-        ).fetchone()
-        return {"mw": row[0], "reported": row[1], "expected": row[2], "end": local(row[3])}
+        return overview(conn, sites)
     if action == "generation_energy":
         rows = conn.execute(
             """select local_day,sum(power_mw),sum(reported),count(*)

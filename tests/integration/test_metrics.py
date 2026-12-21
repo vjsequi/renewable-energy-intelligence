@@ -1,38 +1,17 @@
-import os
-import subprocess
 from pathlib import Path
 
 
-def test_c01_dbt_metrics(tmp_path):
-    import duckdb
-
-    from analytics.fixture import prepare
-
-    path = tmp_path / "case.duckdb"
-    prepare(path)
-    subprocess.run(
-        ["dbt", "build", "--no-partial-parse", "--quiet"],
-        cwd="analytics",
-        env=dict(
-            os.environ,
-            REI_DB=str(path),
-            DBT_PROFILES_DIR=str(Path("analytics").resolve()),
-            DBT_SEND_ANONYMOUS_USAGE_STATS="false",
-            DBT_TARGET_PATH=str(tmp_path / "build"),
-            DBT_LOG_PATH=str(tmp_path / "logs"),
-        ),
-        check=True,
-    )
-    with duckdb.connect(str(path)) as db:
-        assert db.sql("select count(*),sum(power_mw)/12 from fct_slots").fetchone() == (72, 36)
-        assert db.sql(
-            "select sum(power_mw) from fct_slots where slot_end=(select max(slot_end) from fct_slots)"
-        ).fetchone() == (36,)
-        assert db.sql("select count(*) from fct_assessments").fetchone() == (36,)
-        assert db.sql("select count(*) from stg_rejections").fetchone()[0] >= 1
-        assert db.sql("select count(*) from fct_daily").fetchone() == (6,)
-        assert db.sql("select count(*) from int_anomalies where qualifies").fetchone() == (0,)
-        exercise_weather_and_grace(db)
+def test_c01_dbt_metrics(dbt_hour):
+    db = dbt_hour
+    assert db.sql("select count(*),sum(power_mw)/12 from fct_slots").fetchone() == (72, 36)
+    assert db.sql(
+        "select sum(power_mw) from fct_slots where slot_end=(select max(slot_end) from fct_slots)"
+    ).fetchone() == (36,)
+    assert db.sql("select count(*) from fct_assessments").fetchone() == (36,)
+    assert db.sql("select count(*) from stg_rejections").fetchone()[0] >= 1
+    assert db.sql("select count(*) from fct_daily").fetchone() == (6,)
+    assert db.sql("select count(*) from int_anomalies where qualifies").fetchone() == (0,)
+    exercise_weather_and_grace(db)
 
 
 def test_fixture_utc_independent_of_host(tmp_path):

@@ -13,6 +13,7 @@ class Attempt(NamedTuple):
     end: datetime
     received: datetime | None
     attempt_id: str
+    submission: str | None = None
 
 
 class Progress:
@@ -64,53 +65,125 @@ class Progress:
                 key = (epoch, a.sequence)
                 if self._identities.setdefault(key, a.attempt_id) != a.attempt_id:
                     return
-            known = self._confirmed.get(epoch, ())
             if (
                 last_sequence != self._required[epoch]
                 or len(rows) != last_sequence
-                or len(rows) < len(known)
                 or len({a.attempt_id for a in rows}) != len(rows)
             ):
                 return
-            normalized = []
+            # One uncertain handoff must not hide a different confirmed receipt.
+            resolved = {}
             for n, a in enumerate(rows, 1):
-                if a.sequence != n or a.received is None or utc(a.received) > through:
+                if a.sequence != n:
                     return
-                normalized.append(a._replace(end=utc(a.end), received=utc(a.received)))
-            if tuple(normalized[: len(known)]) != known:
+                if a.received is not None:
+                    if utc(a.received) > through:
+                        return
+                    resolved[n] = a._replace(end=utc(a.end), received=utc(a.received))
+            if any(resolved.get(n) != a for n, a in self._confirmed.get(epoch, {}).items()):
                 return
-            self._confirmed[epoch] = tuple(normalized)
-            self._closed[epoch] = (through, True)
+            self._confirmed[epoch] = resolved
+            self._closed[epoch] = (through, len(resolved) == last_sequence)
 
-    def status(self, site, end, now):
-        end, now = utc(end), utc(now)
-        deadline = end + GRACE
+    def reconciled(self, end):
+        deadline = utc(end) + GRACE
         with self._lock:
             declared = {}
             disputed = self._conflict
             seen = set()
             for group in self._confirmed.values():
-                for attempt in group:
+                for attempt in group.values():
                     if attempt.attempt_id in seen:
                         disputed = True
                     seen.add(attempt.attempt_id)
                     if attempt.site:
                         declared[attempt.attempt_id] = (attempt.site, attempt.end, attempt.received)
-            # Known receipt is stronger evidence than an unrelated incomplete epoch.
-            if any(
-                s == site and t == end and received <= now
-                for source in (declared, self._observed)
-                for s, t, received in source.values()
-            ):
+            return bool(
+                self.epochs
+                and self.epochs == self._closed.keys()
+                and not disputed
+                and all(ok and through >= deadline for through, ok in self._closed.values())
+                and declared == self._observed
+            )
+
+    def status(self, site, end, now):
+        end, now = utc(end), utc(now)
+        with self._lock:
+            if self.receipts(site, end, now):
                 return "Processing"
-            if now < deadline:
+            if now < end + GRACE:
                 return "Awaiting report"
-            if (
-                not self.epochs
-                or self.epochs != self._closed.keys()
-                or disputed
-                or not all(ok and through >= deadline for through, ok in self._closed.values())
-                or declared != self._observed
-            ):
-                return "Delayed"
-            return "Unavailable"
+            return "Unavailable" if self.reconciled(end) else "Delayed"
+
+    def confirmed(self):
+        with self._lock:
+            return tuple(
+                row for group in self._confirmed.values() for row in group.values() if row.site
+            )
+
+    def receipts(self, site, end, now):
+        """Return confirmed attempts from either independent path, even before closure."""
+        end, now = utc(end), utc(now)
+        with self._lock:
+            ids = {
+                key
+                for key, (s, t, at) in self._observed.items()
+                if s == site and t == end and at <= now
+            }
+            ids.update(
+                row.attempt_id
+                for row in self.confirmed()
+                if row.site == site and row.end == end and row.received <= now
+            )
+            return frozenset(ids)
+
+
+class Closure(NamedTuple):
+    epoch: str
+    through: datetime
+    attempts: tuple[Attempt, ...]
+    last_sequence: int
+
+
+class IntakeWindow:
+    """One registered site/interval lane, with no synchronous store on the intake path.
+
+    A close stops further admission in this lane. In-flight handoffs can finish.
+    Later reports must be routed to another lane by the trusted transport.
+    """
+
+    def __init__(self, epoch, site, end, clock):
+        self.epoch, self.site, self.end, self.clock = epoch, site, utc(end), clock
+        self._lock = RLock()
+        self._entered = {}
+        self._attempts = {}
+        self._sealed = False
+
+    def begin(self, attempt):
+        with self._lock:
+            if self._sealed:
+                return None
+            at = utc(self.clock())
+            self._entered[attempt] = at
+            self._attempts[attempt] = Attempt(
+                len(self._attempts) + 1, self.site, self.end, None, attempt
+            )
+            return at
+
+    def permits(self, kind, site, payload):
+        return kind == "generation" and site == self.site and utc(payload["end"]) == self.end
+
+    def resolve(self, attempt, *, published, submission=None):
+        with self._lock:
+            self._attempts[attempt] = self._attempts[attempt]._replace(
+                site=self.site if published else None,
+                received=self._entered.pop(attempt),
+                submission=submission,
+            )
+
+    def close(self):
+        with self._lock:
+            self._sealed = True
+            return Closure(
+                self.epoch, utc(self.clock()), tuple(self._attempts.values()), len(self._attempts)
+            )
