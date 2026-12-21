@@ -1,7 +1,15 @@
-# Fictional fixture positions. External IDs from the approved specification.
+# Unassigned candidates for collector contract tests only. Legacy positions are synthetic.
 m19027: {provider: MeteoGalicia, external_id: "19027", name: Xinzo, latitude: 42, longitude: -7}
 m10155: {provider: MeteoGalicia, external_id: "10155", name: Ourense-Estacións, latitude: 42.2, longitude: -7.2}
 m10099: {provider: MeteoGalicia, external_id: "10099", name: Bóveda, latitude: 42.4, longitude: -7.4}
 m10800: {provider: MeteoGalicia, external_id: "10800", name: Camariñas, latitude: 42.6, longitude: -7.6}
 m10049: {provider: MeteoGalicia, external_id: "10049", name: Corrubedo, latitude: 42.8, longitude: -7.8}
 m10103: {provider: MeteoGalicia, external_id: "10103", name: Foz, latitude: 43, longitude: -8}
+
+# Simulated on-site instruments. Never present these as public weather stations.
+sim-S01: {provider: REI simulation, external_id: SIM-S01, name: Mérida, latitude: 38.905, longitude: -6.397}
+sim-S02: {provider: REI simulation, external_id: SIM-S02, name: Alcázar de San Juan, latitude: 39.41, longitude: -3.155}
+sim-S03: {provider: REI simulation, external_id: SIM-S03, name: Tabernas, latitude: 37.092, longitude: -2.32}
+sim-W01: {provider: REI simulation, external_id: SIM-W01, name: As Pontes, latitude: 43.495, longitude: -7.817}
+sim-W02: {provider: REI simulation, external_id: SIM-W02, name: La Muela, latitude: 41.55, longitude: -1.15}
+sim-W03: {provider: REI simulation, external_id: SIM-W03, name: Tarifa, latitude: 36.075, longitude: -5.615}

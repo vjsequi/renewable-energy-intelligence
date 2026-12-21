@@ -80,8 +80,9 @@ def test_c30_long_weather_grain_and_mapping(dbt_hour, start):
         """insert into raw.weather_items values
         ('MeteoGalicia','19027','temperature',-1,'C',?,?,1,'original-valid','t','v1'),
         ('MeteoGalicia','unknown','radiation',800,'W/m2',?,?,1,'original-valid','ignored','v1'),
-        ('MeteoGalicia','19027','radiation',799,'W/m2',?,?,2,'original-valid','new','v1')""",
-        [start] * 6,
+        ('MeteoGalicia','19027','radiation',50,'W/m2',?,?,3,'original-valid','distant','v1'),
+        ('REI simulation','SIM-S01','radiation',799,'W/m2',?,?,2,'original-valid','new','v1')""",
+        [start] * 8,
     )
     assert db.sql(
         "select station,variable,value from stg_weather where sample_id='t'"

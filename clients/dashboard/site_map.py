@@ -75,6 +75,22 @@ def position(coords):
     return f'data-lat="{coords[0]}" data-lon="{coords[1]}"'
 
 
+def icon(tech):
+    if tech == "solar":
+        paths = """<circle cx="12" cy="12" r="4.6" fill="currentColor" stroke="none"/>
+        <path d="M12 1v3m0 16v3M1 12h3m16 0h3M4.2 4.2l2.2 2.2m11.2 11.2 2.2 2.2
+        M4.2 19.8l2.2-2.2M17.6 6.4l2.2-2.2"/>"""
+        symbol = "sun"
+    else:
+        paths = """<path d="M12 10 11 5l1-4 1 4-1 5 5.2 1.8 3.6 3.3-5-1.2L12 10
+        8.2 14l-5 1.1 3.6-3.3Z M12 11l-1 12h2Z" fill="currentColor" stroke-width=".8"/>
+        <circle cx="12" cy="10" r="1.9" fill="currentColor" stroke="none"/>"""
+        symbol = "turbine"
+    return f"""<svg aria-hidden="true" data-icon="{symbol}" width="22" height="22"
+        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+        stroke-linecap="round" stroke-linejoin="round">{paths}</svg>"""
+
+
 def site_map(names, overview, cards, show):
     if not names:
         return ""
@@ -104,9 +120,9 @@ def site_map(names, overview, cards, show):
         )
         km = distance_km(cfg["location"], PLACES[names[site]])
         pins.append(f"""<a class="marker" data-group="{group}" href="#{dest}-{label}"
-            {position(cfg["location"])} data-distance="{km:.1f}"
+            {position(cfg["location"])} data-distance="{km:.1f}" data-tech="{escape(cfg["tech"])}"
             aria-label="{place} · {label}, {detail}, view site details">
-          <span class="point"></span><span class="tag"><b>{place}</b><small>{label}</small></span>
+          <span class="point">{icon(cfg["tech"])}</span><span class="tag"><b>{place}</b><small>{label}</small></span>
           <span class="pin-reading">{detail}</span></a>""")
 
     return f"""<div class="site-map" role="group" aria-label="Site locations in Spain">
@@ -115,9 +131,8 @@ def site_map(names, overview, cards, show):
         <g class="terrain"><use href="#peninsula"/>{REGION}</g>
         <g class="places">{places}</g>
         <g class="regions">
-          <text data-lat="42.52" data-lon="-7.45">GALICIA</text>
-          <text data-lat="42.24" data-lon="-5.85">CASTILLA Y LEÓN</text>
-          <text data-lat="41.86" data-lon="-8.1">PORTUGAL</text>
+          <text data-lat="40.4" data-lon="-8.05">PORTUGAL</text>
+          <text data-lat="40.85" data-lon="-4.2">SPAIN</text>
         </g>
       </svg>
       <svg class="locator" viewBox="0 0 180 144" role="img" aria-label="Site area in Spain">

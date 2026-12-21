@@ -4,7 +4,7 @@ from simulator.demo import rebuild
 def test_c66_disproved_opening_retains_original_and_retries_once(dbt_hour):
     db = dbt_hour
     db.execute("update raw.attempts set power=5.44 where site='S01' and power>=0")
-    db.execute("update raw.observations set radiation=800 where station='m19027'")
+    db.execute("update raw.observations set radiation=800 where station='sim-S01'")
     rebuild(db)
     rebuild(db)
 
@@ -15,7 +15,7 @@ def test_c66_disproved_opening_retains_original_and_retries_once(dbt_hour):
 
     initial = states()
     assert len(initial) == 1 and initial[0][0] == "active"
-    db.execute("update raw.observations set radiation=640 where station='m19027'")
+    db.execute("update raw.observations set radiation=640 where station='sim-S01'")
     rebuild(db)
     rebuild(db)
     assert [r[0] for r in states()] == ["active", "withdrawn"]
@@ -23,7 +23,7 @@ def test_c66_disproved_opening_retains_original_and_retries_once(dbt_hour):
     assert db.sql(
         "select supersedes from fct_anomaly_history where state='withdrawn'"
     ).fetchone() == (initial[0][2],)
-    db.execute("update raw.observations set radiation=800 where station='m19027'")
+    db.execute("update raw.observations set radiation=800 where station='sim-S01'")
     rebuild(db)
     assert [r[0] for r in states()] == ["active", "active", "withdrawn"]
     db.execute(

@@ -32,11 +32,11 @@ def exercise_weather_and_grace(db):
     from decimal import Decimal
 
     # Change the source samples independently of plant power.
-    db.execute("delete from raw.observations where station='m19027'")
+    db.execute("delete from raw.observations where station='sim-S01'")
     db.execute("""insert into raw.observations values
-        ('m19027','2026-12-19 09:05','2026-12-19 09:05',300,'original-valid','first',1),
-        ('m19027','2026-12-19 09:15','2026-12-19 09:15',800,'original-valid','second',1),
-        ('m19027','2026-12-19 09:40','2026-12-19 09:40',1500,'original-valid','third',1)""")
+        ('sim-S01','2026-12-19 09:05','2026-12-19 09:05',300,'original-valid','first',1),
+        ('sim-S01','2026-12-19 09:15','2026-12-19 09:15',800,'original-valid','second',1),
+        ('sim-S01','2026-12-19 09:40','2026-12-19 09:40',1500,'original-valid','third',1)""")
     rows = db.sql("""select expected_mw,suspicious,exclusion from fct_assessments
         where site='S01' order by slot_end""").fetchall()
     assert rows[2] == (Decimal("6.8"), True, None)
@@ -45,7 +45,7 @@ def exercise_weather_and_grace(db):
     assert rows[6][2] == "outdated"
     assert rows[7] == (Decimal(10), False, None)
     db.execute("""insert into raw.observations values
-        ('m19027','2026-12-19 09:15','2026-12-19 09:15',800,'invalid','withdrawal',2)""")
+        ('sim-S01','2026-12-19 09:15','2026-12-19 09:15',800,'invalid','withdrawal',2)""")
     assert db.sql("""select exclusion from fct_assessments where site='S01'
         and slot_end='2026-12-19 09:15'""").fetchone() == ("invalid",)
     db.execute("delete from raw.attempts where site='S01' and slot_end='2026-12-19 09:05'")

@@ -23,7 +23,7 @@ def load(db, start, powers, sun):
             [power, end],
         )
         db.execute(
-            "update raw.observations set radiation=? where station='m19027' and measured=?",
+            "update raw.observations set radiation=? where station='sim-S01' and measured=?",
             [radiation, end],
         )
 
@@ -242,7 +242,7 @@ def test_c67_switch_and_withdrawal(dbt_hour, start, clock, evidence):
         author="author",
         reviewer="peer",
         actor="publisher",
-        settings=defaults("S01") | {"station": "m10155"},
+        settings=defaults("S01") | {"station": "sim-S02"},
         reason="station trial",
         impact="break both windows",
         parent=None,
@@ -254,11 +254,11 @@ def test_c67_switch_and_withdrawal(dbt_hour, start, clock, evidence):
     assert [h["state"] for h in row["history"]] == ["active", "pending", "active"]
     assert len({h["case_id"] for h in row["history"]}) == 1
     db.execute(
-        "insert into raw.observations select * replace ('invalid' as quality,2 as revision) from raw.observations where station='m19027' and measured=?",
+        "insert into raw.observations select * replace ('invalid' as quality,2 as revision) from raw.observations where station='sim-S01' and measured=?",
         [start + 2 * STEP],
     )
     db.execute(
-        "insert into raw.observations select * from raw.observations where station='m19027' and measured=? and revision=1",
+        "insert into raw.observations select * from raw.observations where station='sim-S01' and measured=? and revision=1",
         [start + 2 * STEP],
     )
     revised = exercise(db, clock, evidence, start)
@@ -335,7 +335,7 @@ def test_c61_c63_expiry_and_late_assessment(dbt_hour, start, clock, evidence):
     load(db, start, [4.624] * 3 + [6.46] * 2, [800] * 5)
     expired = start + 3 * STEP
     db.execute(
-        "delete from raw.observations where station='m19027' and measured>? and measured<=?",
+        "delete from raw.observations where station='sim-S01' and measured>? and measured<=?",
         [start, expired],
     )
     db.execute(
@@ -354,7 +354,7 @@ def test_c61_c63_expiry_and_late_assessment(dbt_hour, start, clock, evidence):
     assert pending["last_shortfall_fraction"] == D("0.32")
     assert at(3, timedelta(seconds=1))[0] == state
     db.execute(
-        "insert into raw.observations values ('m19027',?,?,800,'original-valid','late',1)",
+        "insert into raw.observations values ('sim-S01',?,?,800,'original-valid','late',1)",
         [expired, expired + timedelta(minutes=1)],
     )
     db.execute(
@@ -434,7 +434,7 @@ def test_c36_c37_c40_window_false_alarms(dbt_hour, start, clock, evidence, chang
         settings["plan"] = Schedule([Window("M", "S01", middle - STEP, middle, start, 1)])
     if change == "quality":
         db.execute(
-            "update raw.observations set quality='invalid' where station='m19027' and measured=?",
+            "update raw.observations set quality='invalid' where station='sim-S01' and measured=?",
             [middle],
         )
     if change == "increment":

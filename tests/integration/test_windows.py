@@ -160,7 +160,8 @@ def test_wind_map_refresh_and_scope(dbt_hour, role, sites):
             assert b["previous_id"] == a["comparison_id"] and not b["historical"]
             assert any(row["status_changed"] for row in b["windows"])
         if role == "planner":
-            assert "S01" not in html and "W02" not in html and "Monterroso" not in html
+            assert "S01" not in html and "W02" not in html and "La Muela" not in html
+            assert 'class="tech-filter"' not in html
         else:
             assert "#site-S01" in links
             assert "Plants to review<strong>3</strong>" in html
@@ -184,3 +185,73 @@ def test_wind_untrusted_run_and_command_refusal(planner, path):
     run.hours["W01", planner.clock()]["gust"] = 0
     assert planner.read(path=path, comparison_id=pin)["integrity_warning"]
     assert planner.read(path=path, comparison_id=pin, refresh=True)["totals"]["Unknown"] == 46
+
+
+def test_technology_filters_use_scoped_energy_and_power(dbt_hour):
+    from simulator.portfolio import dashboard, prepare
+
+    pilot, user = prepare(dbt_hour, "portfolio")
+    try:
+        page = dashboard(pilot, user)
+        assert page.count('class="tech-filter"') == 2
+        for tech, power, energy in [
+            ("all", "35.6", "35.8"),
+            ("solar", "17.6", "17.8"),
+            ("wind", "18", "18"),
+        ]:
+            banner = page.split(f'data-banner="{tech}"', 1)[1].split("</section>", 1)[0]
+            assert f"<strong>{power} MW</strong>" in banner
+            assert f"<strong>{energy} MWh</strong>" in banner
+            count = 6 if tech == "all" else 3
+            assert f"<strong>{count} / {count}</strong>" in banner
+        assert "SIM-S01" in page and "MeteoGalicia" not in page
+        assert page.count('class="site-summary"') == 6
+        assert 'data-icon="sun"' in page and 'data-icon="turbine"' in page
+    finally:
+        pilot.close()
+
+
+def test_synthetic_wind_sites_stress_different_limits(dbt_hour):
+    import json
+
+    from simulator.portfolio import dashboard, prepare
+
+    pilot, user = prepare(dbt_hour, "portfolio")
+    try:
+        page = dashboard(pilot, user)
+        runs = json.loads(
+            page.split('<script id="wind-data" type="application/json">')[1].split("</script>")[0]
+        )
+        for index in (0, 1):
+            hours = {
+                s: [values for _, values in sorted(pair[index]["hours"].items())]
+                for s, pair in runs.items()
+            }
+            assert any(row["rain"][3] for row in hours["W01"])
+            for row in hours["W02"][6:14]:
+                assert row["wind10"][3] and not row["gust"][3] and not row["rain"][3]
+            for row in hours["W03"][8:17]:
+                assert row["gust"][3] and not row["wind10"][3] and not row["rain"][3]
+    finally:
+        pilot.close()
+
+
+def test_missing_wind_report_keeps_solar_totals_complete(dbt_hour):
+    from simulator.portfolio import END, dashboard, prepare
+
+    dbt_hour.execute("delete from raw.attempts where site='W02' and slot_end=?", [END])
+    pilot, user = prepare(dbt_hour, "portfolio")
+    try:
+        page = dashboard(pilot, user)
+        for tech, power, count, energy in [
+            ("all", "29.6", "5 / 6", "35.3"),
+            ("solar", "17.6", "3 / 3", "17.8"),
+            ("wind", "12", "2 / 3", "17.5"),
+        ]:
+            banner = page.split(f'data-banner="{tech}"', 1)[1].split("</section>", 1)[0]
+            assert f"<strong>{power} MW</strong>" in banner
+            assert f"<strong>{count}</strong>" in banner
+            assert f"<strong>{energy} MWh</strong>" in banner
+            assert ("Partial" in banner) == (tech != "solar")
+    finally:
+        pilot.close()

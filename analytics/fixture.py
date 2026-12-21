@@ -10,7 +10,7 @@ from astral import Observer
 from astral.sun import elevation
 
 from services.calendar import MADRID, STEP, utc
-from services.config.sites import ASSIGNMENTS, SITES, STATIONS
+from services.config.sites import ASSIGNMENTS, SITES, STATIONS, primary
 from services.intake.accept import Intake
 from services.intake.delivery import Publisher, decode, reconcile
 from services.intake.identity import Bindings
@@ -132,7 +132,7 @@ def prepare(path, *, scenario="hour"):
                 if scenario == "solar" and site == "S02":
                     mw = 6.528
                     radiation = 800
-                station = next(a["station"] for a in ASSIGNMENTS if a["site"] == site)
+                station = primary(site, end - STEP)
                 db.execute(
                     "insert into raw.observations values (?,?,?,?,?,?,?)",
                     [station, end, end, radiation, "original-valid", f"{station}-{i}", 1],

@@ -73,3 +73,25 @@ test("a growing portfolio retains every destination while tap targets stay separ
     }
   }
 });
+
+test("the two selectors share the same scoped banner, map and lower section", async () => {
+  const {mountFilters} = await import("../../clients/dashboard/overview.js");
+  const buttons = ["all","solar","wind","all","solar","wind"].map(value => ({
+    value, setAttribute(key,v) {this[key]=v;}
+  }));
+  const blocks = ["all","solar","wind"].map(view=>({dataset:{view}}));
+  const map = [];
+  const root = {
+    querySelectorAll: key => ({
+      ".tech-filter button":buttons, ".tech-filter":[{},{}], "[data-view]":blocks
+    })[key] || [],
+  };
+  mountFilters(root, tech=>map.push(tech));
+  for (const index of [1,5,0]) {
+    const tech=buttons[index].value;
+    buttons[index].onclick();
+    assert.equal(map.at(-1),tech);
+    assert.deepEqual(blocks.filter(b=>!b.hidden).map(b=>b.dataset.view),[tech]);
+    assert.deepEqual(buttons.filter(b=>b["aria-pressed"]==="true").map(b=>b.value),[tech,tech]);
+  }
+});

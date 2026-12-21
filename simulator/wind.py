@@ -30,6 +30,12 @@ def publish(book, site, at, revision):
         rain = 0 if j % 12 < 6 else [0.2, 0.5, 0.7, 0.4, 0.2, 0.1][j % 6]
         if j > 11:
             gust += 1
+        # Deliberately isolate two failure modes in the demonstration.
+        # These are test patterns, not local measurements or climate estimates.
+        if site == "W02" and 6 <= i < 14:
+            wind, gust, rain = 8.6, 11.5, 0
+        if site == "W03" and 8 <= i < 17:
+            wind, gust, rain = 7.5, 14, 0
         if j in (13, 32) or (j == 21 and not second):
             wind = None
         if second and j == 3:

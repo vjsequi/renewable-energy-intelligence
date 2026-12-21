@@ -121,7 +121,7 @@ def test_c58_c61_c62_c66_all_channels(dbt_hour, clock, evidence):
         "Historical",
         "How was this calculated?",
         "Maintenance",
-        "19027",
+        "SIM-S01",
         "W/m²",
         "output limit",
         "Pending reassessment",
@@ -148,10 +148,10 @@ def test_c65_c66_c67_c81_sample_versions_and_clear_details(dbt_hour, clock, evid
     db = dbt_hour
     db.execute("update raw.attempts set power=5.44 where site='S01' and power>=0")
     db.execute(
-        "update raw.observations set radiation=case when measured=? then 300 else 800 end where station='m19027'",
+        "update raw.observations set radiation=case when measured=? then 300 else 800 end where station='sim-S01'",
         [END - 2 * STEP],
     )
-    db.execute("delete from raw.observations where station='m19027' and measured=?", [END - STEP])
+    db.execute("delete from raw.observations where station='sim-S01' and measured=?", [END - STEP])
     pilot, _m, op = service(db, clock, evidence)
 
     def single():
@@ -162,7 +162,7 @@ def test_c65_c66_c67_c81_sample_versions_and_clear_details(dbt_hour, clock, evid
     assert card["calculation"]["shortfall_fraction"] == D(".2")
     old = card["calculation"]["evidence"]
     db.execute(
-        """insert into raw.observations select station,measured,first_seen+interval '1 minute',640,quality,sample_id,2 from raw.observations where station='m19027' and measured=?""",
+        """insert into raw.observations select station,measured,first_seen+interval '1 minute',640,quality,sample_id,2 from raw.observations where station='sim-S01' and measured=?""",
         [END],
     )
     clock.now += timedelta(minutes=1)
@@ -216,7 +216,7 @@ def test_c59_c60_group_ties_and_dispute(dbt_hour, clock, evidence):
 
     db = dbt_hour
     for site, station, n, mw in zip(
-        ALL, ["m19027", "m10155", "m10099"], [6, 12, 8], [4.2, 12, 4], strict=True
+        ALL, ["sim-S01", "sim-S02", "sim-S03"], [6, 12, 8], [4.2, 12, 4], strict=True
     ):
         db.execute(
             "update raw.attempts set power=? where site=? and slot_end>? and power>=0",
@@ -276,7 +276,9 @@ def test_manager_file_uses_the_same_grant_revision_as_the_cli(dbt_hour):
 
 def test_c58_group_changes_and_history(dbt_hour, clock, evidence, start):
     db = dbt_hour
-    for site, station, mw in zip(ALL, ["m19027", "m10155", "m10099"], [2.4, 12, 3.2], strict=True):
+    for site, station, mw in zip(
+        ALL, ["sim-S01", "sim-S02", "sim-S03"], [2.4, 12, 3.2], strict=True
+    ):
         db.execute("update raw.attempts set power=? where site=? and power>=0", [mw, site])
         for i in range(9):
             radiation = 800 if site == "S03" else 400 + i * 40 if i < 6 else 300
@@ -322,3 +324,21 @@ def test_c58_group_changes_and_history(dbt_hour, clock, evidence, start):
         ("frozen", start + 8 * STEP),
     ]
     pilot.close()
+
+
+def test_dashboard_subset_restricts_energy_and_cards_together(dbt_hour):
+    from simulator.portfolio import dashboard, prepare
+
+    pilot, user = prepare(dbt_hour, "operator")
+    try:
+        # Wider grants on other queries must not change the overview population.
+        pilot.reader.grants.replace(
+            user.subject,
+            {"generation_overview": ["S01"], "generation_energy": ALL[:2], OP: ALL[:2]},
+        )
+        html = dashboard(pilot, user)
+        assert "S02" not in html and "Alcázar de San Juan" not in html
+        assert "<strong>4.2 MWh</strong>" in html and "<strong>1 / 1</strong>" in html
+        assert 'class="tech-filter"' not in html
+    finally:
+        pilot.close()

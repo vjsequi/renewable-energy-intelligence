@@ -137,6 +137,12 @@ export function mountWindows(root) {
   }
   function draw() {
     const data=report(),run=data.run;
+    for (const link of root.querySelectorAll(".site-summary")) {
+      if (link.hash==="#site-"+sites.value) {
+        link.querySelector("span").textContent=data.totals.Candidate+" candidate starts"+
+          (run ? " · Forecast "+run.id : "");
+      }
+    }
     get("version").textContent=run ? "Forecast "+run.id+(data.historical ? " · Historical" : " · Latest") : "No usable forecast";
     get("issued").textContent=run ? run.provider+" · "+(run.inferred ? "First seen " : "Issued ")+
         madrid(run.issued || run.first_seen)+" · Retrieved "+hourOf(run.first_seen)+
@@ -200,7 +206,7 @@ export function mountWindows(root) {
     sites.value=site;
     draw();
   }
-  for (const pin of root.querySelectorAll(".marker")) {
+  for (const pin of root.querySelectorAll(".marker, .site-summary")) {
     pin.addEventListener("click",()=>follow(pin.hash));
   }
   window.addEventListener("hashchange",()=>follow(location.hash));

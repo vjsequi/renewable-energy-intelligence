@@ -6,8 +6,9 @@ from html import escape
 from pathlib import Path
 
 from clients.dashboard.planning import planning
-from clients.dashboard.site_map import nearby_places, site_map
+from clients.dashboard.site_map import icon, nearby_places, site_map
 from services.calendar import MADRID
+from services.config.sites import SITES
 
 
 def show(value, unit=""):
@@ -185,7 +186,11 @@ def previous_reading(previous):
     return f"Outdated · {show(previous['mw'], ' MW')} at {at:%d %b %Y %H:%M %z}"
 
 
-def coverage(overview, names):
+def view_attr(tech):
+    return f'data-view="{tech}"' + ("" if tech == "all" else " hidden")
+
+
+def coverage(overview, names, subsets):
     rows = overview.get("sites", [])
     if not rows:
         return ""
@@ -198,20 +203,72 @@ def coverage(overview, names):
         note = previous_reading(row.get("previous"))
         if row.get("pending_revision"):
             note = "Revision pending"
+        tech = SITES.get(row["site"], {}).get("tech", "")
         details.append(
-            f'<li id="coverage-{name}" tabindex="-1"><b>{site_label(row["site"], names)}</b><span>{status}</span><b>{value}</b>'
+            f'<li id="coverage-{name}" data-view="all {escape(tech)}" tabindex="-1"><b>{site_label(row["site"], names)}</b><span>{status}</span><b>{value}</b>'
             + (f"<small>{note}</small>" if note else "")
             + "</li>"
         )
-    previous = previous_reading(overview.get("previous"))
-    if previous:
-        previous = f"<p>Last portfolio total · {previous}</p>"
+    labels = previous = ""
+    for tech, data in {"all": {"overview": overview}, **subsets}.items():
+        report = data["overview"]
+        labels += f"<span {view_attr(tech)}>{escape(report['status'])}</span>"
+        last = previous_reading(report.get("previous"))
+        if last:
+            title = "portfolio" if tech == "all" else tech
+            previous += f"<p {view_attr(tech)}>Last {title} total · {last}</p>"
     expanded = (
         " open" if label != "Complete" or any(r.get("pending_revision") for r in rows) else ""
     )
     return f"""<details class="coverage"{expanded}>
-    <summary>Site coverage · {label}</summary>{previous}
+    <summary>Site coverage · {labels}</summary>{previous}
     <ul>{"".join(details)}</ul></details>"""
+
+
+def technology_filter(label):
+    return f"""<nav class="tech-filter" aria-label="{label}" hidden>
+      <button value="all" aria-pressed="true">All</button>
+      <button value="solar" aria-pressed="false">{icon("solar")} Solar</button>
+      <button value="wind" aria-pressed="false">{icon("wind")} Wind</button>
+    </nav>"""
+
+
+def banner(tech, data, rows, wind):
+    overview = data.get("overview", {})
+    energy = data.get("energy", [])
+    review = f"Plants to review<strong>{sum(bool(r['warnings']) for r in rows)}</strong>"
+    if tech == "wind" or (wind and not rows):
+        review = f"Wind farms<strong>{len(wind)}</strong>"
+    partial = energy and energy[0]["status"] != "Complete"
+    note = f" · {escape(energy[0]['status'])}" if partial else ""
+    return f"""<section class="metrics" data-banner="{tech}" {view_attr(tech)}
+        aria-label="{tech.capitalize()} totals">
+    <div>Reported power<strong>{show(overview.get("mw"), " MW")}</strong></div>
+    <div>Sites reporting<strong>{int(overview.get("reported", 0))} / {int(overview.get("expected", 0))}</strong></div>
+    <div>Energy in fixture{note}<strong>{show(energy[0]["energy_mwh"], " MWh") if energy else "—"}</strong></div>
+    <div>{review}</div></section>"""
+
+
+def summaries(overview, names, rows, wind):
+    states = {None: "No open warnings", 1: "Underperformance", 2: "Meter check", 3: "Pending"}
+    by_site = {row["site"]: states[row["group"]] for row in rows}
+    links = []
+    for item in overview["sites"]:
+        site = item["site"]
+        tech = SITES[site]["tech"]
+        dest = "site" if site in by_site or site in wind else "coverage"
+        status = by_site.get(site, escape(item["status"]))
+        if site in wind:
+            report = wind[site][0]
+            status = f"{int(report['totals']['Candidate'])} candidate starts"
+            if report["run"]:
+                status += " · Forecast " + escape(report["run"]["id"])
+        links.append(f"""<a class="site-summary" href="#{dest}-{escape(site)}">
+          {icon(tech)}<b>{site_label(site, names)}</b>
+          <span>{status}</span><b>{show(item["mw"], " MW")}</b></a>""")
+    return f"""<div class="summaries" data-view="all" hidden>
+        <p>Wind windows are simulated. No work authorization.</p>
+        <div>{"".join(links)}</div></div>"""
 
 
 def snapshot(result):
@@ -226,37 +283,49 @@ def snapshot(result):
     script_digest = b64encode(sha256(script.encode()).digest()).decode()
     digest = b64encode(sha256(css.encode()).digest()).decode()
     overview = result.get("overview", {})
-    energy = result.get("energy", [])
+    subsets = result.get("subsets", {})
     rows = result["value"]
     scope = result.get("scope", [])
     names = nearby_places(scope, overview)
     assigned = ", ".join(f"{names[s]} ({s})" if s in names else s for s in scope)
     if len(scope) > 4:
         assigned = str(len(scope))
+    assignment = f"<span {view_attr('all')}>Assigned sites · {escape(assigned)}</span>"
+    for tech, data in subsets.items():
+        count = int(data["overview"]["expected"])
+        assignment += f"<span {view_attr(tech)}>{tech.title()} · {count} of {len(scope)} assigned sites</span>"
     content = "".join(card(r, names) for r in rows) or "<p>No open investigations.</p>"
     heading = "Portfolio overview" if wind else "Solar investigations"
     pins = rows + [{"site": site, "group": 4} for site in wind]
     planner = planning(wind, names) if wind else ""
+    select_map = summary = ""
+    banners = banner("all", result, rows, wind)
+    if subsets:
+        select_map = technology_filter("Map technology")
+        summary = (
+            '<div class="headline"><h2>Sites</h2>'
+            + technology_filter("Site technology")
+            + "</div>"
+            + summaries(overview, names, rows, wind)
+        )
+        banners += "".join(banner(k, v, rows, wind) for k, v in subsets.items())
+        planner = f'<div data-view="wind">{planner}</div>'
     if wind and rows:
-        planner += '<h2 class="solar-heading">Solar investigations</h2>'
+        content_heading = '<h2 class="solar-heading">Solar investigations</h2>'
+    else:
+        content_heading = ""
     hidden = " hidden" if wind and not rows else ""
-    review = f"Plants to review<strong>{sum(bool(r['warnings']) for r in rows)}</strong>"
-    if wind and not rows:
-        review = f"Wind farms<strong>{len(wind)}</strong>"
     return f"""<!doctype html><html lang="en"><meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-{digest}'; script-src 'sha256-{script_digest}'; connect-src 'none'; base-uri 'none'; form-action 'none'">
     <title>{heading} · Simulation</title><style>{css}</style>
     <main><div class="top">REI / Portfolio operations <span>Simulation · Offline snapshot</span></div>
-    <h1>{heading}</h1>
-    <p>Assigned sites · {escape(assigned)} · Europe/Madrid · {when(overview.get("end"))}</p>
-    <div class="metrics"><div>Reported power<strong>{show(overview.get("mw"), " MW")}</strong></div>
-    <div>Sites reporting<strong>{int(overview.get("reported", 0))} / {int(overview.get("expected", 0))}</strong></div>
-    <div>Energy in fixture<strong>{show(energy[0]["energy_mwh"], " MWh") if energy else "—"}</strong></div>
-    <div>{review}</div></div>
+    <div class="headline"><h1>{heading}</h1>{select_map}</div>
+    <p>{assignment} · Europe/Madrid · <time>{when(overview.get("end"))}</time></p>
+    {banners}
     {site_map(names, overview, pins, show)}
-    {coverage(overview, names)}
-    {planner}<div{hidden}>
+    {coverage(overview, names, subsets)}
+    {summary}{planner}<div data-view="solar"{hidden}>{content_heading}
     <nav id="choose" aria-label="Filter investigations" hidden>
       <button value="all" aria-pressed="true">Show all</button>
       <button value="1">Underperformance</button><button value="2">Meter check</button>

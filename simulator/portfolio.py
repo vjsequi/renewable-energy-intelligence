@@ -14,7 +14,7 @@ import duckdb
 from analytics.fixture import prepare as warehouse
 from clients.dashboard.render import snapshot
 from services.calendar import STEP
-from services.config.sites import ROOT
+from services.config.sites import ROOT, SITES, primary
 from services.evidence.record import Ledger
 from services.read.grants import Grants, Session
 from services.read.maintenance import Schedule, Window
@@ -33,11 +33,7 @@ SCOPES = {
 
 
 def scenario(db):
-    for site, station, mw in [
-        ("S01", "m19027", 2.4),
-        ("S02", "m10155", 12),
-        ("S03", "m10099", 3.2),
-    ]:
+    for site, mw in [("S01", 2.4), ("S02", 12), ("S03", 3.2)]:
         db.execute(
             "update raw.attempts set power=? where site=? and power>=0 and slot_end>?",
             [mw, site, END - 6 * STEP],
@@ -46,7 +42,7 @@ def scenario(db):
             radiation = 800 if site == "S03" else 400 + i * 40
             db.execute(
                 "update raw.observations set radiation=? where station=? and measured=?",
-                [radiation, station, END - (5 - i) * STEP],
+                [radiation, primary(site, END - (6 - i) * STEP), END - (5 - i) * STEP],
             )
     return Schedule(
         [Window("planned", "S03", END - timedelta(minutes=8), END + 3 * STEP, END - 10 * STEP, 1)]
@@ -86,7 +82,19 @@ def dashboard(pilot, user):
 
     generation = read("generation_overview")["value"]
     scope = [s["site"] for s in generation["sites"]]
-    result = read("solar_investigations") if user.subject != "planner" else {"value": []}
+    # Ask the same scoped reader for each technology. Energy is integrated
+    # across the hour, so a last-interval power split cannot reproduce it.
+    subsets = {}
+    technologies = {SITES[site]["tech"] for site in scope}
+    if len(technologies) > 1:
+        for tech in sorted(technologies):
+            sites = [s for s in scope if SITES[s]["tech"] == tech]
+            subsets[tech] = {
+                "overview": read("generation_overview", sites=sites)["value"],
+                "energy": read("generation_energy", sites=sites)["value"],
+            }
+    solar = [s for s in scope if SITES[s]["tech"] == "solar"]
+    result = read("solar_investigations", sites=solar) if solar else {"value": []}
     forecasts = {}
     for site, ref in pilot.comparisons.items():
         if site in scope:
@@ -99,7 +107,8 @@ def dashboard(pilot, user):
         result
         | {
             "overview": generation,
-            "energy": read("generation_energy")["value"],
+            "subsets": subsets,
+            "energy": read("generation_energy", sites=scope)["value"],
             "scope": scope,
             "wind": forecasts,
         }

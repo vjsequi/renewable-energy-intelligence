@@ -4,11 +4,23 @@ Six fictional sites in mainland Spain support three decisions. Operators investi
 
 **[Stage 4 approved](specs/001-portfolio-operations/stage-4.md) · Stage 5 in progress** · [H3 approval](https://github.com/vjsequi/renewable-energy-intelligence/issues/5#issuecomment-7865844523)
 
+## Explore the portfolio
+
+Download [the six-site dashboard](examples/portfolio-operations.html) with **Download raw file** on GitHub and open it locally. Select **All**, **Solar** or **Wind** above the map or beside **Sites**. Both controls update the same totals, coverage, markers and details. The map keeps its scale during the switch. Users with one technology see only their assigned sites and skip the switch.
+
+| View | Reported power | Reporting | Energy over the simulated hour | Details |
+| --- | ---: | ---: | ---: | --- |
+| All | 35.6 MW | 6 / 6 | 35.8 MWh | Select a sun, turbine or summary row |
+| Solar | 17.6 MW | 3 / 3 | 17.8 MWh | Investigate a shortfall, meter warning or paused assessment |
+| Wind | 18 MW | 3 / 3 | 18 MWh | Inspect a three-hour window and compare forecast revisions |
+
+The [site selection study](specs/001-portfolio-operations/site-screen.md) explains the locations, daylight calculations, weather delays and evidence still needed. All six instruments and both forecast revisions are simulated. No live feed, equipment connection or work authorization is involved.
+
 ## Compare wind maintenance windows
 
-Download [the six-site dashboard](examples/portfolio-operations.html) with **Download raw file** on GitHub and open it locally. Select a wind farm on the map or use the site selector. Solar markers still open their investigation cards. The comparison is fixed at 11:00 Madrid time on 19 December 2026. **Simulation only. No work authorization.**
+Select a wind farm on the map or use the site selector in **Wind**. Solar markers still open their investigation cards. The comparison is fixed at 11:00 Madrid time on 19 December 2026. **Simulation only. No work authorization.**
 
-1. Select **Escairón · W01**. The original forecast ranks 13:00–16:00 first, with peak gusts of 8 m/s.
+1. Select **As Pontes · W01**. The original forecast ranks 13:00–16:00 first, with peak gusts of 8 m/s.
 2. Select **Refresh forecast**. The simulated 14:00 gust changes from 7 to 13 m/s, above the 12 m/s limit. The same window now fails. Use **View original** to compare the two revisions. Both are stored in the file.
 3. Pick a start on the timeline or use **Compare windows** to see all nine checks. The three status buttons jump to the first result in each group. **Full hourly forecast** shows all 48 hours.
 
@@ -33,9 +45,9 @@ Each plant keeps its ID alongside the closest town in the [offline list](clients
 
 | Site | What the manager sees |
 | --- | --- |
-| A Mezquita · S01 | Investigate first. Actual output is 2.4 MW against 5.1 MW expected. The suspected frozen sensor has its own recovery rule. |
-| Vilariño de Conso · S02 | Six identical readings at the 12 MW limit. The sensor warning carries lower confidence because the site may simply be at capacity. |
-| Castro Caldelas · S03 | Maintenance interrupted an existing warning. The first complete five-minute interval after the scheduled finish ends at 11:20. |
+| Mérida · S01 | Investigate first. Actual output is 2.4 MW against 5.1 MW expected. The suspected frozen sensor has its own recovery rule. |
+| Alcázar de San Juan · S02 | Six identical readings at the 12 MW limit. The sensor warning carries lower confidence because the site may simply be at capacity. |
+| Tabernas · S03 | Maintenance interrupted an existing warning. The first complete five-minute interval after the scheduled finish ends at 11:20. |
 
 The three sites report **17.6 MW** at 11:00 and **17.8 MWh** for the preceding hour. The operator fixture sees only S01 and S02. After the Python setup below, use a fresh path for the first command or run the second command and open [the operator view](http://127.0.0.1:8766/) locally. Stop the service with Ctrl+C.
 

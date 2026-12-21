@@ -1,5 +1,4 @@
-// The service has already applied authorization and ordering. These controls
-// narrow the displayed set without adding a site or changing the totals.
+// The service owns authorization, ordered investigations and all scoped totals.
 export function groupLabel(group) {
   return ["Clear","Underperformance","Meter check","Pending","Wind planning"][group] ?? "Unknown";
 }
@@ -54,6 +53,12 @@ function drawBase(map, frame, width, height) {
   // boundaries when fitting a wider or more distant portfolio.
   const regional = x-12*dx <= 0 && x-3*dx >= width && y-45*dy <= 0 && y-40*dy >= height;
   terrain.classList.toggle("national", !regional);
+  map.classList.toggle("wide-area", north-south > 5 || east-west > 8);
+  // Fade the edges of the cropped illustration on very wide screens.
+  const [left,top] = project([48,-14]), [right,bottom] = project([30,12]);
+  map.querySelector(".region").style.maskImage =
+    `linear-gradient(to right,transparent ${left}px,black ${left+48}px,black ${right-48}px,transparent ${right}px),`+
+    `linear-gradient(transparent ${top}px,black ${top+26}px,black ${bottom-26}px,transparent ${bottom}px)`;
   for (const label of map.querySelectorAll(".region [data-lat]")) {
     const [u,v] = project(coordinates(label));
     label.setAttribute("transform", `translate(${u} ${v})`);
@@ -85,8 +90,8 @@ function placeMarkers(groups, markers, width, createCluster) {
       if (box.left > x) right = Math.min(right, box.left-x-20);
       if (box.right < x) left = Math.min(left, x-box.right-20);
     }
-    const flip = right < needed && left > right;
-    const available = flip ? left : right;
+    const flip = right-5 < needed && left > right;
+    const available = (flip ? left : right) - 5;
     el.classList.toggle("flip", flip);
     if (available < 64) {
       tag.hidden = true;
@@ -94,7 +99,7 @@ function placeMarkers(groups, markers, width, createCluster) {
     }
     tag.style.maxWidth = available+"px";
     const length = Math.min(needed, available);
-    const start = flip ? x-length-15 : x+15;
+    const start = flip ? x-length-22 : x+22;
     occupied.push({left:start,right:start+length,top:y-20,bottom:y+20});
   }
 }
@@ -130,7 +135,7 @@ function mountMap(map) {
     }
   }
 
-  function cluster(members) {
+  function cluster(members, visibleMarkers) {
     const button = document.createElement("button");
     button.className = "cluster";
     button.type = "button";
@@ -138,8 +143,8 @@ function mountMap(map) {
     button.setAttribute("aria-label", `Choose from ${members.length} nearby sites`);
     button.setAttribute("aria-controls", list.id);
     button.setAttribute("aria-expanded","false");
-    for (const i of members) markers[i].hidden = true;
-    const first = members.slice(0,2).map(i => nameOf(markers[i])).join(", ");
+    for (const i of members) visibleMarkers[i].hidden = true;
+    const first = members.slice(0,2).map(i => nameOf(visibleMarkers[i])).join(", ");
     const more = members.length > 2 ? " and "+(members.length-2)+" more" : "";
     onPreview(button, () => {
       preview(button, members.length+" nearby sites", first+more, "Select to choose a site");
@@ -155,7 +160,7 @@ function mountMap(map) {
         pins.append(link);
       }
       for (const i of members) {
-        const link = markers[i];
+        const link = visibleMarkers[i];
         list.append(link);
         link.hidden = link.querySelector(".tag").hidden = false;
         link.querySelector(".tag").style.maxWidth = "";
@@ -207,21 +212,58 @@ function mountMap(map) {
     link.addEventListener("click", () => dismiss(false));
   }
 
+  let technology = "all";
   function layout() {
     const width = map.clientWidth, height = map.clientHeight;
     if (!width || !height) return;
-    dismiss();
+    dismiss(false);
     pins.replaceChildren(...markers);
-    for (const link of markers) link.hidden = false;
+    // Fit once per authorized extent. Filter before clustering so a hidden
+    // neighbour cannot inflate the count or appear in the chooser.
+    for (const link of markers) {
+      link.hidden = technology !== "all" && link.dataset.tech !== technology;
+    }
+    const shown = markers.filter(link => !link.hidden);
     const frame = projectSites(markers.map(coordinates),width,height);
     drawBase(map,frame,width,height);
-    placeMarkers(groupPins(frame.points), markers, width, cluster);
+    const points = shown.map(link => frame.project(coordinates(link)));
+    placeMarkers(groupPins(points), shown, width, members => cluster(members, shown));
     fitLabels(map);
   }
   map.classList.toggle("many", markers.length > 4);
   map.classList.add("ready");
   layout();
   new ResizeObserver(layout).observe(map);
+  return value => {
+    technology = value;
+    layout();
+  };
+}
+
+export function mountFilters(root, filterMap) {
+  const buttons = [...root.querySelectorAll(".tech-filter button")];
+  const blocks = root.querySelectorAll("[data-view]");
+  const select = tech => {
+    if (!buttons.some(b => b.value === tech)) return;
+    for (const button of buttons) {
+      button.setAttribute("aria-pressed", String(button.value === tech));
+    }
+    for (const block of blocks) {
+      block.hidden = !block.dataset.view.split(" ").includes(tech);
+    }
+    filterMap(tech);
+  };
+  for (const nav of root.querySelectorAll(".tech-filter")) nav.hidden = false;
+  for (const button of buttons) {
+    button.onclick = () => {
+      select(button.value);
+      const browser = root.defaultView;
+      const hash = "#"+button.value;
+      if (browser && browser.location.hash !== hash) browser.history.pushState(null,"",hash);
+    };
+  }
+  select("all");
+  return select;
 }
 
 export function mount(root) {
@@ -245,16 +287,36 @@ export function mount(root) {
     button.onclick = () => apply(button.value);
   }
   const map = root.querySelector(".site-map");
-  if (map) mountMap(map);
-  // Reveal the destination before the browser follows its native fragment link.
-  for (const link of root.querySelectorAll(".marker")) {
-    link.addEventListener("click", () => {
-      const target = root.getElementById(link.getAttribute("href").slice(1));
-      if (target?.hidden) apply("all");
-      const coverage = target?.closest(".coverage");
-      if (coverage) coverage.open = true;
-    });
-  }
+  const filterMap = map ? mountMap(map) : () => {};
+  const select = root.querySelector(".tech-filter") ? mountFilters(root, filterMap) : null;
   apply("all");
   panel.hidden = false;
+
+  function reveal(id) {
+    const target = root.getElementById(id);
+    if (!target) return;
+    const coverage = target.closest(".coverage");
+    if (coverage) {
+      coverage.open = true;
+      if (target.hidden) select?.("all");
+      return;
+    }
+    if (!id.startsWith("site-")) return;
+    select?.(target.closest(".wind") ? "wind" : "solar");
+    if (target.hidden) apply("all");
+  }
+  // Reveal the destination before the browser follows its native fragment link.
+  for (const link of root.querySelectorAll(".marker, .site-summary")) {
+    link.addEventListener("click", () => reveal(link.getAttribute("href").slice(1)));
+  }
+  if (select) {
+    const browser = root.defaultView;
+    const restore = () => {
+      const id = browser.location.hash.slice(1);
+      if (id.startsWith("site-") || id.startsWith("coverage-")) reveal(id);
+      else select(id || "all");
+    };
+    browser.addEventListener("hashchange", restore);
+    restore();
+  }
 }

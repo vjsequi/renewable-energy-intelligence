@@ -62,17 +62,15 @@ def test_site_names_come_from_nearby_places_and_keep_the_original_links(monkeypa
 
     ids = ["S01", "S02", "S03"]
     html = page(ids, ids, ids)
-    for code, place in zip(
-        ids, ["A Mezquita", "Vilariño de Conso", "Castro Caldelas"], strict=True
-    ):
+    for code, place in zip(ids, ["Mérida", "Alcázar de San Juan", "Tabernas"], strict=True):
         assert place in html and f'href="#site-{code}"' in html
         assert f'aria-label="{place} · {code}' in html
     assert 'role="tooltip"' in html
-    assert "Castro Caldelas" not in page(ids[:2], ids[:2], ids[:2])
+    assert "Tabernas" not in page(ids[:2], ids[:2], ids[:2])
     monkeypatch.setitem(SITES, "S04", dict(SITES["S01"]))
     shared = page(["S01", "S04"], ["S01", "S04"], ["S01", "S04"])
-    assert 'aria-label="A Mezquita · S01' in shared
-    assert 'aria-label="A Mezquita · S04' in shared
+    assert 'aria-label="Mérida · S01' in shared
+    assert 'aria-label="Mérida · S04' in shared
     assert MapLinks(shared).links == ["#site-S01", "#site-S04"]
 
 
