@@ -93,6 +93,7 @@ These are target implementation locations. Follow the [selected work and progres
 | --- | --- |
 | `config/`, `simulator/`, `collectors/` | Pilot identities, clocks, scenario inputs, source adapters |
 | `services/intake/`, `services/summary/`, `services/read/`, `services/evidence/` | Separate write, publication, read and evidence permissions |
+| [`terraform/`](../../terraform/README.md) | Owner-selected infrastructure as code for Stage 5. The first increment defines the delivery path and replay isolation. |
 | `analytics/` | dbt sources, staging, intermediate models, marts, semantic definitions and data tests |
 | `clients/` | Dashboard, chat and MCP adapters |
 | `tests/`, `ops/` | Independent fixtures, security and performance evidence, recovery procedures |

@@ -30,3 +30,16 @@ After installing the locked environment as described in the [README](../README.m
 | Dependency inputs | `uv lock --check --offline`, `uv sync --frozen --offline --group analytics` and `uv pip check` passed after initial sync. `python -m ops.verify_release` enumerated 119 externally sourced entries across locked variants. | The [lock](../uv.lock) contains direct and transitive versions, PyPI origins and artifact hashes. No base image or build action was introduced. |
 
 The initial lock has SHA-256 `10e4ef45e44e493b0be3a591e2be59a1211141d0c1a77485a182ddd2e4858d1b`. The lock inventory check validates the origin and hash format. uv checks downloaded artifacts against the lock. A signed build, advisory review, dedicated security scans, infrastructure inspection and independent artifact verification remain outstanding. See the [security evidence](../specs/001-portfolio-operations/security/stage-5.md).
+
+## Infrastructure tools
+
+**21 December 2026 · [Implementation 0466d3f](https://github.com/vjsequi/renewable-energy-intelligence/commit/0466d3f0025b710ae7d7af3cde376f786c9acda4)** · [Instructions](../terraform/README.md) · Linux AMD64
+
+| Input | Archive or lock SHA-256 | Verification |
+| --- | --- | --- |
+| [Terraform 1.17.3](https://releases.hashicorp.com/terraform/1.17.3/) | `c020da3e2b9e6ab1484119034bfe4233aa2b1669fc10e2455edded020ccd0510` | Matched HashiCorp's signed checksums |
+| [hashicorp/google 8.12.0](../terraform/.terraform.lock.hcl) | `eed49f8986ec77bed909ea4f64304bb38e66168f62d259d316699d2dfc852390` | Lock file hash. Terraform verified the provider during installation and reused the locked version with backend initialization disabled. |
+| [TFLint 0.66.0](https://github.com/terraform-linters/tflint/releases/tag/v0.66.0) | `22be11cadc25cd02401e94c0ccc91aa63467debb8485c2a755d98f4c0a9d1e2e` | Matched release checksum |
+| [Google ruleset 0.41.0](https://github.com/terraform-linters/tflint-ruleset-google/releases/tag/v0.41.0) | `efb3910bbc9f0b90bebd76d475ca6cd2cf04a032f6cddc8fa7a334e5011da6d6` | Matched release checksum |
+
+Formatting, validation, lint and eight native Terraform test runs passed. The mock provider cannot verify deployed IAM, service compatibility, cost or runtime behavior. The lint checks and targeted plan inspection leave the independent T045 scans and signed artifact evidence open.

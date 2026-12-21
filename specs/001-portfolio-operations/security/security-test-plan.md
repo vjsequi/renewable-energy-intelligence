@@ -6,7 +6,7 @@ For each control suffix A covers permitted operation, B denial and C failure. Ad
 
 ## Stage 5 record
 
-[Developer checks at 7d97d1a](stage-5.md) cover selected assertions, fixture failures and retests. The [toolchain and dependency record](../../../ops/compatibility.md) describes the lock and unverified build controls. Project owner vjsequi reviews this increment. An independent assurance reviewer is still required. Preserve the formal scenarios as planned until independent execution.
+[Developer checks at 7d97d1a](stage-5.md) and [delivery checks at 0466d3f](stage-5.md#terraform-and-replay) cover selected assertions, fixture failures and retests. The [toolchain and dependency record](../../../ops/compatibility.md) describes the lock and unverified build controls. Project owner vjsequi reviews this increment. An independent assurance reviewer is still required. Preserve the formal scenarios as planned until independent execution.
 
 ## Generation identity
 

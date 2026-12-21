@@ -19,6 +19,10 @@ Choose new private output paths for repeat runs. Omit the HTML option for JSON a
 
 [Developer evidence and limits](specs/001-portfolio-operations/security/stage-5.md) · [dbt and MetricFlow reproduction](ops/compatibility.md) · [Task progress](specs/001-portfolio-operations/tasks.md)
 
+## Review the infrastructure
+
+[Terraform setup and tests](terraform/README.md) cover scoped identities, independent Pub/Sub exports to BigQuery and Cloud Storage, a separate progress path and isolated replay. The six-site pilot uses direct reads. The optional Firestore cache is limited to the synthetic scale test. [Delivery and recovery evidence](specs/001-portfolio-operations/security/stage-5.md#terraform-and-replay) includes the full-day simulation. All cloud checks use mocks.
+
 ## Design records
 
 | Start here | What to review |
