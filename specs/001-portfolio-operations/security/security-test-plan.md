@@ -118,3 +118,7 @@ For independent retest, compare projected positions after removal, since two equ
 **21 December 2026 · [Day replay 69b433d](https://github.com/vjsequi/renewable-energy-intelligence/commit/69b433d49195409d1d86764155ae4beaf8e157c1) · CTRL-01, CTRL-02, CTRL-03 and CTRL-10 · Developer checks**
 
 [Six-site results](stage-5.md#six-site-day-replay) cover the duplicate handoff, the weather gap, grant checks on both page and cursor reads, single-role isolation and interruption. Repeat with a restricted operator, with the grant withdrawn between reads, and with an interrupted local listener. Verify no fresh disclosure after denial. Separately review the risks of retaining previously downloaded frames. The lab cannot establish independent user identity or cloud permissions. Project owner vjsequi and independent assurance review remain open.
+
+**21 December 2026 · [Replay map 807d228](https://github.com/vjsequi/renewable-energy-intelligence/commit/807d228e8b44737d166d9f42c507b0bdd9bd6e99) · CTRL-03 and CTRL-10 · Developer checks**
+
+[Results](stage-5.md#replay-map-lighting-and-production-levels) cover offline scope, tooltip and keyboard disclosure, the local data feed and unchanged evidence. Repeat with the restricted roles and inspect the underlying export as well as visible labels. Hiding a name is a display preference. Existing grant and download limitations apply.
