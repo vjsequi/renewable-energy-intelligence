@@ -28,3 +28,23 @@ credentials*.json
 Thumbs.db
 .idea/
 .vscode/
+
+# Terraform. Keep provider checksums under version control.
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+*.tfbackend
+*.tfplan
+*.tfplan.*
+tfplan
+tfplan.*
+.terraformrc
+terraform.rc
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+crash.log
+crash.*.log

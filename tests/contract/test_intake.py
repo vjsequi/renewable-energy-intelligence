@@ -23,10 +23,15 @@ def test_st01_six_senders(start, clock, fixture, evidence):
     from services.intake.identity import Bindings
 
     published = []
+
+    def publish(receipt):
+        published.append(receipt)
+        return f"ack-{len(published)}"
+
     sites = fixture["sites"]
     bindings = Bindings("test", {"job" + s: (s, "generation") for s in sites})
     intake = Intake(
-        clock, lambda token: ("job" + token, "test"), bindings, published.append, evidence.append
+        clock, lambda token: ("job" + token, "test"), bindings, publish, evidence.append
     )
     for site in sites:
         for claimed in sites:
@@ -77,12 +82,13 @@ def test_progress_distinguishes_silence(start):
     progress = Progress({"a", "b"})
     deadline = start + timedelta(minutes=2)
     assert progress.status("S01", start, start) == "Awaiting report"
-    progress.close("a", deadline, [(1, "S01", start, deadline)], 1)
+    progress.close("a", deadline, [(1, "S01", start, deadline, "a-1")], 1)
+    progress.observe("a-1", "S01", start, deadline)
     assert progress.status("S01", start, deadline) == "Processing"
     assert progress.status("S02", start, deadline) == "Delayed"
     progress.close("b", deadline, [], 0)
     assert progress.status("S02", start, deadline) == "Unavailable"
-    progress.close("b", deadline, [(2, "W01", start, deadline)], 2)
+    progress.close("b", deadline, [(2, "W01", start, deadline, "b-2")], 2)
     assert progress.status("S02", start, deadline) == "Delayed"
 
 

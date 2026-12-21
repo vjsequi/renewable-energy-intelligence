@@ -1,0 +1,26 @@
+# Shared by the simulated transport and the Terraform foundation.
+region: europe-southwest1
+receipt_version: 1
+replay_hours: 24
+retention_seconds: 172800
+archive_batch_seconds: 60
+archive_lifetime_days: 7
+# Backstop only. Enforce calendar and source rights separately before live use.
+raw_partition_limit_days: 400
+replay_dataset_hours: 48
+topics:
+  receipts: receipts
+  progress: progress
+subscriptions:
+  warehouse: to-warehouse
+  archive: to-archive
+  changes: changes
+  progress: monitor
+warehouse:
+  table: receipt_export
+  columns:
+    - {name: subscription_name, type: STRING}
+    - {name: message_id, type: STRING}
+    - {name: publish_time, type: TIMESTAMP}
+    - {name: data, type: BYTES}
+    - {name: attributes, type: STRING}

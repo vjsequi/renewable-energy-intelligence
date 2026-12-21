@@ -12,7 +12,9 @@ from astral.sun import elevation
 from services.calendar import MADRID, STEP, utc
 from services.config.sites import ASSIGNMENTS, SITES, STATIONS
 from services.intake.accept import Intake
+from services.intake.delivery import Publisher, decode, reconcile
 from services.intake.identity import Bindings
+from simulator.delivery import TOPIC, FixtureBroker
 
 
 def prepare(path, *, scenario="hour"):
@@ -61,15 +63,25 @@ def prepare(path, *, scenario="hour"):
                 ],
             )
         actors = {"job-" + s: (s, "generation") for s in SITES}
-        recorded = []
+        db.execute("""create table raw.receipt_export(subscription_name varchar, message_id varchar,
+                    publish_time timestamp, data blob, attributes varchar)""")
+        broker = FixtureBroker(lambda: now)
         audit = []
         intake = Intake(
             lambda: now,
             lambda token: (token, "test"),
             Bindings("test", actors),
-            recorded.append,
+            Publisher(broker, TOPIC),
             audit.append,
         )
+        confirmed = set()
+
+        def submit(site, raw):
+            status, response = intake.accept("job-" + site, raw)
+            if status != 202:
+                raise ValueError("fixture refused")
+            confirmed.add(response["attempt"])
+
         for i in range(12):
             end = start + i * STEP
             now = end
@@ -115,17 +127,19 @@ def prepare(path, *, scenario="hour"):
                     },
                 }
                 raw = json.dumps(body).encode()
-                if intake.accept("job-" + site, raw)[0] != 202:
-                    raise ValueError("fixture refused")
+                submit(site, raw)
                 if i == 0 and site == "S01":
-                    recorded.append(recorded[-1])
+                    broker.warehouse.append(broker.warehouse[-1])
                     now += timedelta(seconds=1)
-                    intake.accept("job-" + site, raw)
+                    submit(site, raw)
                     body["submission"] = "bad"
                     body["payload"]["power_mw"] = -1
-                    intake.accept("job-" + site, json.dumps(body).encode())
+                    submit(site, json.dumps(body).encode())
                     now = end
-        for r in recorded:
+        db.executemany("insert into raw.receipt_export values (?,?,?,?,?)", broker.warehouse)
+        exported = [row[0] for row in db.sql("select data from raw.receipt_export").fetchall()]
+        for payload in exported:
+            r = decode(payload)
             body = json.loads(r.body, parse_float=Decimal)
             p = body["payload"]
             db.execute(
@@ -139,10 +153,12 @@ def prepare(path, *, scenario="hour"):
                     body["schema"],
                     r.body_id,
                     utc(p["end"]),
-                    p["power_mw"],
+                    p["power_mw" if r.schema == 1 else "power_kw"],
                     r.authorization,
                 ],
             )
+        # Observe delivery differences independently of building the warehouse input.
+        return reconcile(broker.changes, exported, broker.archive, confirmed=confirmed)
 
 
 if __name__ == "__main__":

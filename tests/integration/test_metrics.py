@@ -79,3 +79,36 @@ def exercise_weather_and_grace(db):
     db.execute("update raw.expected set processing=false")
     db.execute("update raw.expected set absence_proven=true")
     assert db.sql(q).fetchone() == ("missing",)
+
+
+def test_native_export_survives_duplicate_delivery(tmp_path):
+    import duckdb
+    import yaml
+
+    from analytics.fixture import prepare
+    from services.intake.delivery import decode
+
+    path = tmp_path / "export.duckdb"
+    report = prepare(path)
+    config = yaml.safe_load(Path("ops/delivery.yaml").read_text())["warehouse"]
+    assert report.complete
+    with duckdb.connect(str(path), read_only=True) as db:
+        fields = db.sql("describe raw.receipt_export").fetchall()
+        local_types = {"STRING": "VARCHAR", "TIMESTAMP": "TIMESTAMP", "BYTES": "BLOB"}
+        assert [(f[0], f[1]) for f in fields] == [
+            (c["name"], local_types[c["type"]]) for c in config["columns"]
+        ]
+        rows = db.sql("select message_id, publish_time, data from raw.receipt_export").fetchall()
+        assert len(rows) == 75
+        assert len({message for message, _, _ in rows}) == 74
+        decoded = {decode(data).id: decode(data) for _, _, data in rows}
+        assert len(decoded) == 74
+        assert all(decode(data).at.replace(tzinfo=None) < at for _, at, data in rows)
+        staged = db.sql(
+            "select attempt_id, received_at, authorization_id from raw.attempts"
+        ).fetchall()
+        assert len(staged) == 75
+        assert {k for k, _, _ in staged} == set(decoded)
+        for key, at, auth in staged:
+            assert decoded[key].at.replace(tzinfo=None) == at
+            assert decoded[key].authorization == auth

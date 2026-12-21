@@ -27,6 +27,19 @@ class Receipt:
     body: bytes
     authorization: str
 
+    @property
+    def kind(self):
+        return json.loads(self.body)["kind"]
+
+    @property
+    def schema(self):
+        return json.loads(self.body)["schema"]
+
+
+def fingerprint(body):
+    canonical = json.dumps(body, sort_keys=True, allow_nan=False, separators=(",", ":")).encode()
+    return hashlib.sha256(canonical).hexdigest()
+
 
 def unique(pairs):
     result = dict(pairs)
@@ -103,9 +116,7 @@ class Intake:
         try:
             body = json.loads(raw, object_pairs_hook=unique, parse_constant=lambda _: float("nan"))
             kind, claim = validate(body)
-            canonical = json.dumps(
-                body, sort_keys=True, allow_nan=False, separators=(",", ":")
-            ).encode()
+            body_id = fingerprint(body)
         except (json.JSONDecodeError, UnicodeError, RecursionError):
             return reject(400)
         except (ValueError, TypeError, KeyError, OverflowError):
@@ -123,7 +134,7 @@ class Intake:
             body["submission"],
             producer,
             at,
-            hashlib.sha256(canonical).hexdigest(),
+            body_id,
             raw,
             auth,
         )
@@ -133,11 +144,13 @@ class Intake:
                 | {"policy": version, "authorization": auth, "decision": "allow", "scope": producer}
             )
             ref = self.publish(receipt)
+            if not isinstance(ref, str) or not ref.strip():
+                return reject(503)
         except OSError:
             return reject(503)
         return 202, {
             "attempt": attempt,
             "submission": receipt.submission,
             "receipt": at.isoformat(),
-            "publication": ref or attempt,
+            "publication": ref,
         }
