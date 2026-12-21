@@ -158,3 +158,29 @@ Use the [Terraform test procedure](../../../terraform/README.md) with the locked
 All inputs, identities and approvals used in tests are synthetic. The six-site pilot uses scoped direct reads. The in-process cache exercises the optional publication contract. No live Firestore, BigQuery, external weather or identity service was used. The clock-driven replay is finite. The three-site file is a static manager view and cannot enforce revocation after download.
 
 The bounded tests do not establish distributed consistency, complete delivery, production isolation, source rights, availability, scale or cost. Review original intake ordering, source qualification, key and identity rotation, retention, incident recovery and artifact provenance independently. Missing scan results and trusted candidate evidence still block promotion. The [task record](../tasks.md) distinguishes remaining work from completed local checks. This evidence grants no stage acceptance, access or release authority.
+
+## Wind maintenance comparisons
+
+**21 December 2026 · [Wind implementation e56de20](https://github.com/vjsequi/renewable-energy-intelligence/commit/e56de200a1bd3d4ab67e91632ebede91a099364c)** · The owner requested [issue 3](https://github.com/vjsequi/renewable-energy-intelligence/issues/3) after the [first selection](../stage-4.md). T024–T028 use the reviewed R30–R34 demonstration settings. This extends Stage 5 within the isolated pilot. Codex ran these developer checks. Project owner vjsequi reviews the revision. Independent assurance remains open.
+
+### Reproduce the comparison
+
+Follow the [dashboard instructions](../../../README.md#compare-wind-maintenance-windows). Select Escairón on the combined map. At the fixed 11:00 clock, each site has 46 possible starts. Select **Refresh forecast** to retain the selected start while comparing two stored revisions. For W01, the revised 14:00 gust disqualifies three starts. A previously missing wind value becomes available in three other windows.
+
+| Wind farm | Original candidates / failed / unknown | Refreshed candidates / failed / unknown |
+| --- | --- | --- |
+| Escairón · W01 | 25 / 12 / 9 | 22 / 18 / 6 |
+| Monterroso · W02 | 27 / 10 / 9 | 24 / 16 / 6 |
+| Sobrado dos Monxes · W03 | 27 / 10 / 9 | 24 / 16 / 6 |
+
+The [dbt view](../../../analytics/models/marts/fct_windows.sql) reads a cursor-local DuckDB input and calculates all nine checks, margins, breaches and ranks before paging. The [wind reader](../../../services/read/windows.py) selects a single verified assembly, stores the original comparison in memory and rechecks access through the shared read service. An incomplete update leaves the earlier eligible run in use. A complete replacement never borrows a missing value from another run. Old rankings remain historical when a newer forecast supersedes them. A passed start cannot remain a current candidate.
+
+### Test history and limits
+
+- At parent dbc8127 the [new tests](../../../tests/unit/test_windows.py) could not import the comparison service. An explicitly instantaneous wind measurement was accepted as an hourly mean. The collector now isolates invalid support, quality and units per variable. A test fixture initially omitted a file-copy import when sharing the warehouse setup. Correcting it exposed the expected missing service.
+- [C14, C15 and C68–C70](../../../tests/integration/test_windows.py) cover clocks, missing evidence, late parts, equality, ordering, margins and revisions. The C69 case goes from three candidates to none, with 45 unknown and one failed. A first-breach assertion initially expected the 14:00 gust. The 13:00 wind of 8.00001 m/s was already over the limit. The corrected test checks both breaches in sequence. Recheck this expectation independently.
+- [Access and delegation](../../../tests/contract/test_windows.py) cover restricted roles, stale tokens, site changes, expiry and command refusal. An ambiguous multi-site chat request initially returned a denial. It now asks for a site ID without listing sites. The dashboard, chat and MCP comparisons agree on direct and cached paths. The combined fixture preserves the solar review count. The planner file contains W01 alone.
+- Browser checks caught a Madrid label with a UTC offset and a broken scroll target. The [time regression](../../../tests/dashboard/windows.test.mjs) and repeat offline Chromium checks passed. The original CLI accepted only solar roles. The shared role list now produces the same files as the tested renderer. The six-site dashboard passed keyboard and emulated touch checks across 320, 360, 390, 620, 768 and 1280 pixels. The single-site file passed at both extremes. No page requests left the browser. A separate calculation checked the status and candidate order of 276 displayed windows.
+- The full local run passed 185 Python tests and 12 dashboard tests. The CLI roles were rechecked with fresh dbt builds and the wind and solar investigation tests after consolidating their registration. Formatting, lint and offline dependency checks passed. No infrastructure or lockfile change.
+
+Forecasts, source proofs, identities, notices, cache entries and the evaluation clock are simulated. The export only switches between bundled runs. A downloaded result cannot reflect later revocations. In-memory history is limited to the exercise. Values outside the supported decimal precision are gaps. Live source qualification, durable history, BigQuery execution, distributed refresh, scanner coverage and signed release verification remain outstanding. No equipment control, work authorization, deployment or stage acceptance follows.

@@ -4,6 +4,25 @@ Six fictional sites in mainland Spain support three decisions. Operators investi
 
 **[Stage 4 approved](specs/001-portfolio-operations/stage-4.md) · Stage 5 in progress** · [H3 approval](https://github.com/vjsequi/renewable-energy-intelligence/issues/5#issuecomment-7865844523)
 
+## Compare wind maintenance windows
+
+Download [the six-site dashboard](examples/portfolio-operations.html) with **Download raw file** on GitHub and open it locally. Select a wind farm on the map or use the site selector. Solar markers still open their investigation cards. The comparison is fixed at 11:00 Madrid time on 19 December 2026. **Simulation only. No work authorization.**
+
+1. Select **Escairón · W01**. The original forecast ranks 13:00–16:00 first, with peak gusts of 8 m/s.
+2. Select **Refresh forecast**. The simulated 14:00 gust changes from 7 to 13 m/s, above the 12 m/s limit. The same window now fails. Use **View original** to compare the two revisions. Both are stored in the file.
+3. Pick a start on the timeline or use **Compare windows** to see all nine checks. The three status buttons jump to the first result in each group. **Full hourly forecast** shows all 48 hours.
+
+The fictional ground inspection requires three consecutive hours with mean wind at 10 m up to 8 m/s, peak gusts up to 12 m/s and rain up to 0.5 mm per hour. Starts are ranked by lowest peak gust, then earliest start. Missing evidence yields **Unknown**. Known breaches remain visible. Forecasts and locations are synthetic.
+
+After Python setup, choose a fresh output path. The portfolio includes all six sites. The planner fixture includes only W01.
+
+```bash
+uv run --offline --frozen --group analytics python -m simulator.portfolio --role portfolio --html /tmp/rei-portfolio.html
+uv run --offline --frozen --group analytics python -m simulator.portfolio --role planner --html /tmp/rei-wind-planner.html
+```
+
+[Wind developer checks and limitations](specs/001-portfolio-operations/security/stage-5.md#wind-maintenance-comparisons) describe the two revisions, permissions and timing tests. Keep downloads private. They are static exports and cannot enforce subsequent permission changes.
+
 ## Compare the three solar sites
 
 Download [solar-investigations.html](examples/solar-investigations.html) with **Download raw file** on GitHub and open it locally. This offline example uses a fixed simulated time of 11:00 in Madrid. Select a warning group or expand a calculation to see the readings behind it.

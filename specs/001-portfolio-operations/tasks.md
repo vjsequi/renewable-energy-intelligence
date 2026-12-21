@@ -1,6 +1,6 @@
 # D1 · Proposed work by outcome
 
-**Stage 5 in progress.** [Stage 4 approval](stage-4.md) selects T001–T023 and T040–T045 for the first implementation. The [Stage 3 decision](security/decision.md) covers the simulated pilot. A completed box means the task deliverables exist at the specified scope. Here the scope is an isolated simulation. Independent assurance and deployed behavior require separate evidence. In-progress items remain unchecked until their full criteria are met. Preserve separate authority for live resources, spend and deployment.
+**Stage 5 in progress.** [Stage 4 approval](stage-4.md) selects T001–T023 and T040–T045 for the first implementation. The project owner subsequently requested T024–T028 for [wind planning](security/stage-5.md#wind-maintenance-comparisons) in the simulated pilot. The [Stage 3 decision](security/decision.md) covers the simulated pilot. A completed box means the task deliverables exist at the specified scope. Here the scope is an isolated simulation. Independent assurance and deployed behavior require separate evidence. In-progress items remain unchecked until their full criteria are met. Preserve separate authority for live resources, spend and deployment.
 
 | Scope | Progress and remaining work |
 | --- | --- |
@@ -9,12 +9,13 @@
 | T014–T018 | Current grants, restricted journal, scoped dashboard, chat and MCP reads, conditional publication, paging, deadlines and resume work on the local fixtures. The [pilot](../../services/read/pilot.py) uses a private snapshot. The cache and timers run in process. Deployment, storage isolation and distributed timing remain unverified. |
 | T019–T023 | The [S01 replay](security/stage-5.md#solar-refresh-and-replay) and [three-site example](../../examples/solar-investigations.html) exercise independent warnings, maintenance, weather expiry, late readings, corrections, scoped ranking and recovery. Cross-channel tests cover warning movement, old evidence, exact boundaries, retry and recovery. The [comparison fixtures](../../tests/integration/test_anomalies.py) use direct and cached paths with synthetic principals. |
 | T040–T045 | Reviewed solar settings, evidence protection, simulated credentials, rollback and [Terraform checks](../../terraform/README.md) run locally. T045 denies incomplete or untrusted evidence. Independent scans and signed artifact verification are outstanding. |
-| T024–T039 | Outside the first selection. No wind planning, outlook or qualification sign-off. |
+| T024–T028 | [Wind comparisons](security/stage-5.md#wind-maintenance-comparisons) cover transport completeness, 48 elapsed hours, pinned evidence, updates, disputed inputs and direct and cached reads. The [combined dashboard](../../examples/portfolio-operations.html) includes all six simulated sites. |
+| T029–T039 | Next-day outlook and cross-cutting qualification remain open. |
 
-**26 of the first 29 tasks have local deliverables recorded.** Three tasks remain open.
+**31 of the 34 selected tasks have local deliverables recorded.** Three shared tasks remain open.
 
-- T005 needs the wind run and forecast freeze cases, including integrity checks on a frozen estimate. The current source tests stop at run eligibility.
-- T006 needs the wind and outlook read paths to check delegation across all six tools. The three available read types have local grant, paging and expiry tests.
+- T005 covers wind run selection and integrity checks. The forecast freeze, including disputes after cutoff, still needs the outlook workflow.
+- T006 needs the two outlook read paths to check delegation across all six tools. Four available reads have local grant, paging and expiry tests.
 - T045 needs independently verified scan reports and provenance for an exact release candidate. The current exercises use synthetic records and verify that missing reports block promotion.
 
 The [developer record](security/stage-5.md) links the implementation, tests, failures, retests and limits. [Traceability](traceability.md) gives the full requirement list.
@@ -57,11 +58,11 @@ The [developer record](security/stage-5.md) links the implementation, tests, fai
 
 **Goal** — compare fictional maintenance periods. Independently demonstrate inclusive limits, an interruption, a missing hour, a tie and a revised run using C14–C15.
 
-- [ ] T024 [P] [US2] Write failing C14–C15 and C68–C70 continuity, forecast-age, time support and limit tests in `tests/unit/test_windows.py`. Cover unverifiable inputs under ST-02B, preserving independently proven breaches.
-- [ ] T025 [P] [US2] Specify [planning responses](contracts/reads.md#planning-and-outlook-responses), pinning, unknowns, margins and no-authorization messaging in `tests/contract/test_windows.py`. Check ST-05A and ST-05B simulation wording and refusal of work orders.
-- [ ] T026 [US2] Compute elapsed windows, violations, margin evidence and rankings in `analytics/models/marts/fct_windows.sql` with [data-model.md](data-model.md) fields `Window.comparison`, `Window.site`, `Window.run`, `Window.start`, `Window.status`, `Window.reasons`, `Window.evidence`. Apply the reviewed limits and exclude disputed variables. Retain known violations with Unknown.
-- [ ] T027 [US2] Bind [pinned comparisons, elapsed starts and refresh differences](contracts/decisions.md#window-evidence-and-refresh) to `services/read/windows.py` and `clients/dashboard/windows.js`. Annotate affected pinned comparisons and keep refreshed comparisons separate.
-- [ ] T028 [US2] Compare all adapters across a run change, both clock transitions and the candidate counts in C68–C70 in `tests/integration/test_windows.py`. Repeat ST-02B and ST-05B on both paths with a pinned result.
+- [X] T024 [P] [US2] Write failing C14–C15 and C68–C70 continuity, forecast-age, time support and limit tests in `tests/unit/test_windows.py`. Cover unverifiable inputs under ST-02B, preserving independently proven breaches.
+- [X] T025 [P] [US2] Specify [planning responses](contracts/reads.md#planning-and-outlook-responses), pinning, unknowns, margins and no-authorization messaging in `tests/contract/test_windows.py`. Check ST-05A and ST-05B simulation wording and refusal of work orders.
+- [X] T026 [US2] Compute elapsed windows, violations, margin evidence and rankings in `analytics/models/marts/fct_windows.sql` with [data-model.md](data-model.md) fields `Window.comparison`, `Window.site`, `Window.run`, `Window.start`, `Window.status`, `Window.reasons`, `Window.evidence`. Apply the reviewed limits and exclude disputed variables. Retain known violations with Unknown.
+- [X] T027 [US2] Bind [pinned comparisons, elapsed starts and refresh differences](contracts/decisions.md#window-evidence-and-refresh) to `services/read/windows.py` and `clients/dashboard/windows.js`. Annotate affected pinned comparisons and keep refreshed comparisons separate.
+- [X] T028 [US2] Compare all adapters across a run change, both clock transitions and the candidate counts in C68–C70 in `tests/integration/test_windows.py`. Repeat ST-02B and ST-05B on both paths with a pinned result.
 
 ## Phase 5 · US3 · Portfolio outlook · P3
 
