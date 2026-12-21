@@ -10,6 +10,36 @@ Codex ran these developer checks on `codex/001-portfolio-lld` following [52735b3
 
 The [7b20d84 evidence packet](evidence/7b20d84/README.md) adds actual developer scans, a fresh build and a detached integrity check. It retains all six failed Terraform policies, the source warnings and the GitHub review gaps. This follow-up covers the same executable code and locks with a new archive digest. Earlier results below describe their original revision. Independent disposition, build authentication and human acceptance remain pending.
 
+The [retest by security case](../specs/001-portfolio-operations/security/stage-5-retest.md) maps a fresh 271-test run at the full candidate revision to 37 planned cases. It separates individual fixture executions and remaining checks from the historical reference index below. All independent decisions remain pending.
+
+## Combined workstream regression
+
+**21 December 2026 · Stage 5 developer record.** The delivery lead used a detached worktree at [8ea5bc8](https://github.com/vjsequi/renewable-energy-intelligence/commit/8ea5bc8e2938db97d73685bd62ddc0335a40f987). Each additional branch starts at [3c185a9](https://github.com/vjsequi/renewable-energy-intelligence/commit/3c185a920873b1d203d08df3018f22a26e420e86). Review the additions in each diff against that base. Copy only those disjoint files into the disposable worktree and compare their bytes against the exact commits before relying on the result. These are development tools, evidence and tests. The combined copy carries no release digest or merge approval.
+
+| Additive branch | Tested revision and reproduction record |
+| --- | --- |
+| `codex/rei-stage5-security` | [042ffd15e53dfffc1d66f6bd986a23bc180afe0d](https://github.com/vjsequi/renewable-energy-intelligence/blob/042ffd15e53dfffc1d66f6bd986a23bc180afe0d/ops/security-review/README.md) |
+| `codex/rei-stage5-build` | [64fcd7808bafbaf324bcf876cd3082bddeb20fe8](https://github.com/vjsequi/renewable-energy-intelligence/blob/64fcd7808bafbaf324bcf876cd3082bddeb20fe8/ci/README.md) |
+| `codex/rei-stage5-infrastructure` | [a4a137c5f1f6a2816f68f1d6d3ce4900602c12e1](https://github.com/vjsequi/renewable-energy-intelligence/blob/a4a137c5f1f6a2816f68f1d6d3ce4900602c12e1/ops/infrastructure-review/README.md) |
+| `codex/rei-stage5-data` | [1adb82d65e0bc2fff02f12f31b3d5e268fde5052](https://github.com/vjsequi/renewable-energy-intelligence/blob/1adb82d65e0bc2fff02f12f31b3d5e268fde5052/simulator/assessment/README.md) |
+| `codex/rei-stage5-anomalies` | [8074270d8e7b10c80ef87b88bce49bdfd7dff8f0](https://github.com/vjsequi/renewable-energy-intelligence/blob/8074270d8e7b10c80ef87b88bce49bdfd7dff8f0/simulator/detector_review/README.md) |
+
+The first combined run passed 79 focused checks. The expanded run included the additional detector fixture, anomaly unit tests and security checks. It passed 95 checks in 107.99 seconds. The forecast README then gained its validation notes. After matching all five remote revisions byte for byte, the final rerun passed **95 Python tests** in 37.52 seconds, with no skips, errors or failures. All **26 dashboard tests** passed. Ruff lint and formatting passed for the 19 changed Python files. Use the locked development and analytics environment, the replay tool versions recorded in the build branch and an isolated home. From the combined tree in Bash, run
+
+```bash
+export DBT_SEND_ANONYMOUS_USAGE_STATS=false CHECKPOINT_DISABLE=1 TZ=UTC
+python -m pytest -q -rs tests/{build_review,security_review,infrastructure_review,forecast_review,detector_review} \
+  tests/contract/test_{release_rehearsal,provenance,controls,evidence_packet,offline_build}.py \
+  tests/integration/test_recovery.py tests/unit/test_anomalies.py
+node --test tests/dashboard/*.mjs
+```
+
+The build branch passed all 292 tests in its full run. The infrastructure run passed 291 collected tests, followed by 15 focused checks including four additions. The forecast run passed 288 collected tests, followed by 54 focused checks including the final added case. The combined run above is a targeted regression. Counts overlap and must be kept separate.
+
+The [security comparison](https://github.com/vjsequi/renewable-energy-intelligence/blob/042ffd15e53dfffc1d66f6bd986a23bc180afe0d/ops/security-review/reconcile.py) initially accepted an extra generated scanner cache alongside the source files. The revised check rejected it, and Ruff without caching reproduced the same findings. All 140 regular files in the clean extraction matched the pinned archive. This is a point-in-time comparison. It gives no independent proof of scanner scope or builder identity. The [independent verification record](release.md#independent-verification-record-for-t045) remains pending.
+
+Two separate warehouse runs produced identical reports with SHA-256 `62caf3d097d78edbb87a7cc833159a333f2759dc88845433a5ad2c8b86aa4b18`. The [six-month comparison](https://github.com/vjsequi/renewable-energy-intelligence/blob/1adb82d65e0bc2fff02f12f31b3d5e268fde5052/simulator/assessment/results.md) reproduced the final 30-day score, 24.47 MWh daily mean absolute error and +15.60 MWh bias. The 181-day frozen error was 28.72 MWh with +11.65 MWh bias. Common comparisons exclude 1 and 2 February for missing history and 29 and 31 March for incompatible hour grids. Later forecasts were worse for April solar and July W03. Do not replace historical forecasts with the replay. The labelled detector series is a separate S01 rule test with repeated conditions. Neither run measures real-site performance.
+
 ## Reproduce the local checks
 
 Use the [offline environment](compatibility.md), a fresh working directory for each generated fixture, the [mock Terraform setup](../terraform/README.md) and the committed HTML examples. The optional accessibility smoke check requires a separate environment with Playwright and local Chromium. The load test runs in its own process because the synthetic roster temporarily replaces the in-memory site configuration.
