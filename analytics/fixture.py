@@ -43,6 +43,15 @@ def prepare(path, *, scenario="hour"):
               model varchar,site varchar,issued timestamp,first_seen timestamp,part int,parts int,
               submission varchar,content_id varchar,received_at timestamp,available_at timestamp,
               disputed boolean)""")
+        db.execute("""create table raw.cutoff_manifests(target date primary key,
+                    evaluated timestamptz, inputs json)""")
+        db.execute("""create table raw.outlook_revisions(publication varchar primary key,
+                    target date, kind varchar, evaluated timestamptz, created timestamptz, items json)""")
+        db.execute("""create table raw.actual_revisions(site varchar, target date, revision int,
+                    evidence varchar primary key, available timestamptz, digest varchar,
+                    mwh decimal(25,12), slots json, unique(site,target,revision))""")
+        db.execute("""create table raw.score_revisions(evidence varchar primary key,
+                    group_id varchar, target date, pair json)""")
         # Each read uses its own DuckDB cursor. Bind one authorized UTC grid
         # without writing a request, grant or forecast into the shared warehouse.
         db.execute("""create view raw.wind_inputs as

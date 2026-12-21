@@ -64,6 +64,7 @@ class Pilot:
         notices=None,
         source_limits=None,
         wind=None,
+        outlook=None,
     ):
         self.db = db
         self.clock = grants.clock
@@ -83,6 +84,7 @@ class Pilot:
             self.deadline,
             admission=admission or Admission(),
             wind=wind,
+            outlook=outlook,
         )
 
     def close(self):

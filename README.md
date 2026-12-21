@@ -4,6 +4,16 @@ Six fictional sites in mainland Spain support three decisions. Operators investi
 
 **[Stage 4 approved](specs/001-portfolio-operations/stage-4.md) · Stage 5 in progress** · [H3 approval](https://github.com/vjsequi/renewable-energy-intelligence/issues/5#issuecomment-7865844523)
 
+## Estimate tomorrow’s generation
+
+[See the mobile preview](examples/portfolio-outlook.png) or download the [interactive forecast](examples/portfolio-outlook.html) with **Download raw file** and open it locally. The page uses synthetic weather, site measurements and forecast revisions. No connection is required.
+
+For **2 August 2026**, the portfolio manager saw **391.90 MWh** at the 16:00 Madrid cutoff on 1 August. Select **Latest** to see **361.42 MWh** at 18:00. The revised run was issued at 15:55 but its final part arrived at 16:01. Expand **Forecast sources and issue times** to inspect the difference. Select a technology or village to see its contribution. The horizontal marks on the hourly chart show the other forecast version.
+
+The last 30 completed days have a mean absolute error of **24.47 MWh** and a signed bias of **+15.60 MWh**. Positive bias means the frozen estimates were high on average. These figures describe a seeded simulation. They cannot establish accuracy for real sites. Use **Daily history** to explore the six months from February through July, including the short Madrid day on 29 March.
+
+[Generate a different period or seed](simulator/README.md#generate-several-months-and-a-next-day-outlook). The day replay and wind planning examples below have their own simulation clocks.
+
 ## Watch one day across Spain
 
 Download [the six-site replay](examples/portfolio-replay.html) using **Download raw file** on GitHub. Open it in a browser with JavaScript enabled. It starts paused at **10:10 Madrid time on 18 June 2026** when the first warning opens at Mérida. Select **Play** to advance five minutes per second or **Next event** to skip to the next warning change. Drag the clock back to investigate earlier evidence. The two technology selectors stay in sync.

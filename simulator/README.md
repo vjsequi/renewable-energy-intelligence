@@ -2,6 +2,34 @@
 
 Use this exercise to test the generation path when a site sits across a network boundary. It uses the existing [generation contract](../specs/001-portfolio-operations/contracts/events.md#authenticated-submission) and the [site identity policy](../ops/identity.yaml) on one computer. No cloud account, service account key or weather API is needed.
 
+## Generate several months and a next-day outlook
+
+Use Python 3.12 and the repository’s pinned analytics environment. Choose a new private output path. The default exercise runs offline and writes a single HTML file.
+
+```bash
+uv run --offline --frozen --group analytics python -m simulator.outlook --start 2026-02-01 --months 6 --seed 42 --html /tmp/rei-outlook.html
+```
+
+- Start on the first day of a month from 2026 onward. Choose one to twelve months. The six-month default creates 181 completed Madrid days and 312,696 five-minute reports. The first simulated report for each site follows its registration time. A spring clock change removes twelve reports per active site. An autumn change adds twelve.
+- Change the seed for a new scenario. For a restricted demonstration append `--site S01` or repeat the option with other assigned IDs. This creates a local test role. The resulting HTML retains the authorized history even if access changes later.
+- For the unrestricted exercise only, append `--warehouse /tmp/rei-season.duckdb` to retain the private DuckDB database. Otherwise the temporary warehouse is removed after export. Keep the original filename when moving a saved database. The dbt views use the file stem as their catalog name. Keep the database private because it includes all six sites and their original calculation inputs.
+
+### How to read the example
+
+The example clock is 18:00 on 1 August in Madrid. Tomorrow runs from midnight to midnight on 2 August. The 15:00 run was available at 15:05. The 15:55 revision reached the collector in parts at 15:58 and 16:01. The frozen forecast uses only the first run. The latest uses the revision even when it lacks an individual variable. An older run cannot fill that gap.
+
+For each eligible hour the lower and higher scenarios multiply radiation by 0.8 and 1.2 and hub wind speed by 0.9 and 1.1. They express sensitivity without probabilities. The solar estimate applies the plant factor and capacity cap. A full dark hour still needs an hourly weather value. The fictional wind curve is zero below 3 m/s, cubic up to 12 m/s, rated from 12 to below 25 m/s and zero thereafter. A stronger wind may produce less energy. The projection splits each hour at known factor changes and maintenance boundaries. Overlapping outages reduce available time once.
+
+The 30-day score is the mean absolute daily error and mean signed daily error for complete pairs. The comparison uses the latest complete day available before each cutoff. For the 31 July forecast the last complete day was 29 July. If the chosen day has a different local hour sequence, only the comparison loses that pair. New actuals or integrity decisions create new score evidence. A warning on a frozen input preserves its original MWh and suspends the affected score.
+
+### Simulation and evidence
+
+[The generator](outlook.py) combines a seasonal cycle, shared hourly weather, site variation and separate random perturbations for each forecast and simulated weather. Solar input follows the site’s sun angle. Wind uses different typical speeds by location. Each day’s synthetic weather is seeded independently. This can make repeating the last complete day a weak baseline. Neither the weather parameters nor the resulting accuracy have been calibrated against historical observations.
+
+The generator freezes each forecast before producing the target day’s five-minute reports with the same [gateway](gateways.py) used in the sender exercises. It passes one winning report per site and interval directly to the local archive, skipping network delays, duplicates and delivery retries for this long history. Use the separate HTTPS exercise below to test those behaviours. No live weather provider, plant, cloud service or billable action is involved.
+
+The [reader](../services/read/outlook.py) exposes `portfolio_outlook` and `forecast_accuracy`. The chat phrases are “tomorrow forecast”, “latest forecast” and “forecast accuracy”. Dashboard, chat and MCP look up the caller’s action and site grants before disclosure. The export reads the permitted scopes through the same query service. The [warehouse views](../analytics/models/marts/) retain revisions. Select one publication per estimate and one score evidence ID per date and scope before aggregating. Never pool old and corrected versions. Reopening an archive restores frozen records and actual revisions. Live runs and the current integrity register come from the trusted adapters.
+
 ## Follow the portfolio through one day
 
 Open the [portable replay](../examples/portfolio-replay.html) locally to play without a server. To follow actual test messages arriving on loopback, use the repository's [Python setup](../README.md) with the analytics group and run the first command below. The second builds a private offline file at a fresh path.

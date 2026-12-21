@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="{{policy}}">
+<title>Generation outlook · Renewable Energy Intelligence</title><style>{{style}}</style></head>
+<body><main>
+<header class="brand row">
+  <strong><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+  <rect width="30" height="30" rx="8" fill="#115746"/>
+  <path d="M5 18h5l4-9 4 13 3-8h4" fill="none" stroke="#c3efaa" stroke-width="2.4" stroke-linejoin="round"/>
+  </svg>Renewable Energy Intelligence</strong><span>Simulation</span>
+</header>
+<noscript>Enable JavaScript to inspect the local forecast.</noscript>
+<section class="row heading">
+ <div><p class="eyebrow">Portfolio outlook</p><h1>Tomorrow’s generation</h1>
+ <p id="date"></p></div>
+ <label>View <select id="scope"></select></label>
+</section>
+<div class="row controls">
+ <div class="switch" aria-label="Forecast version" role="group">
+   <button id="frozen" aria-pressed="true">Frozen · 16:00</button>
+   <button id="latest" aria-pressed="false">Latest</button>
+ </div>
+ <p id="stamp"></p>
+</div>
+<section class="totals" aria-label="Selected estimate" id="totals" aria-live="polite"></section>
+<p id="alert" role="status" hidden></p>
+<section class="card">
+ <div class="row"><h2>Hourly generation</h2>
+  <div class="switch cases" aria-label="Input scenario" role="group">
+    <button id="central" aria-pressed="true">Central</button>
+    <button id="lower" aria-pressed="false">Lower input</button>
+    <button id="higher" aria-pressed="false">Higher input</button>
+  </div>
+ </div>
+ <div class="row legend"><span id="sources"></span><span id="reference"></span></div>
+ <div id="chart" class="plot" role="group" aria-label="Select an hour to inspect its energy, in MWh"></div>
+ <div class="row readout" id="reading" aria-live="polite"></div>
+ <p id="scenario"></p>
+ <details><summary>All hours and coverage</summary><div id="hourly"></div></details>
+</section>
+<section class="card">
+ <h2>Site contributions</h2>
+ <p id="table-caption"></p>
+ <div id="sites"></div>
+ <details><summary>Forecast sources and issue times</summary><div id="runs"></div></details>
+</section>
+<section class="card">
+ <div class="row"><h2>Forecast accuracy</h2><p id="period"></p></div>
+ <p>Frozen central estimates compared with simulated generation over the last 30 completed days.</p>
+ <div id="scores" class="scores"></div>
+ <p id="comparison"></p>
+ <details><summary>Comparison dates and exclusions</summary><div id="pairs"></div></details>
+</section>
+<section class="card">
+ <div class="row"><h2>Daily history</h2><label>Period <select id="month"></select></label></div>
+ <div class="legend"><span><i class="actual"></i>Simulated generation</span><span><i class="dash"></i>Frozen forecast</span></div>
+ <div id="history" class="plot" role="group" aria-label="Daily simulated and forecast energy in MWh"></div>
+ <div id="day" class="row readout" aria-live="polite"></div>
+ <details><summary>Daily values</summary><div id="daily"></div></details>
+</section>
+<footer>All sites, forecasts and readings are simulated. Times use Europe/Madrid. Scenario inputs illustrate sensitivity and carry no probabilities. This offline snapshot retains its original scope.</footer>
+</main><script type="module">{{script}}</script></body></html>

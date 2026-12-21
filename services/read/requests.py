@@ -12,7 +12,14 @@ from services.read.grants import Session
 from services.read.versions import version
 
 ACTIONS = frozenset(
-    {"generation_overview", "generation_energy", "solar_investigations", "wind_windows"}
+    {
+        "generation_overview",
+        "generation_energy",
+        "solar_investigations",
+        "wind_windows",
+        "portfolio_outlook",
+        "forecast_accuracy",
+    }
 )
 COMMON = {"query", "sites", "page_size", "page_token", "known_version"}
 FILTERS = {
@@ -20,6 +27,8 @@ FILTERS = {
     "generation_energy": {"from_day", "to_day", "grain", "technology"},
     "solar_investigations": {"end", "evidence"},
     "wind_windows": {"comparison_id", "refresh"},
+    "portfolio_outlook": {"target", "kind", "case", "technology"},
+    "forecast_accuracy": {"through", "technology"},
 }
 
 
@@ -45,6 +54,22 @@ def normalize(action, sites, page_size, page_token, known_version, filters):
             raise PermissionError
         if type(filters.get("refresh", False)) is not bool or (filters.get("refresh") and not ref):
             raise ValueError("refresh requires a comparison")
+    if action == "portfolio_outlook" and (
+        filters.get("kind", "frozen") not in ("frozen", "latest")
+        or filters.get("case", "central") not in ("central", "lower", "higher")
+    ):
+        raise ValueError("invalid outlook selection")
+    for field in ("target", "through"):
+        if field in filters:
+            day = filters[field]
+            if (
+                not isinstance(day, str)
+                or len(day) != 10
+                or date.fromisoformat(day).isoformat() != day
+                or day < "2026-01-01"
+            ):
+                raise ValueError("invalid date")
+            filters[field] = date.fromisoformat(day)
     if "end" in filters:
         filters["end"] = utc(filters["end"])
         if not aligned(filters["end"]):

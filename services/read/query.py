@@ -19,11 +19,13 @@ class Reader:
         *,
         admission=None,
         wind=None,
+        outlook=None,
     ):
         self.grants, self.select, self.cache, self.audit = grants, select, cache, audit
         self.revision, self.deadline = revision, deadline
         self.tokens = Tokens(grants.clock)
         self.wind = wind
+        self.outlook = outlook
         self.admission = admission
 
     def query(
@@ -46,12 +48,19 @@ class Reader:
             now = self.grants.clock()
             if self.admission is not None:
                 self.admission.check(user.subject, now, scope, filters)
+            forecast = action in ("portfolio_outlook", "forecast_accuracy")
+            if forecast and self.outlook is None:
+                raise PermissionError
             planning = action == "wind_windows"
             if planning and self.wind is None:
                 raise PermissionError
 
             def revision():
                 base = self.revision(scope)
+                if forecast:
+                    return base, self.outlook.revision(
+                        scope, self.grants.clock(), live=filters.get("kind") == "latest"
+                    )
                 if not planning:
                     return base
                 return (
@@ -84,7 +93,10 @@ class Reader:
 
             def build():
                 until = next_check(now, self.deadline(scope))
-                if planning:
+                if forecast:
+                    until = min(until, self.outlook.deadline(scope, now))
+                    value = self.outlook.read(action, scope, evaluated, filters)
+                elif planning:
                     until = min(until, self.wind.deadline(scope[0], now))
                     value = self.wind.read(user.subject, scope[0], evaluated, filters)
                 else:
@@ -94,7 +106,7 @@ class Reader:
                         else self.select(action, scope)
                     )
                 body = {"value": value, "version": version(key, value), "next_change": until}
-                if planning:
+                if planning or forecast:
                     body["evaluated"] = evaluated
                 validate(until)
                 return body
@@ -118,10 +130,15 @@ class Reader:
                 result["unchanged"] = True
             else:
                 value = body["value"]
-                collection = "windows" if planning else "sites"
+                collection = {
+                    "wind_windows": "windows",
+                    "portfolio_outlook": "hours",
+                    "forecast_accuracy": "days",
+                }.get(action, "sites")
                 rows = (
                     value.get(collection)
-                    if isinstance(value, dict) and (planning or action == "generation_overview")
+                    if isinstance(value, dict)
+                    and (planning or forecast or action == "generation_overview")
                     else value
                 )
                 if isinstance(rows, list):

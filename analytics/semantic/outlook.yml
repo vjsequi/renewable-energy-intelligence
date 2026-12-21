@@ -1,0 +1,54 @@
+version: 2
+semantic_models:
+  - name: outlook_scores
+    model: ref('fct_scores')
+    defaults:
+      agg_time_dimension: target
+    entities:
+      - name: score_revision
+        type: primary
+        expr: evidence
+    dimensions:
+      - name: group_id
+        type: categorical
+      - name: target
+        type: time
+        type_params:
+          time_granularity: day
+      - name: score_evidence
+        type: categorical
+        expr: evidence
+    measures:
+      - name: forecast_mae_mwh
+        agg: average
+        expr: abs(error_mwh)
+      - name: forecast_bias_mwh
+        agg: average
+        expr: error_mwh
+      - name: common_mae_mwh
+        agg: average
+        expr: abs(common_error_mwh)
+      - name: persistence_mae_mwh
+        agg: average
+        expr: abs(baseline_error_mwh)
+metrics:
+  - name: forecast_mae_mwh
+    label: Frozen forecast mean absolute error in MWh
+    type: simple
+    type_params:
+      measure: forecast_mae_mwh
+  - name: forecast_bias_mwh
+    label: Frozen forecast signed bias in MWh
+    type: simple
+    type_params:
+      measure: forecast_bias_mwh
+  - name: common_mae_mwh
+    label: Common day forecast mean absolute error in MWh
+    type: simple
+    type_params:
+      measure: common_mae_mwh
+  - name: persistence_mae_mwh
+    label: Common day persistence mean absolute error in MWh
+    type: simple
+    type_params:
+      measure: persistence_mae_mwh

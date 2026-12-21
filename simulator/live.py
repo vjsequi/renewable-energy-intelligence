@@ -311,9 +311,12 @@ class Exercise:
         return self.frames
 
 
-def build_views(folder):
+def build_views(folder, *, filename="solar.duckdb"):
     """Compile the shared offline dbt views against an empty warehouse."""
-    path = folder / "solar.duckdb"
+    # dbt qualifies views with the file stem. Preserve the final catalog name.
+    if not filename or filename != Path(filename).name or filename in (".", ".."):
+        raise ValueError("expected a file name")
+    path = folder / filename
     if path.exists():
         raise FileExistsError(path)
     prepare(path, scenario="empty")

@@ -19,7 +19,13 @@ def question(reader, authority, delegation, text):
         return authority.read(
             reader, delegation, "chat", {"query": "wind_windows", "sites": [wind[1].upper()]}
         )
+    if phrase == "latest forecast":
+        return authority.read(
+            reader, delegation, "chat", {"query": "portfolio_outlook", "kind": "latest"}
+        )
     action = {
+        "tomorrow forecast": "portfolio_outlook",
+        "forecast accuracy": "forecast_accuracy",
         "current generation": "generation_overview",
         "energy today": "generation_energy",
         "wind windows": "wind_windows",

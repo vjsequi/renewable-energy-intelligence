@@ -12,6 +12,10 @@ sources:
       - name: releases
       - name: run_parts
       - name: wind_inputs
+      - name: cutoff_manifests
+      - name: outlook_revisions
+      - name: actual_revisions
+      - name: score_revisions
       - name: weather_items
 models:
   - name: fct_slots
