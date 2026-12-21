@@ -1,10 +1,10 @@
 # D1 · Test plan for owner review
 
-**Status** · All product cases below are **Not run**. This document defines acceptance evidence. The [reference arithmetic](quickstart.md) can be checked independently of any product. Use the [bulk review defaults](review.md) for B1-dependent results. [Traceability](traceability.md) links cases, [contracts](plan.md) and proposed work.
+**[Stage 4 approved](stage-4.md) · Stage 5 in progress.** The 84 cases below define the acceptance baseline. The [development record](security/stage-5.md) details local checks and unresolved criteria. Formal qualification remains open. [Traceability](traceability.md) links requirements to the planned work.
 
 ## Strategy, roles and entry gates
 
-- **Design review now.** Owner examines D1 choices, assumptions and expected outcomes. Resolve rule changes in the specification first. Approval covers only the work explicitly selected.
+- **Design review.** Owner examines D1 choices, assumptions and expected outcomes. Resolve rule changes in the specification first. Approval covers only the work explicitly selected.
 - **Before build approval.** Review D1 against the [approved pilot controls](security/decision.md). Record human acceptance of the affected requirements, contracts, test plan and explicitly selected tasks. Keep the security evidence and assurance gates separate.
 - **After build approval.** Developers preserve failing examples first, then test the minimal change. Use deterministic inputs, an injectable UTC clock, local transport doubles and isolated synthetic grants. Validate dbt data tests and compare MetricFlow SQL and results with independent calculations. Run smoke checks on each change and the affected cases after every correction.
 - **Integration qualification.** In an explicitly authorized isolated environment repeat the workflow against target services, verified identities, actual clocks, failure injection and a browser. Price and authorize any external or paid work separately. Synthetic load never invokes public providers.
@@ -267,7 +267,7 @@ During qualification compare detections with hidden fault labels, including legi
 
 ## Combined control cases
 
-These P0 cases connect the security checks to operator decisions. Use separate synthetic runs. Compare every affected read on both paths through dashboard, chat and MCP. Preserve all earlier cases. **All four cases are unrun.**
+These P0 cases connect the security checks to operator decisions. Use separate synthetic runs. Compare every affected read on both paths through dashboard, chat and MCP. Preserve all earlier cases. See [local checks](security/stage-5.md) for partial coverage. Formal execution remains open.
 
 | Case | Independent fixture and action | Required result |
 | --- | --- | --- |
@@ -278,7 +278,7 @@ These P0 cases connect the security checks to operator decisions. Use separate s
 
 ## Security coverage
 
-The [Stage 3 decision](security/decision.md) sets the pilot baseline. The [security test plan](security/security-test-plan.md) defines the exact fixtures, assertions and evidence for **37 unrun cases**. Each row links to the enforcing D1 contract. The [reverse mapping](security/security-test-plan.md#mapping-to-d1) identifies the product cases and [work items](tasks.md). A case reference records planned coverage only.
+The [Stage 3 decision](security/decision.md) sets the pilot baseline. The [security test plan](security/security-test-plan.md) defines the exact fixtures, assertions and evidence for **37 planned cases**. Each row links to the enforcing D1 contract. The [reverse mapping](security/security-test-plan.md#mapping-to-d1) identifies the product cases and [work items](tasks.md). A case reference records planned coverage only.
 
 | Control and contract | Allowed | Denied | Failure | Additional checks | Proposed tasks |
 | --- | --- | --- | --- | --- | --- |

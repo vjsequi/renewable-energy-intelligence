@@ -2,7 +2,24 @@
 
 Six fictional sites in mainland Spain support three decisions. Operators investigate solar shortfalls, compare wind maintenance periods and estimate tomorrow’s portfolio energy.
 
-**20 December 2026** · [H3 approved](https://github.com/vjsequi/renewable-energy-intelligence/issues/5#issuecomment-7865844523) · **[D1 is ready for bulk review](specs/001-portfolio-operations/review.md).**
+**[Stage 4 approved](specs/001-portfolio-operations/stage-4.md) · Stage 5 in progress** · [H3 approval](https://github.com/vjsequi/renewable-energy-intelligence/issues/5#issuecomment-7865844523)
+
+## Run the solar example
+
+Use Python 3.12 and uv on a private workstation. Initial setup retrieves the pinned packages. The demonstration creates a temporary local DuckDB database, builds the dbt models, writes warning history and compares authorized reads. All generation and weather inputs are synthetic. No cloud account is needed.
+
+```bash
+uv sync --frozen --group analytics
+uv run --offline --frozen --group analytics pytest -q
+uv run --offline --frozen --group analytics python -m simulator.demo --role manager --html /tmp/rei-manager.html
+uv run --offline --frozen --group analytics python -m simulator.demo --role operator --html /tmp/rei-operator.html
+```
+
+Choose new private output paths for repeat runs. Omit the HTML option for JSON alone. The generated pages are static snapshots of the fictional hour. The manager sees S01 with two simultaneous warnings and S02 at the 20% threshold. The operator sees S01 alone. Expand each calculation to inspect the weather and power evidence. The fixture role switch is a test harness, with no live authentication or access grants.
+
+[Developer evidence and limits](specs/001-portfolio-operations/security/stage-5.md) · [dbt and MetricFlow reproduction](ops/compatibility.md) · [Task progress](specs/001-portfolio-operations/tasks.md)
+
+## Design records
 
 | Start here | What to review |
 | --- | --- |
@@ -13,4 +30,4 @@ Six fictional sites in mainland Spain support three decisions. Operators investi
 | [Validation walkthrough](specs/001-portfolio-operations/quickstart.md) | Follow the three outcomes using worked examples |
 | [Test plan](specs/001-portfolio-operations/test-plan.md) and [coverage](specs/001-portfolio-operations/traceability.md) | Expected results, evidence, work items and approval boundaries |
 
-The owner approved Stage 3 at `372b8a4` for the simulated pilot. Stage 4 awaits review of [D1 and its control coverage](specs/001-portfolio-operations/test-plan.md#security-coverage) and selection of [proposed tasks](specs/001-portfolio-operations/tasks.md). This branch contains design documents. Application code, infrastructure, spending and release require separate decisions. See [project guidance](AGENTS.md).
+The [Stage 3 acceptance](specs/001-portfolio-operations/security/decision.md) covers the simulated pilot. Live infrastructure, credentials, spend, merge and release remain outside the approved work. See [project guidance](AGENTS.md).

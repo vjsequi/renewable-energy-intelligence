@@ -31,8 +31,8 @@
 
 - **Risk review.** Revisit the [register](risk-register.md) on the specified triggers and at Stage 6 with independent evidence.
 - **Operating authority.** Proposed owners are roles. Assign named people, including a separate reviewer for sensitive changes. The project owner authorizes resumption after a declared compromise following independent verification. Routine freshness recovery stays automatic.
-- **Design reconciliation.** The [D1 mapping](security-test-plan.md#mapping-to-d1) links 37 planned security checks to [cases and proposed work](../test-plan.md#security-coverage). Verify the weather flag, compromised forecast behavior, rule releases, credential rotation and build provenance during Stage 4 review.
-- **Verification.** All security cases are unrun. Measure the 60-second delivery path, revocation lag, 24-hour replay and restoration time. Confirm rights, retention and costs before live use. Independent Stage 6 assurance remains required before QA.
+- **Design reconciliation.** The [D1 mapping](security-test-plan.md#mapping-to-d1) links 37 planned security checks to [cases and proposed work](../test-plan.md#security-coverage). Verify the weather flag, compromised forecast behavior, rule releases, credential rotation and build provenance during implementation and assurance.
+- **Verification.** See [development evidence](stage-5.md) for isolated checks. Independent assurance is pending. Measure the 60-second delivery path, revocation lag, 24-hour replay and restoration time. Confirm rights, retention and costs before live use. Independent Stage 6 assurance remains required before QA.
 
 [Security requirements](security-requirements.md) · [Trust boundaries and incidents](security-architecture.md) · [Access matrix](access-control-matrix.md) · [Threat model](threat-model.md) · [Risk register](risk-register.md) · [Security tests](security-test-plan.md)
 

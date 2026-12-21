@@ -1,8 +1,12 @@
 # Security test plan
 
-**[Approved Stage 3 scope](decision.md) · 20 December 2026 · Baseline 70f8b91 · All cases unrun.** Use isolated synthetic fixtures, local doubles and a controlled clock first. Use target services only under separate authorization. Repeat scoped reads through the dashboard, chat and MCP, on both direct and cached paths. The evidence column names the required record in the restricted test archive, keyed by revision and test ID. No production data or live secrets belong in Git.
+**[Approved Stage 3 scope](decision.md) · 20 December 2026 · Baseline 70f8b91 · Independent execution pending.** Use isolated synthetic fixtures, local doubles and a controlled clock first. Use target services only under separate authorization. Repeat scoped reads through the dashboard, chat and MCP, on both direct and cached paths. The evidence column names the required record in the restricted test archive, keyed by revision and test ID. No production data or live secrets belong in Git.
 
 For each control suffix A covers permitted operation, B denial and C failure. Additional cases exercise integrity, privilege boundaries and recovery. Trace each case to the [threat](threat-model.md), [owner and remaining risk](risk-register.md) and [control](security-architecture.md).
+
+## Stage 5 record
+
+[Developer checks at 7d97d1a](stage-5.md) cover selected assertions, fixture failures and retests. The [toolchain and dependency record](../../../ops/compatibility.md) describes the lock and unverified build controls. Project owner vjsequi reviews this increment. An independent assurance reviewer is still required. Preserve the formal scenarios as planned until independent execution.
 
 ## Generation identity
 
@@ -66,7 +70,7 @@ For each allowed, denied and failure case record fixture, site and role, UTC clo
 
 ## Mapping to D1
 
-Use this mapping for the Stage 4 review of [product cases](../test-plan.md) and [work items](../tasks.md). The [control matrix](../test-plan.md#security-coverage) assigns each case to its D1 contracts and proposed work. All tasks await selection. The Stage 3 plan adds specific requirements to existing product examples while preserving their expected outcomes.
+Use this mapping for the Stage 4 review of [product cases](../test-plan.md) and [work items](../tasks.md). The [control matrix](../test-plan.md#security-coverage) assigns each case to its D1 contracts and proposed work. The [Stage 4 selection](../stage-4.md) covers the foundation, solar workflow and shared security prerequisites. The Stage 3 plan adds specific requirements to existing product examples while preserving their expected outcomes.
 
 | Security requirement | Supporting D1 examples | Work items to review | Specific addition |
 | --- | --- | --- | --- |

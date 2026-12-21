@@ -87,6 +87,6 @@ PY
 
 Use [C81–C84](test-plan.md#combined-control-cases) as a desk exercise. Compare trusted sunlight rising by 499 and 500 W/m². Withdraw the evidence behind the 100 MWh freeze and recalculate accuracy from the remaining 120 versus 125 MWh day. Revoke S02 on a warm view without changing production. Finally try a rollback that would reinstate the old grant. Expect a flag only at the boundary, a preserved freeze with a −5 MWh bias on the remaining day, a newly scoped S01 result and refusal of the unsafe restore.
 
-## After separate build approval
+## Local implementation
 
-The future harness must provide an isolated seed, a controllable UTC clock, a recording transport, synthetic identities and a local read-service double. The target commands after the referenced files exist are `python3 -m pytest tests/contract tests/unit` followed by `python3 -m pytest tests/integration`. Require no network for these suites. The SQL, authenticated cloud, provider and capacity trials have separate prerequisites in the [test plan](test-plan.md). Report blocked checks as blocked. No application or test suite is included here.
+The isolated harness must provide an isolated seed, a controllable UTC clock, a recording transport, synthetic identities and a local read-service double. The target commands after the referenced files exist are `python3 -m pytest tests/contract tests/unit` followed by `python3 -m pytest tests/integration`. Require no network for these suites. The SQL, authenticated cloud, provider and capacity trials have separate prerequisites in the [test plan](test-plan.md). Report blocked checks as blocked. The [offline run instructions](../../README.md) cover the initial subset. Review the [evidence and limits](security/stage-5.md).

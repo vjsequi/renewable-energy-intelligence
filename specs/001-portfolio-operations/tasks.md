@@ -1,12 +1,23 @@
 # D1 · Proposed work by outcome
 
-**All tasks are unstarted.** [Bulk review](review.md) sets design defaults. The [Stage 3 approval](security/decision.md) covers the simulated pilot. Before building, obtain human Stage 4 acceptance of the applicable B1 outcomes, [contracts](plan.md), [test plan and control coverage](test-plan.md#security-coverage) and expressly selected tasks. The phases below group future development work within Stage 5. Their numbers are independent of the delivery stages. Require separate authority for live resources, spending and deployment. Paths below describe future work on an approved branch. [Traceability](traceability.md) provides the requirement and case index.
+**Stage 5 in progress.** [Stage 4 approval](stage-4.md) selects T001–T023 and T040–T045 for the first implementation. The [Stage 3 decision](security/decision.md) covers the simulated pilot. A completed box means the task deliverables exist at the specified scope. In-progress items remain unchecked until their full criteria are met. Preserve separate authority for live resources, spend and deployment.
+
+| Scope | Progress and remaining work |
+| --- | --- |
+| T001–T003 | Isolated package environment, offline compatibility, deterministic fixtures and six-site reference inputs. See [tooling evidence](../../ops/compatibility.md). |
+| T004–T013 | Local intake, delivery checks, staging, expected slots, calendar, weather, dbt and MetricFlow exercised. Complete all specified fixtures, live delivery proof, extended forecast and quarantine handling and scoped metric integration. |
+| T014–T018 | In-process policy, audit, grants, typed reads and cache. Finish the service and storage boundaries, durable evidence, paging and active refresh. |
+| T019–T023 | Two solar detectors, ranking, replay, configurable settings and scoped dashboard snapshots run locally. Complete the remaining scenario variants, historical corrections, deadlines and interface integrations. |
+| T040–T045 | Local policy, review, rotation and candidate checks in place. Complete protected workflow, full settings activation and independent artifact verification. |
+| T024–T039 | Outside the first selection. No wind planning, outlook or qualification sign-off. |
+
+The [developer record](security/stage-5.md) links the implementation, tests, failures, retests and limits. [Traceability](traceability.md) gives the full requirement list.
 
 ## Phase 1 · Setup
 
-- [ ] T001 Define the isolated Python 3.12 environment in `pyproject.toml` and `uv.lock`, pin compatible dbt, BigQuery adapter, MetricFlow and test dependencies, and record offline parse and compile evidence in `ops/compatibility.md`. Record immutable input origins, image and action identifiers and the direct and transitive inventory for T045.
-- [ ] T002 [P] Create the deterministic clock, synthetic identity fixtures, offline network guard and independent evidence harness in `tests/conftest.py` and `tests/fixtures/manifest.json`. Include delegated identities, synthetic expiry and audit failures and offline artifact and secret doubles.
-- [ ] T003 [P] Define the six fictional sites, effective dates, capacities, source and qualification register in `config/sites.yaml`, `config/stations.yaml`, `config/assignments.yaml` and `config/sources.yaml` using [data-model.md](data-model.md) fields `Site.id`, `Site.since`, `Site.until`, `Site.tech`, `Site.rating_mw`, `Site.performance_factor`, `Site.location`, `Site.zone`. Record model support, location and forecast hub height for the [source contract](contracts/events.md#observation-and-forecast-revisions). Supply the input register and effective versions to T043. No direct activation from editable files.
+- [X] T001 Define the isolated Python 3.12 environment in `pyproject.toml` and `uv.lock`, pin compatible dbt, BigQuery adapter, MetricFlow and test dependencies, and record offline parse and compile evidence in `ops/compatibility.md`. Record immutable input origins, image and action identifiers and the direct and transitive inventory for T045.
+- [X] T002 [P] Create the deterministic clock, synthetic identity fixtures, offline network guard and independent evidence harness in `tests/conftest.py` and `tests/fixtures/manifest.json`. Include delegated identities, synthetic expiry and audit failures and offline artifact and secret doubles.
+- [X] T003 [P] Define the six fictional sites, effective dates, capacities, source and qualification register in `config/sites.yaml`, `config/stations.yaml`, `config/assignments.yaml` and `config/sources.yaml` using [data-model.md](data-model.md) fields `Site.id`, `Site.since`, `Site.until`, `Site.tech`, `Site.rating_mw`, `Site.performance_factor`, `Site.location`, `Site.zone`. Record model support, location and forecast hub height for the [source contract](contracts/events.md#observation-and-forecast-revisions). Supply the input register and effective versions to T043. No direct activation from editable files.
 
 ## Phase 2 · Shared foundation
 

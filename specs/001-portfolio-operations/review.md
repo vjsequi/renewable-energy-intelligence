@@ -1,6 +1,6 @@
 # Portfolio operations · D1 bulk review
 
-**20 December 2026 · Stage 4 · Revised D1 awaiting owner review**
+**[Stage 4 approved on 21 December 2026](stage-4.md) · [First implementation evidence](security/stage-5.md)**
 
 The owner asked to finish the low-level design using the recommended answers by default and then review them together. D1 applies that instruction to the remaining choices in [B1](spec.md) and to the contracts, examples and test plan. Explicit decisions in the [decision record](plan.md) take precedence. The [coverage table](traceability.md) distinguishes those decisions from design defaults.
 
@@ -64,4 +64,4 @@ Start with these three examples. Each uses fictional inputs. The linked contract
 2. **Weather suitability is unproven.** A station can pass the daylight percentage yet rarely provide uninterrupted 30-minute sequences. Report usable sequences separately. Verify forecast heights and hourly meanings, provider rights, model compatibility, regional costs and performance before live use.
 3. **Review the [control coverage](test-plan.md#security-coverage) and [work sequence](tasks.md#dependencies-and-incremental-delivery).** Verify the three new pairs of test and delivery tasks for rule changes, credential rotation and build integrity. Assign named operational and independent review duties before use. Stage 4 requires an explicit decision on the revised D1 contracts, test plan, applicable business defaults and tasks selected for implementation.
 
-The GitHub issues preserve the earlier proposals and [H3 approval](architecture.md). This branch records the subsequent design work. All [84 product cases](test-plan.md) and [37 security checks](security/security-test-plan.md) are unrun. All [45 work items](tasks.md) remain unstarted. Scope changes go back to the affected requirement and its examples. This package grants no authority to build, spend, deploy or release.
+The GitHub issues preserve earlier proposals and [H3 approval](architecture.md). The [84 product cases](test-plan.md) and [37 security checks](security/security-test-plan.md) define acceptance. [Development checks](security/stage-5.md) cover a subset. See the [45 work items](tasks.md) for progress. No deployment or release authority follows.
