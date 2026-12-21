@@ -1,5 +1,7 @@
 """Self-contained, scoped snapshot of the offline simulation. No network access."""
 
+from base64 import b64encode
+from hashlib import sha256
 from html import escape
 from pathlib import Path
 
@@ -16,27 +18,78 @@ def when(value):
     return value.astimezone(MADRID).strftime("%H:%M %z") if value else "—"
 
 
+REASONS = {
+    "outdated": "Insufficient current weather data",
+    "maintenance": "Maintenance",
+    "missing": "Generation unavailable",
+    "invalid": "Invalid or missing weather",
+    "night": "Night",
+    "low_light": "Expected output below the minimum",
+    "unknown_daylight": "Daylight unknown",
+    "awaiting": "Awaiting report",
+    "delayed": "Processing delayed",
+    "processing": "Processing",
+}
+
+
+def difference(fraction):
+    if fraction is None:
+        return "Assessment paused"
+    if not fraction:
+        return "On target"
+    return show(abs(fraction) * 100, "%") + (
+        " below expected" if fraction > 0 else " above expected"
+    )
+
+
 def warning(w):
     if w["type"] == "shortfall":
         name = "Solar underperformance"
-        value = show(w["shortfall"] * 100, "% below expected")
+        value = difference(w["shortfall"])
+        if w["shortfall"] is None:
+            value = (
+                "Historical · "
+                + difference(w["last_shortfall_fraction"])
+                + " at "
+                + when(w["last_valid_assessment_at"])
+            )
         rule = "shortfall below " + show(w["below"] * 100, "%")
     else:
         name = "Suspected frozen sensor"
         value = show(w["frozen_mw"], " MW") + " · " + escape(w["confidence"]) + " confidence"
+        value += (
+            "<p>Radiation range "
+            + show(w["radiation_range"], " W/m²")
+            + " · Latest eligible reading "
+            + show(w["latest_mw"], " MW")
+            + "</p>"
+        )
+        if w["confidence"] == "lower":
+            value += (
+                "<p>"
+                + (
+                    "The plant may have stopped generating."
+                    if not w["frozen_mw"]
+                    else "The plant may have reached its output limit."
+                )
+                + "</p>"
+            )
         rule = "different from " + show(w["frozen_mw"], " MW")
     state = "Pending reassessment" if w["state"] == "pending" else "Active"
     note = ""
     if w["pending_since"]:
-        note = (
-            f"<p>Pending since {when(w['pending_since'])} · "
-            + escape(", ".join(w["reasons"]))
-            + f" · Last valid assessment {when(w['last_valid_assessment_at'])}</p>"
+        reason = (
+            ", ".join(REASONS.get(r, r) for r in w["reasons"]) or "Awaiting recovery confirmation"
         )
+        note = f"<p>{escape(reason)} · Pending since {when(w['pending_since'])}"
+        if "pending_minutes" in w:
+            note += f" ({int(w['pending_minutes'])} min)"
+        note += f"</p><p>Last valid assessment {when(w['last_valid_assessment_at'])}</p>"
+    next_at = " · " + when(w["next_assessment_at"]) if w["next_assessment_at"] else ""
     return f"""<section><span class="state">{state}</span>
-    <h3>{name}</h3><b>{value}</b> · {w["duration_minutes"]} min
-    {note}<p>Recovery {w["progress"]} of {w["required"]} · {rule}</p>
-    <p>{escape(w["next_action"])} · {when(w["next_assessment_at"])}</p></section>"""
+    <h3>{name}</h3><div>{value}</div><p>Duration {int(w["duration_minutes"])} min</p>
+    {note}<p>Recovery {int(w["progress"])} of {int(w["required"])} · {rule}</p>
+    <p>{escape(w["next_action"])}{next_at}</p></section>"""
 
 
 def card(row):
@@ -44,7 +97,28 @@ def card(row):
     station = x.get("station", {})
     items = [
         ("Measurement end", when(x.get("slot_end"))),
-        ("Weather", escape(str(station.get("name", "—"))) + " · " + when(x.get("observed_at"))),
+        ("Assessed", when(x.get("assessed_at"))),
+        (
+            "Station",
+            escape(str(station.get("name") or "—"))
+            + " · "
+            + escape(str(station.get("external_id") or "—")),
+        ),
+        ("Source", escape(str(station.get("provider") or "—"))),
+        ("Observed", when(x.get("observed_at"))),
+        ("Daylight", {True: "Yes", False: "No", None: "Unknown"}[x.get("daylight")]),
+        (
+            "Exact expected MW",
+            escape(format(x["expected_mw"].normalize(), "f"))
+            if x.get("expected_mw") is not None
+            else "—",
+        ),
+        (
+            "Shortfall before display rounding",
+            escape(format((x["shortfall_fraction"] * 100).normalize(), "f")) + "%"
+            if x.get("shortfall_fraction") is not None
+            else "—",
+        ),
         ("Radiation", show(x.get("radiation_w_m2"), " W/m²")),
         ("Rated power", show(x.get("rating_mw"), " MW")),
         ("Performance factor", show(x.get("factor"))),
@@ -60,9 +134,36 @@ def card(row):
         for n in row.get("integrity_notices", [])
     )
     reasons = "".join(warning(w) for w in row["warnings"])
-    return f"""<article><header><h2>{escape(row["site"])}</h2>
-      <span>Group {int(row["group"])}</span></header>{flags}{reasons}
-      <details><summary>Calculation and evidence</summary>
+    label = {
+        1: "1 · Underperformance",
+        2: "2 · Meter check",
+        3: "3 · Pending",
+        None: "No open warnings",
+    }[row["group"]]
+    exclusion = x.get("exclusion")
+    message = (
+        REASONS.get(exclusion, exclusion) if exclusion else difference(x.get("shortfall_fraction"))
+    )
+    if exclusion == "maintenance" and x.get("maintenance_active") is False:
+        message = "Maintenance ended · This interval overlapped the outage"
+    if row.get("historical"):
+        message = "Historical · " + message
+    expected = (
+        "of " + show(x.get("expected_mw"), " MW") + " expected"
+        if not exclusion
+        else "· Assessment paused"
+    )
+    if x.get("uncapped_mw") is not None and x["uncapped_mw"] > x["rating_mw"]:
+        flags += "<p>Capped at rated power</p>"
+    status = row.get("interval_status", {})
+    note = previous_reading(status.get("previous"))
+    if note:
+        flags += "<p>" + note + "</p>"
+    return f"""<article data-group="{row["group"]}"><header><h2>{escape(row["site"])}</h2>
+      <span>{label}</span></header>
+      <p class="reading">{show(x.get("actual_mw"), " MW")} <small>{expected}</small></p>
+      <p>{escape(message)} · {escape(status.get("status", ""))}</p>{flags}{reasons}
+      <details><summary>How was this calculated?</summary>
       <p>Expected power = rated MW × radiation / 1,000 × factor, capped at rated power.</p>
       <dl>{dl}</dl><p>Evidence {escape(x.get("evidence", "")[:12])}</p></details></article>"""
 
@@ -107,13 +208,16 @@ def coverage(overview):
 
 def snapshot(result):
     css = Path(__file__).with_name("overview.css").read_text()
+    script = Path(__file__).with_name("overview.js").read_text() + "\nmount(document);"
+    script_digest = b64encode(sha256(script.encode()).digest()).decode()
+    digest = b64encode(sha256(css.encode()).digest()).decode()
     overview = result.get("overview", {})
     energy = result.get("energy", [])
     rows = result["value"]
     content = "".join(card(r) for r in rows) or "<p>No open investigations.</p>"
     return f"""<!doctype html><html lang="en"><meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-{digest}'; script-src 'sha256-{script_digest}'; connect-src 'none'; base-uri 'none'; form-action 'none'">
     <title>Solar investigations · Simulation</title><style>{css}</style>
     <main><div class="top">REI / Portfolio operations <span>Simulation · Offline snapshot</span></div>
     <h1>Solar investigations</h1>
@@ -121,8 +225,13 @@ def snapshot(result):
     <div class="metrics"><div>Reported power<strong>{show(overview.get("mw"), " MW")}</strong></div>
     <div>Sites reporting<strong>{int(overview.get("reported", 0))} / {int(overview.get("expected", 0))}</strong></div>
     <div>Energy in fixture<strong>{show(energy[0]["energy_mwh"], " MWh") if energy else "—"}</strong></div>
-    <div>Plants to review<strong>{len(rows)}</strong></div></div>
+    <div>Plants to review<strong>{sum(bool(r["warnings"]) for r in rows)}</strong></div></div>
     {coverage(overview)}
+    <nav id="choose" aria-label="Filter investigations" hidden>
+      <button value="all" aria-pressed="true">Show all</button>
+      <button value="1">Underperformance</button><button value="2">Meter check</button>
+      <button value="3">Pending</button><small id="shown" aria-live="polite"></small>
+    </nav>
     <div class="cards">{content}</div>
     <footer>Simulated generation and weather fixtures · No equipment control · {escape(result.get("version", "")[:12])}</footer>
-    </main></html>"""
+    </main><script type="module">{script}</script></html>"""

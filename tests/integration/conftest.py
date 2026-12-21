@@ -1,14 +1,15 @@
 import os
 import subprocess
 from pathlib import Path
+from shutil import copyfile
 
 import pytest
 
 
-@pytest.fixture
-def dbt_hour(tmp_path):
-    """Fresh, function-local warehouse with real dbt views and disposable synthetic rows."""
-    import duckdb
+@pytest.fixture(scope="session")
+def built_hour(tmp_path_factory):
+    """Build a closed warehouse template with real dbt views and synthetic rows."""
+    tmp_path = tmp_path_factory.mktemp("dbt-template")
 
     from analytics.fixture import prepare
 
@@ -27,6 +28,15 @@ def dbt_hour(tmp_path):
         ),
         check=True,
     )
+    return path
+
+
+@pytest.fixture
+def dbt_hour(tmp_path, built_hour):
+    """Use a private copy so fixtures never share a mutable database."""
+    import duckdb
+
+    path = copyfile(built_hour, tmp_path / "case.duckdb")
     with duckdb.connect(str(path)) as db:
         db.execute("set TimeZone='UTC'")
         yield db

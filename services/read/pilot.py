@@ -1,0 +1,238 @@
+"""Authorized decisions for the bounded synthetic warehouse.
+
+Only the trusted writer calls refresh after a committed input change. The pilot
+holds a private, read-only snapshot for every decision until the next refresh.
+"""
+
+from collections import defaultdict
+from copy import deepcopy
+from datetime import timedelta
+from decimal import Decimal
+from threading import RLock
+
+import duckdb
+
+from services.calendar import MADRID, STEP, utc
+from services.config.sites import SITES
+from services.read.maintenance import Schedule
+from services.read.overview import overview
+from services.read.query import Reader
+from services.read.requests import Admission
+from services.read.solar import ranked
+from services.read.versions import version
+from services.read.warehouse import explain, local, records, to_slot
+from services.summary.deadlines import midnight, weather_expiry
+from services.summary.publish import Cache
+
+
+def energy(db, sites, filters, now):
+    """Use UTC hour keys, including both repeated Madrid hours."""
+    today = now.astimezone(MADRID).date()
+    first = filters.get("from_day", today)
+    last = filters.get("to_day", first)
+    grain = filters.get("grain", "day")
+    key = "date_trunc('hour',slot_start)" if grain == "hour" else "local_day"
+    rows = db.execute(
+        f"""select {key},sum(power_mw),sum(reported),count(*)
+          from fct_slots where site in (select unnest(?)) and local_day between ? and ?
+          and slot_end<=? group by 1 order by 1""",
+        [list(sites), first, last, now.replace(tzinfo=None)],
+    ).fetchall()
+    return [
+        {
+            "start": local(period) if grain == "hour" else period,
+            "grain": grain,
+            "energy_mwh": mw / 12 if mw is not None else None,
+            "reported": n,
+            "expected": count,
+            "coverage_percent": Decimal(n * 100) / count,
+            "missing": count - n,
+        }
+        for period, mw, n, count in rows
+    ]
+
+
+class Pilot:
+    def __init__(self, db, grants, audit, *, admission=None, plan=None, notices=None):
+        self.db = db
+        self.clock = grants.clock
+        self.lock = RLock()
+        self.plan = plan or Schedule()
+        self.notices = notices
+        self.history = {}
+        self.snapshot = None
+        self.refresh()
+        self.reader = Reader(
+            grants,
+            self.select,
+            Cache(),
+            audit,
+            self.revision,
+            self.deadline,
+            admission=admission or Admission(),
+        )
+
+    def close(self):
+        with self.lock:
+            if self.snapshot is not None:
+                self.snapshot.close()
+                self.snapshot = None
+
+    def refresh(self, plan=None):
+        """Take one DB transaction, then swap complete inputs and schedule together."""
+        with self.lock:
+            schedule = self.plan if plan is None else plan
+            self.available = False
+            candidate = duckdb.connect(":memory:", config={"threads": 1})
+            try:
+                self.db.begin()
+                try:
+                    rows = records(self.db, list(SITES))
+                    grid = self.db.execute("select * from fct_slots order by site,slot_end")
+                    columns = ", ".join(f'"{c[0]}" {c[1]}' for c in grid.description)
+                    slots = grid.fetchall()
+                    self.db.commit()
+                except Exception:
+                    self.db.rollback()
+                    raise
+                candidate.execute("set TimeZone='UTC'")
+                candidate.execute(f"create table fct_slots ({columns})")
+                candidate.executemany(
+                    "insert into fct_slots values (" + ",".join("?" for _ in slots[0]) + ")", slots
+                )
+                by_site = defaultdict(list)
+                for row in slots:
+                    by_site[row[0]].append(row)
+                identities = {
+                    s: version(
+                        s, [by_site[s], rows.get(s), [w for w in schedule.records if w.site == s]]
+                    )
+                    for s in by_site
+                }
+                for s in by_site:
+                    if SITES[s]["tech"] == "solar" and len(rows.get(s, ())) != len(by_site[s]):
+                        raise ConnectionError("incomplete solar inputs")
+            except Exception:
+                candidate.close()
+                raise
+            self.close()
+            self.snapshot, self.rows, self.identities, self.plan = (
+                candidate,
+                rows,
+                identities,
+                schedule,
+            )
+            self.available = True
+
+    def revision(self, sites):
+        with self.lock:
+            if (
+                not self.available
+                or self.snapshot is None
+                or any(s not in self.identities for s in sites)
+            ):
+                raise ConnectionError("unverified warehouse snapshot")
+            notice = ()
+            if self.notices:
+                notice = self.notices.version(sites)
+                if self.notices.blocked(sites):
+                    raise ConnectionError("integrity review pending")
+            return version(notice, [(s, self.identities[s]) for s in sites])
+
+    def deadline(self, sites):
+        with self.lock:
+            now = utc(self.clock())
+            slot = now.replace(minute=now.minute // 5 * 5, second=0, microsecond=0)
+            deadlines = [slot + STEP, midnight(now), self.plan.deadline(sites, now)]
+            for site in sites:
+                for x in reversed(self.rows.get(site, ())):
+                    if local(x["slot_end"]) <= now:
+                        if x["measured"]:
+                            deadlines.append(weather_expiry(local(x["measured"])))
+                        if x["exclusion"] == "awaiting":
+                            deadlines.append(utc(local(x["slot_end"])) + timedelta(minutes=2))
+                        break
+            return min(t for t in deadlines if t and t > now)
+
+    def select(self, action, scope, filters=None):
+        with self.lock:
+            self.revision(scope)
+            filters = filters or {}
+            sites = tuple(
+                s
+                for s in scope
+                if "technology" not in filters or SITES[s]["tech"] == filters["technology"]
+            )
+            if not sites:
+                raise PermissionError
+            now = utc(self.clock())
+            end = filters.get("end", now)
+            if end > now:
+                raise ValueError("future measurement")
+            if action == "generation_energy":
+                return energy(self.snapshot, sites, filters, now)
+            if action == "generation_overview":
+                target = end.replace(minute=end.minute // 5 * 5, second=0, microsecond=0)
+                return overview(self.snapshot, sites, target=target)
+            if action != "solar_investigations":
+                raise PermissionError
+            if "evidence" in filters:
+                row = self.history.get((sites[0], filters["evidence"]))
+                if row is None or "end" in filters:
+                    raise PermissionError
+                return [deepcopy(row) | {"historical": True}]
+            return self.investigations(sites, end)
+
+    def investigations(self, sites, now):
+        inputs = {}
+        results = {}
+        for site in sites:
+            rows = [x for x in self.rows[site] if local(x["slot_end"]) <= now]
+            if not rows:
+                raise ConnectionError("no verified interval")
+            inputs[site] = rows
+            slots = [to_slot(x) for x in rows]
+            timers = []
+            # Repeated use of the same sample does not extend its lifetime.
+            for i, x in enumerate(rows):
+                if not x["measured"]:
+                    continue
+                expires = weather_expiry(local(x["measured"]))
+                until = utc(slots[i + 1].assessed_at) if i + 1 < len(rows) else now
+                if utc(slots[i].assessed_at) < expires <= min(until, now):
+                    timers.append((expires, ("outdated",)))
+            results[site] = self.plan.evaluate(site, slots, now, interruptions=timers)
+
+        items = ranked(results)
+        if len(sites) == 1 and not items:
+            items = [{"site": sites[0], "group": None, "warnings": []}]
+        for item in items:
+            site = item["site"]
+            rows = inputs[site]
+            explain(item, rows)
+            c = item["calculation"]
+            active = any(w.start <= now < w.end for w in self.plan.current((site,), now))
+            overlaps = self.plan.overlaps(site, c["slot_end"], now)
+            if active or overlaps:
+                c.update(
+                    maintenance_active=active, exclusion="maintenance", shortfall_fraction=None
+                )
+            if c["observed_at"] and weather_expiry(c["observed_at"]) <= now:
+                c.update(exclusion="outdated", shortfall_fraction=None)
+            item["history"] = results[site].history
+            item["interval_status"] = overview(self.snapshot, [site], target=c["slot_end"])[
+                "sites"
+            ][0]
+            for w in item["warnings"]:
+                if w["pending_since"]:
+                    w["pending_minutes"] = int(
+                        (now - utc(w["pending_since"])).total_seconds() // 60
+                    )
+                if w["type"] == "frozen":
+                    w["sensor_confidence"] = w["confidence"]
+                if w["reasons"] and w["type"] == "shortfall":
+                    w["shortfall"] = None
+            ref = version(site, item)
+            c["evidence"] = ref
+            self.history[site, ref] = deepcopy(item)
+        return items

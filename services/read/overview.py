@@ -43,12 +43,14 @@ def _unreported(evidence, site, landed, assessed, end, processing, absence):
     return "Unavailable" if absence else "Delayed"
 
 
-def overview(db, sites, evidence=None):
+def overview(db, sites, evidence=None, *, target=None):
     """The trusted caller supplies the authorized population and target slot."""
     sites = sorted(set(sites))
     if not sites or not set(sites) <= SITES.keys():
         raise PermissionError
-    if evidence is None:
+    if target is not None and evidence is None:
+        end = utc(target).replace(tzinfo=None)
+    elif evidence is None:
         end = db.execute(
             "select max(slot_end) from fct_slots where site in (select unnest(?))", [sites]
         ).fetchone()[0]

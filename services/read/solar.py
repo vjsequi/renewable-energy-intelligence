@@ -73,6 +73,8 @@ def assess(slots, rules=Rules(), *, interruptions=()):
         run.clear()
         for w in current.values():
             transition(w, "pending", at)
+            if w["type"] == "shortfall":
+                w["shortfall"] = None
             w.update(
                 progress=0,
                 reasons=reasons,
@@ -102,7 +104,8 @@ def assess(slots, rules=Rules(), *, interruptions=()):
     timer = next(pending, None)
     for s in slots:
         at = utc(s.end)
-        while timer and timer[0] <= at:
+        # An interval ending at maintenance start precedes that interruption.
+        while timer and (timer[0] < at or (timer[0] == at and "maintenance" not in timer[1])):
             pause(*timer)
             timer = next(pending, None)
         if previous is not None:

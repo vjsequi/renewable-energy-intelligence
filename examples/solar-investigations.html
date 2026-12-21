@@ -1,0 +1,129 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-/RGZvDsxEQj/qQOwrdFDyGIj2Gs9oc6QbnrQeW93DYo='; script-src 'sha256-jXraEwH+K38fiTV/i42kADb6Ir00FQKKeBOT863SebI='; connect-src 'none'; base-uri 'none'; form-action 'none'">
+    <title>Solar investigations · Simulation</title><style>* { box-sizing: border-box }
+body { margin: 0; background: #f3f5ef; color: #173a33; font: 16px/1.5 system-ui, sans-serif; font-variant-numeric: tabular-nums }
+main { width: min(1120px,92%); margin: 0 auto; padding: 32px 0 }
+.top, header, dl div { display: flex; justify-content: space-between; gap: 12px; align-items: center; flex-wrap: wrap }
+.top { border-bottom: 1px solid #b2c5bd; padding-bottom: 18px; font-weight: 650 }
+.top span, header span, footer, p, dt { color: #465e58; font-size: .9rem }
+h1 { margin: 36px 0 0; font-size: clamp(2rem,4vw,3rem); letter-spacing: -.04em }
+p { margin: 4px 0 }
+.metrics, .cards { display: grid; gap: 18px; margin: 24px 0 }
+.metrics { grid-template-columns: repeat(4,1fr); background: #113f38; color: #def1e4; border-radius: 12px; padding: 24px }
+strong { display: block; font-size: 1.7rem; color: white; margin-top: 6px }
+.cards { grid-template-columns: repeat(auto-fit,minmax(min(360px,100%),1fr)); align-items: start }
+article { background: white; border: 1px solid #d5dfd9; padding: 24px; border-radius: 12px }
+h2,h3 { margin: 0 0 6px }
+section,details { border-top: 1px solid #e0e6e2; margin-top: 18px; padding-top: 18px }
+.state { display: inline-block; font-size: .78rem; font-weight: 650; color: #813910; background: #ffecd2; border-radius: 4px; padding: 2px 8px; margin-bottom: 8px }
+summary { cursor: pointer; color: #125c50; font-weight: 600 }
+summary:focus-visible { outline: 3px solid #1464c1; outline-offset: 3px }
+dl div { padding: 6px 0; border-bottom: 1px solid #e5ebe7 }
+dd { margin: 0; font-weight: 550 }
+@media (max-width:760px) { .metrics { grid-template-columns: repeat(2,1fr) } strong { font-size: 1.28rem } }
+.coverage { padding: 14px 18px; border: 1px solid #c9d6d1; background: #fff; border-radius: 12px; margin: 0 }
+.coverage ul { list-style: none; padding: 0; margin-bottom: 0 }
+.coverage li { display: grid; grid-template-columns: 3.2em 1fr auto; gap: 4px 12px; padding: 10px 0; border-top: 1px solid #e0e6e2 }
+.coverage small { grid-column: 2 / -1; color: #813910 }
+
+.cards { grid-template-columns: repeat(auto-fit,minmax(min(330px,100%),1fr)) }
+article { border-top: 5px solid #23836b; overflow-wrap: anywhere }
+article[data-group="1"] { border-top-color: #b6501d }
+article[data-group="2"] { border-top-color: #c78821 }
+article[data-group="3"] { border-top-color: #667d83 }
+article[data-group="3"] .state { background: #e4edea; color: #335750 }
+.reading { font-size: 1.4rem; font-weight: 650; color: #113f38; margin-top: 12px }
+.reading small { font-size: .9rem; font-weight: normal }
+dd { max-width: 100% }
+@media (max-width: 440px) { article {padding: 17px} .metrics {padding: 16px; gap: 18px 10px} }
+
+nav:not([hidden]) { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:24px }
+nav small { margin-left:auto }
+button { border:1px solid #aebfb7; color:#21473e; border-radius:6px; background:white; padding:10px 14px; cursor:pointer; font:inherit; font-size:.92rem }
+button[aria-pressed=true] { color:white; background:#126451; border-color:#126451 }
+button:focus-visible { outline:3px solid #1464c1; outline-offset:2px }
+@media (max-width: 600px) { nav small { margin:4px 0 0; width:100% } }
+</style>
+    <main><div class="top">REI / Portfolio operations <span>Simulation · Offline snapshot</span></div>
+    <h1>Solar investigations</h1>
+    <p>Assigned sites · S01, S02, S03 · Europe/Madrid · 11:00 +0100</p>
+    <div class="metrics"><div>Reported power<strong>17.6 MW</strong></div>
+    <div>Sites reporting<strong>3 / 3</strong></div>
+    <div>Energy in fixture<strong>17.8 MWh</strong></div>
+    <div>Plants to review<strong>3</strong></div></div>
+    <details class="coverage">
+    <summary>Site coverage · Complete</summary>
+    <ul><li><b>S01</b><span>Reported</span><b>2.4 MW</b></li><li><b>S02</b><span>Reported</span><b>12 MW</b></li><li><b>S03</b><span>Reported</span><b>3.2 MW</b></li></ul></details>
+    <nav id="choose" aria-label="Filter investigations" hidden>
+      <button value="all" aria-pressed="true">Show all</button>
+      <button value="1">Underperformance</button><button value="2">Meter check</button>
+      <button value="3">Pending</button><small id="shown" aria-live="polite"></small>
+    </nav>
+    <div class="cards"><article data-group="1"><header><h2>S01</h2>
+      <span>1 · Underperformance</span></header>
+      <p class="reading">2.4 MW <small>of 5.1 MW expected</small></p>
+      <p>52.941% below expected · Reported</p><section><span class="state">Active</span>
+    <h3>Solar underperformance</h3><div>52.941% below expected</div><p>Duration 30 min</p>
+    <p>Recovery 0 of 2 · shortfall below 10%</p>
+    <p>Reassess on the next eligible reading · 11:05 +0100</p></section><section><span class="state">Active</span>
+    <h3>Suspected frozen sensor</h3><div>2.4 MW · standard confidence<p>Radiation range 200 W/m² · Latest eligible reading 2.4 MW</p></div><p>Duration 30 min</p>
+    <p>Recovery 0 of 1 · different from 2.4 MW</p>
+    <p>Reassess on the next eligible reading · 11:05 +0100</p></section>
+      <details><summary>How was this calculated?</summary>
+      <p>Expected power = rated MW × radiation / 1,000 × factor, capped at rated power.</p>
+      <dl><div><dt>Measurement end</dt><dd>11:00 +0100</dd></div><div><dt>Assessed</dt><dd>11:00 +0100</dd></div><div><dt>Station</dt><dd>Xinzo · 19027</dd></div><div><dt>Source</dt><dd>MeteoGalicia</dd></div><div><dt>Observed</dt><dd>11:00 +0100</dd></div><div><dt>Daylight</dt><dd>Yes</dd></div><div><dt>Exact expected MW</dt><dd>5.1</dd></div><div><dt>Shortfall before display rounding</dt><dd>52.94117647058823529411764706%</dd></div><div><dt>Radiation</dt><dd>600 W/m²</dd></div><div><dt>Rated power</dt><dd>10 MW</dd></div><div><dt>Performance factor</dt><dd>0.85</dd></div><div><dt>Uncapped estimate</dt><dd>5.1 MW</dd></div><div><dt>Expected power</dt><dd>5.1 MW</dd></div><div><dt>Reported power</dt><dd>2.4 MW</dd></div><div><dt>Detector floor</dt><dd>1 MW</dd></div><div><dt>Rule</dt><dd>v1</dd></div></dl><p>Evidence 717282614954</p></details></article><article data-group="2"><header><h2>S02</h2>
+      <span>2 · Meter check</span></header>
+      <p class="reading">12 MW <small>of 6.12 MW expected</small></p>
+      <p>96.078% above expected · Reported</p><section><span class="state">Active</span>
+    <h3>Suspected frozen sensor</h3><div>12 MW · lower confidence<p>Radiation range 200 W/m² · Latest eligible reading 12 MW</p><p>The plant may have reached its output limit.</p></div><p>Duration 30 min</p>
+    <p>Recovery 0 of 1 · different from 12 MW</p>
+    <p>Reassess on the next eligible reading · 11:05 +0100</p></section>
+      <details><summary>How was this calculated?</summary>
+      <p>Expected power = rated MW × radiation / 1,000 × factor, capped at rated power.</p>
+      <dl><div><dt>Measurement end</dt><dd>11:00 +0100</dd></div><div><dt>Assessed</dt><dd>11:00 +0100</dd></div><div><dt>Station</dt><dd>Ourense-Estacións · 10155</dd></div><div><dt>Source</dt><dd>MeteoGalicia</dd></div><div><dt>Observed</dt><dd>11:00 +0100</dd></div><div><dt>Daylight</dt><dd>Yes</dd></div><div><dt>Exact expected MW</dt><dd>6.12</dd></div><div><dt>Shortfall before display rounding</dt><dd>-96.07843137254901960784313725%</dd></div><div><dt>Radiation</dt><dd>600 W/m²</dd></div><div><dt>Rated power</dt><dd>12 MW</dd></div><div><dt>Performance factor</dt><dd>0.85</dd></div><div><dt>Uncapped estimate</dt><dd>6.12 MW</dd></div><div><dt>Expected power</dt><dd>6.12 MW</dd></div><div><dt>Reported power</dt><dd>12 MW</dd></div><div><dt>Detector floor</dt><dd>1.2 MW</dd></div><div><dt>Rule</dt><dd>v1</dd></div></dl><p>Evidence cedfda50ee72</p></details></article><article data-group="3"><header><h2>S03</h2>
+      <span>3 · Pending</span></header>
+      <p class="reading">3.2 MW <small>· Assessment paused</small></p>
+      <p>Maintenance · Reported</p><section><span class="state">Pending reassessment</span>
+    <h3>Solar underperformance</h3><div>Historical · 41.176% below expected at 10:50 +0100</div><p>Duration 20 min</p>
+    <p>Maintenance · Pending since 10:52 +0100 (8 min)</p><p>Last valid assessment 10:50 +0100</p><p>Recovery 0 of 2 · shortfall below 10%</p>
+    <p>Automatically reassess on the first eligible report after maintenance · 11:20 +0100</p></section>
+      <details><summary>How was this calculated?</summary>
+      <p>Expected power = rated MW × radiation / 1,000 × factor, capped at rated power.</p>
+      <dl><div><dt>Measurement end</dt><dd>11:00 +0100</dd></div><div><dt>Assessed</dt><dd>11:00 +0100</dd></div><div><dt>Station</dt><dd>Bóveda · 10099</dd></div><div><dt>Source</dt><dd>MeteoGalicia</dd></div><div><dt>Observed</dt><dd>11:00 +0100</dd></div><div><dt>Daylight</dt><dd>Yes</dd></div><div><dt>Exact expected MW</dt><dd>5.44</dd></div><div><dt>Shortfall before display rounding</dt><dd>—</dd></div><div><dt>Radiation</dt><dd>800 W/m²</dd></div><div><dt>Rated power</dt><dd>8 MW</dd></div><div><dt>Performance factor</dt><dd>0.85</dd></div><div><dt>Uncapped estimate</dt><dd>5.44 MW</dd></div><div><dt>Expected power</dt><dd>5.44 MW</dd></div><div><dt>Reported power</dt><dd>3.2 MW</dd></div><div><dt>Detector floor</dt><dd>0.8 MW</dd></div><div><dt>Rule</dt><dd>v1</dd></div></dl><p>Evidence 88d9357eda69</p></details></article></div>
+    <footer>Simulated generation and weather fixtures · No equipment control · df074b96c51d</footer>
+    </main><script type="module">// The service has already applied authorization and ordering. These controls
+// narrow the displayed set without adding a site or changing the totals.
+export function groupLabel(group) {
+  return ["Clear","Underperformance","Meter check","Pending"][group] ?? "Unknown";
+}
+
+export function visible(selected, group) {
+  return selected === "all" || selected === String(group);
+}
+
+export function mount(root) {
+  const panel = root.querySelector("#choose");
+  const cards = [...root.querySelectorAll("article")];
+  const status = root.querySelector("#shown");
+  const buttons = [...panel.querySelectorAll("button")];
+  const apply = selected => {
+    let count = 0;
+    for (const card of cards) {
+      card.hidden = !visible(selected, card.dataset.group);
+      if (!card.hidden) count++;
+    }
+    for (const button of buttons) {
+      button.setAttribute("aria-pressed", String(selected === button.value));
+    }
+    status.textContent = count+" of "+cards.length+" sites shown";
+  };
+  for (const button of buttons) {
+    if (button.value !== "all") button.textContent = groupLabel(Number(button.value));
+    button.onclick = () => apply(button.value);
+  }
+  apply("all");
+  panel.hidden = false;
+}
+
+mount(document);</script></html>

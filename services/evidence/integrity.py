@@ -8,6 +8,7 @@ class Notices:
         self.lock = RLock()
         self._current = {}
         self._history = []
+        self._state = {}
 
     def set(self, source, state, reference, previous=None):
         with self.lock:
@@ -31,8 +32,13 @@ class Notices:
             self.audit(event.copy())
             self._history.append(event)
             self._current[source] = revision
+            self._state[source] = state
             return revision
 
     def version(self, sources):
         with self.lock:
             return tuple(sorted(self._current[s] for s in sources if s in self._current))
+
+    def blocked(self, sources):
+        with self.lock:
+            return any(self._state.get(s) in {"disputed", "confirmed"} for s in sources)

@@ -62,3 +62,15 @@ def test_st03_admin_review(start, clock, evidence):
             change(g, **(args | bad))
     change(g, **args)
     assert g.version == 1
+
+
+def test_disposition_changes_blocked_sites(evidence):
+    from services.evidence.integrity import Notices
+
+    n = Notices(evidence.append)
+    original = n.set("S01", "disputed", "opened")
+    assert n.blocked(["S01"]) and not n.blocked(["S02"])
+    confirmed = n.set("S01", "confirmed", "evidence", original)
+    assert n.blocked(["S01"])
+    n.set("S01", "cleared", "review", confirmed)
+    assert not n.blocked(["S01"])

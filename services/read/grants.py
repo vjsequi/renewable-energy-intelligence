@@ -12,10 +12,12 @@ class Session:
     subject: str
     mfa: bool
     expires: datetime
+    environment: str = "test"
 
 
 class Grants:
-    def __init__(self, clock):
+    def __init__(self, clock, environment="test"):
+        self.environment = environment
         self.clock = clock
         self.available = True
         self.version = 0
@@ -34,6 +36,7 @@ class Grants:
             if (
                 not isinstance(user, Session)
                 or not user.subject
+                or user.environment != self.environment
                 or user.mfa is not True
                 or self.clock() >= user.expires
             ):

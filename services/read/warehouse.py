@@ -25,7 +25,10 @@ def records(db, sites):
     grouped = {}
     for row in cursor.fetchall():
         x = dict(zip(names, row, strict=True))
-        grouped.setdefault(x["site"], []).append(x)
+        previous = grouped.setdefault(x["site"], [])
+        if previous and previous[-1]["slot_end"] == x["slot_end"]:
+            raise ConnectionError("ambiguous sample or assignment")
+        previous.append(x)
     return grouped
 
 
@@ -63,35 +66,39 @@ def portfolio(conn, sites):
     grouped = records(conn, sites)
     items = ranked({site: evaluate(rows) for site, rows in grouped.items()})
     for item in items:
-        site = item["site"]
-        rows = grouped[site]
-        x = rows[-1]
-        s = to_slot(x)
-        station = STATIONS.get(x["station"], {})
-        item["calculation"] = {
-            "slot_end": s.end,
-            "assessed_at": s.assessed_at,
-            "station": {k: station.get(k) for k in ("name", "provider", "external_id")},
-            "observed_at": local(x["measured"]),
-            "radiation_w_m2": s.radiation,
-            "rating_mw": s.rating,
-            "factor": x["factor"],
-            "minimum_mw": x["minimum_mw"],
-            "daylight": x["sun_elevation"] > 0 if x["sun_elevation"] is not None else None,
-            "uncapped_mw": x["uncapped_mw"],
-            "expected_mw": s.expected,
-            "actual_mw": s.actual,
-            "shortfall_fraction": None if s.reasons else (s.expected - s.actual) / s.expected,
-            "rule_version": s.version,
-            "evidence": version(site, rows),
-            "exclusion": x["exclusion"],
-        }
-        item["integrity_notices"] = (
-            [{"reason": "radiation_change", "delta": x["delta_w_m2"]}] if x["suspicious"] else []
-        )
-        for warning in item["warnings"]:
-            warning["case_id"] = site + "/" + warning["case_id"]
+        explain(item, grouped[item["site"]])
     return items
+
+
+def explain(item, rows):
+    site = item["site"]
+    x = rows[-1]
+    s = to_slot(x)
+    station = STATIONS.get(x["station"], {})
+    item["calculation"] = {
+        "slot_end": s.end,
+        "assessed_at": s.assessed_at,
+        "station": {k: station.get(k) for k in ("name", "provider", "external_id")},
+        "observed_at": local(x["measured"]),
+        "radiation_w_m2": s.radiation,
+        "rating_mw": s.rating,
+        "factor": x["factor"],
+        "minimum_mw": x["minimum_mw"],
+        "daylight": x["sun_elevation"] > 0 if x["sun_elevation"] is not None else None,
+        "uncapped_mw": x["uncapped_mw"],
+        "expected_mw": s.expected,
+        "actual_mw": s.actual,
+        "shortfall_fraction": None if s.reasons else (s.expected - s.actual) / s.expected,
+        "rule_version": s.version,
+        "evidence": version(site, rows),
+        "exclusion": x["exclusion"],
+    }
+    item["integrity_notices"] = (
+        [{"reason": "radiation_change", "delta": x["delta_w_m2"]}] if x["suspicious"] else []
+    )
+    for warning in item["warnings"]:
+        warning["case_id"] = site + "/" + warning["case_id"]
+    return item
 
 
 def select(conn, action, sites):
