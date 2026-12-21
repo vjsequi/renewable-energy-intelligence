@@ -116,3 +116,45 @@ The final run passed 85 Python tests and five JavaScript tests with Python 3.12.
 Separate headless Chromium checks loaded the portable HTML into an offline page at 360, 390 and 1,280 CSS pixels. Controls, automatic progression, recovery, disconnect, keyboard focus and horizontal fit passed with zero network requests. Loopback HTTP checks observed repeated requests, a pause on disconnect and immediate resumption. Responses disabled storage. The service rejected a different host, foreign origin and site query.
 
 The [scheduler](../../../services/summary/deadlines.py) groups events within five seconds or by an earlier deadline. Its test covers both Madrid daylight-saving transitions. The [browser](../../../clients/dashboard/refresh.js) staggers active checks within 15 seconds and shortens the interval at earlier deadlines. Hidden tabs pause polling. The service uses one synthetic operator with an in-process cache for comparison. The six-site pilot retains direct reads. Shared storage, authenticated delegation, protected evidence, distributed retries, maintenance and assignment changes, all-channel comparisons and a 500-user load test remain open. No live credentials, cloud services, deployment, independent assurance or new risk acceptance were involved.
+
+## Multi-site solar development
+
+**21 December 2026 · [First Stage 5 scope](../stage-4.md)** · Implementation by Codex. Project owner vjsequi reviews this work. The independent assurance reviewer remains unassigned.
+
+[Scoped investigations 40f6ede](https://github.com/vjsequi/renewable-energy-intelligence/commit/40f6ede4fe4e6ac759b1b39f7734b65a992d84e7) · [Control releases ae05c1c](https://github.com/vjsequi/renewable-energy-intelligence/commit/ae05c1ceea4ea188680b751ac57e4e6fd1d2ad6f) · [Source and rejection handling e11a2af](https://github.com/vjsequi/renewable-energy-intelligence/commit/e11a2afa2306214245049041938ef51463a3e3cc) · [History and deadlines 42b9e1c](https://github.com/vjsequi/renewable-energy-intelligence/commit/42b9e1c3b885e99f403b73f467a3286a3d2d0383) · [Regression fixtures 086d16f](https://github.com/vjsequi/renewable-energy-intelligence/commit/086d16ffedb6de35c5aa1ff015dfbc5e6592263c)
+
+### Reproduction
+
+Follow the [local setup and two dashboard examples](../../../README.md#compare-the-three-solar-sites). At the final test revision, 163 Python tests, six JavaScript tests and eight mock Terraform runs passed. The frozen lock, offline package checks, Ruff lint and formatting, JavaScript syntax, Terraform formatting, validation and TFLint passed. The inventory command enumerated 119 locked dependencies. See [the two scoped SQL branches](../../../ops/compatibility.md#coverage-and-scoped-energy).
+
+```bash
+uv run --offline --frozen --group analytics pytest -q
+node --test tests/dashboard/*.mjs
+uv run --offline --frozen --group analytics python -m ops.verify_release
+```
+
+Use the [Terraform test procedure](../../../terraform/README.md) with the locked provider and no backend. Offline Chromium tests exercised both HTML examples at 360, 390 and 1280 pixels without network requests. Checks included keyboard disclosure, all three investigation filters, a disconnect and a reconnect. A separate loopback exercise denied the third site to the operator and rejected a foreign origin and host.
+
+### Results from isolated fixtures
+
+| Scenarios | What changed and how it was checked |
+| --- | --- |
+| C01–C09, C27, C31–C35, C68 | [Simulated transport](../../../tests/contract/test_simulation.py) applies delay, loss and retries after generation. Overlapping outages covering 120 seconds remove exactly two minutes. [Warehouse tests](../../../tests/integration/test_source_parts.py) restore 42.5 MW to 47.5 MW without replacing the newer reading. A missing slot at 12 MW yields 11 MWh with 91.67% coverage. In the [spring clock change trial](../../../tests/integration/test_metrics.py), a late 12 MW closing slot changes 420 to 421 MWh and restores 1,656 of 1,656 readings on the original date. An empty hour has no numeric energy. Incomplete or conflicting forecast parts stay ineligible. |
+| C36–C42, C49–C56, C63–C67 | [Detector comparisons](../../../tests/integration/test_anomalies.py) use direct and cached reads, chat and MCP. Only 0 and 10 MW lower confidence on a 10 MW site. A dip to 0.99992 MW expected, night or one second of maintenance interrupts both recoveries. A strict 8% threshold excludes equality. [Corrected history](../../../tests/integration/test_history.py) retains the original warning and links withdrawal and restoration. |
+| C57–C62, C81 | [Three-site tests](../../../tests/integration/test_investigations.py) check order before rounding and paging, visible sites, diagnostic flags, historical values and controls. The manager sees three groups. In the C58 recovery trial at 10:40 S01 moves to the meter group when its shortfall clears. At 10:45 it disappears from the investigation list and both resolutions remain in history. An S01/S02 operator cannot request S03 or reuse its evidence. |
+| C79–C80, C83 and ST-03, ST-05, ST-06, ST-07, ST-09 | [Scoped reads](../../../tests/contract/test_scoped_reads.py) check page integrity, delegation and admission. The [clock test](../../../tests/integration/test_overview.py) crosses grace without a warehouse update. The 13 MW two-site result drops to 6 MW after revocation. Failed authorization, revoked pages and expired source history do not produce unchanged responses. |
+| C84 and ST-01, ST-02, ST-04, ST-08, ST-10 | [Control checks](../../../tests/contract/test_controls.py) use test principals, protected journal roles, simulated rotation and a synthetic advisory. [Reviewed settings](../../../tests/integration/test_control_release.py) change the S01 factor from 0.85 to 0.80 at 10:30. The 10:35 benchmark changes from 6.8 to 6.4 MW. S02 stays at 8.16 MW. Rollback creates a new revision. [Source checks](../../../tests/contract/test_source_inputs.py) use registered fictional endpoints and fixture evidence only. |
+
+### Failures and retests
+
+- The initial factor override generated an ambiguous SQL column. Qualifying the effective factor restored the intended site calculation. Equal integral radiation limits now serialize consistently across seed and override types.
+- A meter-only change reset shortfall progress. A late assessment could also lose the first valid reading after weather expired. [Independent rule tests](../../../tests/unit/test_rule_versions.py) reproduce both cases and pass with selective resets and assessment-time expiry.
+- The history projection omitted confidence. The corrected writer records the sensor confidence, opening instant and rule version. The first test counted eight changes where it expected four. The extra four were genuine resolutions on a later 6 MW sample. The confidence test now ends with the sixth sample. Separate trials retain and verify recovery.
+- With no warehouse update, grace expiry left the display waiting. The trusted clock now changes the status to delayed at two minutes. Only proof of absence or settled rejection permits unavailable status.
+- A second grant changed the policy revision embedded in a dashboard fixture. The comparison now uses the same policy as the exported file. Separate tests exercise changed permissions and stale tokens.
+
+### Limits and review
+
+All inputs, identities and approvals used in tests are synthetic. The six-site pilot uses scoped direct reads. The in-process cache exercises the optional publication contract. No live Firestore, BigQuery, external weather or identity service was used. The clock-driven replay is finite. The three-site file is a static manager view and cannot enforce revocation after download.
+
+The bounded tests do not establish distributed consistency, complete delivery, production isolation, source rights, availability, scale or cost. Review original intake ordering, source qualification, key and identity rotation, retention, incident recovery and artifact provenance independently. Missing scan results and trusted candidate evidence still block promotion. The [task record](../tasks.md) distinguishes remaining work from completed local checks. This evidence grants no stage acceptance, access or release authority.

@@ -90,3 +90,5 @@ Use this mapping for the Stage 4 review of [product cases](../test-plan.md) and 
 | SEC-10 | C27, C33, C84 | T001, T002, T039, T042, T045 | Verify reviewed source, scan reports and digest, retain failures and retest |
 
 T040–T042 define failing checks before T043–T045 deliver the reviewed settings publisher, workload credential lifecycle and artifact verification. T037 covers the incident exercise. T039 references the resulting evidence for separate independent Stage 6 assurance. The [Stage 3 decision](decision.md) leaves that review open.
+
+[Multi-site developer evidence](stage-5.md#multi-site-solar-development) records scoped denials, evidence expiry, settings changes, transport retries and correction history. These isolated checks inform ST-01 through ST-10. Preserve the observed failures for independent retest. Full service, freeze and candidate verification remain open.

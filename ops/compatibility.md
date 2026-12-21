@@ -43,3 +43,18 @@ The initial lock has SHA-256 `10e4ef45e44e493b0be3a591e2be59a1211141d0c1a77485a1
 | [Google ruleset 0.41.0](https://github.com/terraform-linters/tflint-ruleset-google/releases/tag/v0.41.0) | `efb3910bbc9f0b90bebd76d475ca6cd2cf04a032f6cddc8fa7a334e5011da6d6` | Matched release checksum |
 
 Formatting, validation, lint and eight native Terraform test runs passed. The mock provider cannot verify deployed IAM, service compatibility, cost or runtime behavior. The lint checks and targeted plan inspection leave the independent T045 scans and signed artifact evidence open.
+
+## Coverage and scoped energy
+
+Using the same isolated DuckDB hour and environment as above, run these checks from the analytics directory. The BigQuery target parses the project offline. It has no warehouse execution evidence.
+
+```bash
+dbt build --target offline --no-partial-parse --quiet
+mf query --metrics energy_mwh,coverage_fraction --group-by slot__site --where "{{ Dimension('slot__site') }} = 'S01'" --explain
+mf query --metrics energy_mwh,coverage_fraction --group-by slot__site --where "{{ Dimension('slot__site') }} = 'S01'"
+dbt parse --target bq_parse --no-partial-parse --quiet
+```
+
+The [generation metrics](../analytics/semantic/generation.yml) returned **6 MWh** and a **coverage fraction of 1** for S01. Both SQL branches filtered to S01 before grouping. The [bounded service](../services/read/pilot.py) enforces site, date and grain restrictions before reading a snapshot. The SQL example uses a fixed synthetic site for verification. The MetricFlow CLI is a developer tool and does not apply the service grants.
+
+[Developer evidence](../specs/001-portfolio-operations/security/stage-5.md#multi-site-solar-development) includes missing readings, retries, corrections and security limits.

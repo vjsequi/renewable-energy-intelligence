@@ -4,6 +4,25 @@ Six fictional sites in mainland Spain support three decisions. Operators investi
 
 **[Stage 4 approved](specs/001-portfolio-operations/stage-4.md) · Stage 5 in progress** · [H3 approval](https://github.com/vjsequi/renewable-energy-intelligence/issues/5#issuecomment-7865844523)
 
+## Compare the three solar sites
+
+Download [solar-investigations.html](examples/solar-investigations.html) with **Download raw file** on GitHub and open it locally. This offline example uses a fixed simulated time of 11:00 in Madrid. Select a warning group or expand a calculation to see the readings behind it.
+
+| Site | What the manager sees |
+| --- | --- |
+| S01 | Investigate first. Actual output is 2.4 MW against 5.1 MW expected. The suspected frozen sensor has its own recovery rule. |
+| S02 | Six identical readings at the 12 MW limit. The sensor warning carries lower confidence because the site may simply be at capacity. |
+| S03 | Maintenance interrupted an existing warning. The first complete five-minute interval after the scheduled finish ends at 11:20. |
+
+The three sites report **17.6 MW** at 11:00 and **17.8 MWh** for the preceding hour. The operator fixture sees only S01 and S02. After the Python setup below, use a fresh path for the first command or run the second command and open [the operator view](http://127.0.0.1:8766/) locally. Stop the service with Ctrl+C.
+
+```bash
+uv run --offline --frozen --group analytics python -m simulator.portfolio --role manager --html /tmp/rei-solar-investigations.html
+uv run --offline --frozen --group analytics python -m simulator.portfolio --role operator --serve
+```
+
+The service uses a synthetic identity and a fixed fixture. The file contains all sites visible to the selected role. Filters only change what is displayed. Keep both examples private. See the [developer checks and limits](specs/001-portfolio-operations/security/stage-5.md#multi-site-solar-development).
+
 ## Watch the solar replay
 
 Download [solar-replay.html](examples/solar-replay.html) using **Download raw file** on GitHub and open it in a recent browser. The file contains only synthetic data for S01 and runs offline. At 60× the full replay takes 83 seconds. Use **Pause**, **Next** or **Jump to…** to inspect a moment. All times are in Madrid.
