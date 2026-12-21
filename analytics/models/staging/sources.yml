@@ -9,6 +9,7 @@ sources:
       - name: assignments
       - name: observations
       - name: transitions
+      - name: releases
 models:
   - name: fct_slots
     columns:

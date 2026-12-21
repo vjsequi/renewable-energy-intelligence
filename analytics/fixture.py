@@ -36,6 +36,12 @@ def prepare(path, *, scenario="hour"):
         )
         db.execute("""create table raw.observations(station varchar, measured timestamp, first_seen timestamp,
                       radiation decimal(16,6), quality varchar, sample_id varchar, revision integer)""")
+        db.execute("""create table raw.releases(site varchar, revision varchar primary key,
+          parent varchar, since timestamp, until_at timestamp, station varchar, factor decimal(9,6),
+          opening_readings integer,shortfall_recovery_readings integer,consecutive_readings integer,
+          meter_recovery_readings integer,min_expected_fraction decimal(12,9),opening_shortfall_fraction decimal(12,9),
+          recovery_shortfall_fraction decimal(12,9), min_radiation_range_w_m2 decimal(16,6),
+          alert_w_m2 decimal(16,6), unique(site,since))""")
         db.execute("""create table raw.transitions(site varchar, case_id varchar, detector varchar,
              effective_at timestamp, state varchar, revision varchar, evidence varchar)""")
         for code, row in STATIONS.items():

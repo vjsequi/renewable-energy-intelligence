@@ -25,6 +25,11 @@ def records(db, sites):
     grouped = {}
     for row in cursor.fetchall():
         x = dict(zip(names, row, strict=True))
+        # Seed thresholds are integral. Reviewed overrides support decimals.
+        # Keep equal thresholds identical in evidence and revision comparisons.
+        threshold = x["min_radiation_range_w_m2"]
+        if threshold is not None and threshold == int(threshold):
+            x["min_radiation_range_w_m2"] = int(threshold)
         previous = grouped.setdefault(x["site"], [])
         if previous and previous[-1]["slot_end"] == x["slot_end"]:
             raise ConnectionError("ambiguous sample or assignment")

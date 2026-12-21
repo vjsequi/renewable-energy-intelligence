@@ -2,8 +2,10 @@
 
 import re
 import tomllib
-from hashlib import file_digest
+from hashlib import file_digest, sha256
 from pathlib import Path
+
+from services.calendar import utc
 
 CHECKS = frozenset({"dependency", "source", "secrets", "infrastructure", "provenance"})
 
@@ -51,6 +53,70 @@ def verify(binary, lock, pin, record, reviewers):
         )
     except (OSError, KeyError, TypeError):
         return False
+
+
+def inventory_digest(lock):
+    entries = sorted(inventory(lock))
+    return sha256("".join(f"{n}=={v}\n" for n, v in entries).encode()).hexdigest()
+
+
+class Candidate:
+    """Evaluate an independently pinned replacement in isolation. No release rights."""
+
+    def __init__(self, binary, lock, pin, reviewers, owner):
+        self.binary, self.lock = binary, lock
+        self.pin = dict(pin)
+        self.reviewers = frozenset(reviewers)
+        self.owner = owner
+        self.events = []
+        self.since = None
+        self.compromised = False
+
+    def hold(self, reason, at, *, compromised=False):
+        now = utc(at)
+        self.since = min(self.since, now) if self.since else now
+        self.compromised |= compromised
+        self.events.append({"at": now, "outcome": "hold", "reason": reason})
+
+    def verify(
+        self, record, at, *, current_grants, settings_verified, evidence_available, owner=None
+    ):
+        now = utc(at)
+        elapsed = (now - self.since).total_seconds() if self.since else 0
+        allowed = (
+            elapsed >= 0
+            and current_grants is True
+            and settings_verified is True
+            and evidence_available is True
+        )
+        if self.compromised:
+            allowed = (
+                allowed
+                and bool(self.owner)
+                and owner == self.owner
+                and owner not in (self.pin.get("builder"), record.get("reviewer"))
+            )
+        try:
+            valid = bool(
+                allowed
+                and verify(self.binary, self.lock, self.pin, record, self.reviewers)
+                and inventory_digest(self.lock) == self.pin["inventory"]
+            )
+        except (ValueError, TypeError, OSError, KeyError):
+            valid = False
+        self.events.append(
+            {
+                "at": now,
+                "outcome": "verified" if valid else "denied",
+                "elapsed_seconds": elapsed,
+                "within_hour": 0 <= elapsed <= 3600,
+                "digest": self.pin.get("digest"),
+            }
+        )
+        if valid:
+            self.since = None
+            self.compromised = False
+        return valid
 
 
 if __name__ == "__main__":
