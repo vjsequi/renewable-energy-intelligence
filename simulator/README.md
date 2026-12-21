@@ -15,6 +15,14 @@ Open [the local dashboard](http://127.0.0.1:8767/) and wait for dbt and the firs
 
 Choose one fixed synthetic scope at launch with `--role portfolio` (all six, default), `manager` (all solar), `operator` (S01 and S02) or `planner` (W01). Technology buttons filter within this scope. Loopback uses the same test role for anyone who can reach the listener. Keep the exercise on a trusted local machine. Offline copies contain their full authorized history and retain it after a grant changes.
 
+### Map exercise
+
+The four [replay switches](../README.md#watch-one-day-across-spain) affect presentation only. The day runner adds a separate synthetic weather sample to each site record when it builds the display frames. Cloud percentages and wind vectors are illustrations for this exercise. They use the scenario clock and site profiles and are independent of the private generation archive. The detector still uses only eligible station radiation. A simulated cloud badge can be visible even when the station is outdated.
+
+- At 12:05, Alcázar de San Juan shows 83% simulated cloud cover. The frozen-meter warning opens at 12:10 and clears at 12:25. The two event markers appear as the clock reaches those readings.
+- Wind bearings are degrees clockwise from north **toward** the destination. The display caps the rotation rate at 12 m/s. The blades stop below 3 m/s, at or above 25 m/s and when speed is missing. They also stop when the replay pauses or ends, or when the device requests reduced motion. Rotation cannot be used to infer physical RPM.
+- Trend direction compares the latest five-minute power reading with the reading ending 15 minutes before it. The threshold is 1% of the site's rated MW in either direction. A flat arrow can include a smaller change. Hover or expand a site to see the delta in MW.
+
 ### What to inspect
 
 | Madrid time on 18 June 2026 | Evidence |

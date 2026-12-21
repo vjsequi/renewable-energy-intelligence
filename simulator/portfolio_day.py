@@ -72,6 +72,25 @@ def station_sample(site, end, angle):
     return round(scale * max(0, math.sin(math.radians(angle))), 2)
 
 
+def map_weather(site, end):
+    """Illustrative site weather only. Never read private drivers or write station evidence."""
+    local = (end - STEP).astimezone(MADRID)
+    hour = local.hour + local.minute / 60
+    phase = math.pi * hour / 12
+    if site in SOLAR:
+        offset = {"S01": 0.3, "S02": 1.7, "S03": 2.5}[site]
+        cover = 13 + 8 * math.sin(phase * 2 + offset) + 4 * math.cos(phase * 5 + offset)
+        if site == "S02" and local.hour == 12:
+            cover += 62
+        return {"cloud_pct": round(cover)}
+
+    # A separate, smooth wind profile follows the same regional daily cycle.
+    base, shift, bearing = {"W01": (6.5, 0, 115), "W02": (8.5, 2, 145), "W03": (10.5, 4, 275)}[site]
+    speed = base + 3 * math.sin(phase + math.pi * shift / 12) + 0.3 * math.cos(5 * phase + shift)
+    toward = bearing + 24 * math.sin(2 * phase + shift) + 9 * math.cos(3 * phase)
+    return {"wind_ms": round(speed, 1), "toward_deg": round(toward) % 360}
+
+
 def stage(db, end, batch):
     """Accept only a complete lab tick. The warehouse retains distinct retry receipts."""
     receipts = index_batch(batch)
@@ -132,7 +151,7 @@ def timeline(db, offset=0):
         for at, site, mw, total in power[i * len(SITES) : (i + 1) * len(SITES)]:
             if at != end.replace(tzinfo=None) or mw is None or site in sites:
                 raise ValueError("incomplete generation")
-            sample = {"mw": mw, "energy": total / 12}
+            sample = {"mw": mw, "energy": total / 12, "weather": map_weather(site, end)}
             if site in SOLAR:
                 slot = slots[site][i]
                 if utc(slot.end) != end:

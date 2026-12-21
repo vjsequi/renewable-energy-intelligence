@@ -144,7 +144,7 @@ export function mountDay(root, meta, reasons, lighting, portable) {
   const first = frames.findIndex(frame=>all.some(id=>frame.sites[id].warnings?.length));
   let ids = all, index = first>=0 ? first : Math.max(0,Math.min(119,frames.length-1));
   let playing = false, tracking = !portable, done = !!portable, timer;
-  let upcoming, events = [], historyKey, initialized = false;
+  let layers, upcoming, events = [], historyKey, initialized = false;
   const solar = () => ids.some(id => meta[id].tech==="solar");
   function paintStation(id) {
     const row = frames[index].sites[id], status = statusOf(row, reasons);
@@ -157,6 +157,9 @@ export function mountDay(root, meta, reasons, lighting, portable) {
     const {rating} = meta[id];
     panel.querySelector(".output-summary").textContent =
       outputText(row.mw,rating,outputBand(row.mw,rating))+" of rated power";
+    const context = panel.querySelector(".local-context");
+    context.textContent = layers.describe(id,index);
+    context.hidden = !context.textContent;
     panel.querySelector(".asof").textContent = stamp(frames[index])+" Madrid";
     if (row.warnings) {
       panel.querySelector(".observation").textContent = row.measured ?
@@ -187,12 +190,14 @@ export function mountDay(root, meta, reasons, lighting, portable) {
     const output = outputText(row.mw,meta[id].rating,band);
     const reading = band==="unknown" ? output : powerLabel(row.mw)+" / "+meta[id].rating+" MW · "+output;
     const state = statusOf(row,reasons);
+    layers.paint(pin,index,playing || tracking);
+    const context = layers.describe(id,index);
     pin.classList.toggle("alarm",!!row.warnings?.length);
     pin.querySelector(".pin-reading").textContent = reading;
-    pin.setAttribute("aria-label",[meta[id].name,id,meta[id].tech,reading,state,"View details"].join(", "));
+    pin.setAttribute("aria-label",[meta[id].name,id,meta[id].tech,reading,state,context,"View details"].join(", "));
     if (!tip.hidden && tip.querySelector("b").textContent.endsWith(" · "+id)) {
       tip.querySelector("span").textContent = reading;
-      tip.querySelector("small").textContent = state+" · "+pin.dataset.distance+" km from town centre";
+      tip.querySelector("small").textContent = [state,context,pin.dataset.distance+" km from town centre"].filter(Boolean).join(" · ");
       // Account for line wraps when a warning or level changes during playback.
       const y = pin.offsetTop, h = tip.offsetHeight;
       tip.style.top = (y >= h+32 ? y-h-26 : Math.min(y+26,map.clientHeight-h-6))+"px";
@@ -200,7 +205,8 @@ export function mountDay(root, meta, reasons, lighting, portable) {
   }
 
   function paintHistory() {
-    const passed = events.filter(e => e.index<=index);
+    const passed = markerTimes(events,index);
+    layers.markers(passed,ids);
     const key = ids.join()+"/"+passed.length;
     upcoming = events[passed.length] ?? events[0];
     jump.hidden = !solar() || !done;
@@ -301,6 +307,7 @@ export function mountDay(root, meta, reasons, lighting, portable) {
     find("notice").hidden = !!portable;
     find("dashboard").hidden = false;
     const filterMap = mountMap(map);
+    layers = mountLayers(root,map,pins,meta,frames,draw,browse);
     play.onclick = () => playing || tracking ? browse(index) : start();
     find("step").onclick = () => browse(index+1);
     find("speed").onchange = () => {if (playing) tick();};
@@ -309,7 +316,7 @@ export function mountDay(root, meta, reasons, lighting, portable) {
     follow.onclick = () => {
       browse(frames.length-1);
       tracking = !done;
-      controls();
+      draw();
     };
     for (const id of all) find("site-"+id).ontoggle = () => paintStation(id);
     for (const pin of pins) {
@@ -358,6 +365,7 @@ export function mountDay(root, meta, reasons, lighting, portable) {
       setTimeout(poll,1000);
     } catch {
       clearTimeout(timer);
+      layers?.stop();
       find("dashboard").hidden = true;
       find("notice").textContent = "Reports unavailable. Check the local sender session and reload.";
     }

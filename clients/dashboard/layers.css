@@ -1,0 +1,61 @@
+/* Weather moves with the authorised site markers. Only the blades rotate. */
+.rotor { transform-origin:12px 10px }
+.pins .weather-badge {
+  position:absolute; left:48px; display:flex; align-items:center; gap:4px;
+  padding:4px 7px; color:#224f65; background:#f7fcfffa;
+  border:1px solid #a2bfc9; border-radius:8px;
+  box-shadow:0 1px 3px #102e421c; white-space:nowrap; font-size:.75rem;
+}
+.pins .west .weather-badge { left:auto; right:48px }
+.weather-reading { font-weight:650 }
+.vane { transform-origin:10px 10px; color:#00759a }
+.weather-badge svg { flex:none }
+.map-list .weather-badge,.pins .weather-badge[hidden],.point .trend[hidden] { display:none }
+.point .trend {
+  display:grid; place-items:center; position:absolute; bottom:-6px; right:-6px;
+  background:#155c47; color:white; border:1.5px solid white; box-shadow:0 1px 3px #102e4240;
+  width:19px; height:19px; border-radius:50%; font:700 14px/1 system-ui;
+}
+.map-frame .point .trend svg { width:13px; height:13px }
+.trend[data-sense=up] svg { transform:rotate(-45deg) }
+.trend[data-sense=down] svg { transform:rotate(45deg) }
+.trend[data-sense=down] { background:#644686 }
+.trend[data-sense=steady] { background:#485f6d }
+.map-frame .marker.alarm .point::after { z-index:1 }
+.map-frame .map-popover { width:min(340px,calc(100% - 12px)) }
+.map-frame .map-popover small { line-height:1.45 }
+.layers { display:flex; flex-wrap:wrap; gap:4px 22px; align-items:center;
+  padding:2px 18px; border-top:1px solid #dfe8e3 }
+.layers label:not([hidden]) { display:flex; align-items:center; gap:7px; cursor:pointer;
+  font-size:.82rem; font-weight:600; color:#23493e; min-height:40px }
+.layers input { width:16px; height:16px; margin:0; accent-color:#126451; cursor:pointer }
+.layers label:has(input:disabled) { color:#536b63; cursor:default }
+#layer-note { margin:0; padding:0 18px 12px; font-size:.78rem; color:#4a645e }
+#event-track { height:30px; position:relative; margin:0 8px }
+#event-track::after { content:""; position:absolute; inset:50% 0 auto; height:1px; background:#d6e0db; pointer-events:none }
+#event-track button { z-index:1; position:absolute; transform:translateX(-50%); top:0; width:12px;
+  height:10px; padding:0; border:0; background:transparent; display:grid; place-items:center }
+#event-track [data-state=resolved] { top:20px }
+#event-track [data-state=pending] { top:10px }
+#event-track button::before,.event-key i { display:inline-block; content:""; width:8px; height:8px; box-sizing:border-box }
+#event-track [data-state=active]::before,.event-key .opened { transform:rotate(45deg); background:#b34216 }
+#event-track [data-state=pending]::before,.event-key .pending { border:2px solid #8e610d; background:white }
+#event-track [data-state=resolved]::before,.event-key .cleared { background:#127359; border-radius:50% }
+#event-track button:hover { outline:2px solid #173a33 }
+.event-key { display:flex; justify-content:center; gap:14px; font-size:.69rem; color:#405850; margin-top:3px }
+.event-key i { margin-right:4px }
+#event-track[hidden]~.event-key { display:none }
+.scrub { flex-basis:246px }
+@media (max-width:920px) { .scrub { flex-basis:100% } }
+@media (max-width:740px) {
+  .layers { padding:2px 12px; gap:3px 8px; justify-content:space-between }
+  .layers label:not([hidden]) { font-size:.76rem; gap:4px; min-height:42px }
+  .layers input { width:14px; height:14px }
+  #layer-note { padding:0 12px 10px; font-size:.73rem }
+  .pins .weather-badge { padding:4px 5px; gap:2px; font-size:.69rem }
+  .weather-badge svg { width:14px; height:14px }
+}
+@media (max-width:375px) {
+  .layers { display:grid; grid-template-columns:repeat(2,1fr); gap:0 12px }
+  .layers label:not([hidden]) { min-height:36px }
+}

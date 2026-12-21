@@ -173,3 +173,19 @@ def test_madrid_light_boundaries_use_the_replay_date():
         "22:20 +0200",
     ]
     assert light_times(date(2026, 12, 18))[0].utcoffset() == timedelta(hours=1)
+
+
+def test_display_weather_is_repeatable_and_isolated():
+    from simulator.portfolio_day import ENDS, map_weather
+
+    for site, cfg in SITES.items():
+        samples = [map_weather(site, end) for end in ENDS]
+        assert samples == [map_weather(site, end) for end in ENDS]
+        if cfg["tech"] == "wind":
+            assert all(set(w) == {"wind_ms", "toward_deg"} for w in samples)
+            assert all(0 <= w["toward_deg"] < 360 and w["wind_ms"] > 0 for w in samples)
+            assert len({w["wind_ms"] for w in samples}) > 24
+        else:
+            assert all(set(w) == {"cloud_pct"} and 0 <= w["cloud_pct"] <= 100 for w in samples)
+    assert map_weather("S02", ENDS[144])["cloud_pct"] > 60
+    assert map_weather("S02", ENDS[143])["cloud_pct"] < 40

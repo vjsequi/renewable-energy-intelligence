@@ -91,7 +91,11 @@ def icon(tech):
         stroke-linecap="round" stroke-linejoin="round">{paths}</svg>"""
 
 
-def site_map(names, overview, cards, show):
+def marker_point(tech):
+    return f'<span class="point">{icon(tech)}</span>'
+
+
+def site_map(names, overview, cards, show, *, point=marker_point):
     if not names:
         return ""
     groups = {r["site"]: r["group"] for r in cards}
@@ -122,7 +126,7 @@ def site_map(names, overview, cards, show):
         pins.append(f"""<a class="marker" data-group="{group}" href="#{dest}-{label}"
             {position(cfg["location"])} data-distance="{km:.1f}" data-tech="{escape(cfg["tech"])}"
             aria-label="{place} · {label}, {detail}, view site details">
-          <span class="point">{icon(cfg["tech"])}</span><span class="tag"><b>{place}</b><small>{label}</small></span>
+          {point(cfg["tech"])}<span class="tag"><b>{place}</b><small>{label}</small></span>
           <span class="pin-reading">{detail}</span></a>""")
 
     return f"""<div class="site-map" role="group" aria-label="Site locations in Spain">

@@ -12,6 +12,43 @@ from services.calendar import MADRID
 from services.config.sites import SITES
 
 
+def replay_point(tech):
+    if tech == "wind":
+        symbol = """<svg aria-hidden="true" data-icon="turbine" width="22" height="22"
+          viewBox="0 0 24 24" fill="currentColor">
+          <path d="M11.5 10 10.6 23H13.4L12.5 10Z"/>
+          <g class="rotor">
+            <path d="M11.6 10 10.6 5 12 0 13 5 12.4 10Z"/>
+            <path transform="rotate(120 12 10)" d="M11.6 10 10.6 5 12 0 13 5 12.4 10Z"/>
+            <path transform="rotate(240 12 10)" d="M11.6 10 10.6 5 12 0 13 5 12.4 10Z"/>
+            <circle cx="12" cy="10" r="1.7"/>
+          </g></svg>"""
+        weather = '<path class="vane" d="M10 1 17 18 10 14 3 18Z" fill="currentColor"/>'
+    else:
+        symbol = icon(tech)
+        weather = """<path d="M5 16a4 4 0 0 1-1-7.9A5.5 5.5 0 0 1 14.8 8a4 4 0 1 1 .2 8Z"
+                 stroke="currentColor" stroke-width="1.6" fill="#d9e7ef"/>"""
+    return f"""<span class="point">{symbol}<span class="trend" aria-hidden="true">
+        <svg viewBox="0 0 16 16" stroke="currentColor" fill="none" stroke-width="2.1"
+            stroke-linejoin="round" stroke-linecap="round"><path d="M2 8H14M9 3l5 5-5 5"/></svg>
+      </span></span>
+      <span class="weather-badge" aria-hidden="true">
+        <svg viewBox="0 0 20 20" width="16" height="16">{weather}</svg><span class="weather-reading"></span>
+      </span>"""
+
+
+def layer_controls(technologies):
+    controls = [("weather", "Weather"), ("trends", "Trends")]
+    if "wind" in technologies:
+        controls.append(("motion", "Turbines"))
+    if "solar" in technologies:
+        controls.append(("events", "Events"))
+    return "".join(
+        f'<label><input id="layer-{name}" type="checkbox" checked>{label}</label>'
+        for name, label in controls
+    )
+
+
 def panel(site, names):
     tech = SITES[site]["tech"]
     solar = tech == "solar"
@@ -31,6 +68,7 @@ def panel(site, names):
         <header><b>{tech.capitalize()} · {SITES[site]["rating_mw"]} MW rated</b>
           <span class="asof"></span></header>
         <p class="output-summary"></p>
+        <p class="local-context"></p>
         {evidence}
         <figure>
           <svg viewBox="0 0 576 100" preserveAspectRatio="none" aria-hidden="true">
@@ -74,12 +112,16 @@ def page(scope, frames, *, day):
         s: {"name": names[s], "tech": SITES[s]["tech"], "rating": SITES[s]["rating_mw"]}
         for s in scope
     }
-    mixed = len({v["tech"] for v in metadata.values()}) > 1
+    technologies = {v["tech"] for v in metadata.values()}
+    mixed = len(technologies) > 1
     cards = [{"site": s, "group": 0} for s in scope]
     style = (ROOT / "overview.css").read_text() + (ROOT / "day.css").read_text()
+    style += (ROOT / "layers.css").read_text()
     lighting = light_times(day)
     script = (
         (ROOT / "overview.js").read_text()
+        + "\n"
+        + (ROOT / "layers.js").read_text()
         + "\n"
         + (ROOT / "day.js").read_text()
         + f"\nmountDay(document,{serialize(metadata)},{serialize(REASONS)},"
@@ -119,7 +161,10 @@ def page(scope, frames, *, day):
   </div>
   <div class="scrub">
     <input id="seek" type="range" min="0" max="287" step="1" value="0" aria-label="Madrid time">
+    <div id="event-track" role="group" aria-label="Warning times" hidden></div>
     <div class="axis"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+    <div class="event-key"><span><i class="opened"></i>Opened</span>
+      <span><i class="pending"></i>Pending</span><span><i class="cleared"></i>Cleared</span></div>
   </div>
 </div>
 <section class="metrics" aria-label="Selected portfolio">
@@ -129,7 +174,7 @@ def page(scope, frames, *, day):
 <div><span id="review-label">Plants to review</span><strong id="review"></strong></div>
 </section>
 <div class="map-frame">
-{site_map(names, overview, cards, show)}
+{site_map(names, overview, cards, show, point=replay_point)}
 <div class="map-key">
   <span class="sky" title="Simulated light over Madrid">
     <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true">
@@ -147,7 +192,12 @@ def page(scope, frames, *, day):
     <span data-output="medium"><i></i>Medium <small>30–&lt;70%</small></span>
     <span data-output="high"><i></i>High <small>≥70%</small></span>
   </div>
-</div></div>
+</div>
+<div class="layers" role="group" aria-label="Replay layers">
+  {layer_controls(technologies)}
+</div>
+<p id="layer-note"></p>
+</div>
 <div class="summary-line"><div id="message" role="status"></div><span id="coverage"></span></div>
 <header class="headline"><h2>Site readings</h2>
 {technology_filter("Readings technology") if mixed else ""}</header>
