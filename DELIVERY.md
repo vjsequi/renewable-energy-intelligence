@@ -10,10 +10,13 @@ All four workers recovered their assignments from the corresponding REI kickoff 
 
 | Owner and branch suffix | Progress | Dependency and next evidence |
 | --- | --- | --- |
-| Security evidence · `security` | Reconciling all 37 cases and the scanner reports. Eight Ruff items overlap Bandit observations. | Use the build worker’s exact input. Separate developer evidence from individual test execution. Check sender suspension for all unaffected sites. |
-| Reproducible builds · `build` | Reproduced the candidate source digest. Preparing repeatable local archive, SBOM and verification checks. | Pin the same source, inventory and locks. Document the independent builder and review boundary. Hosted execution and publishing stay disabled. |
-| Terraform and costs · `infrastructure` | Validation and eight mock plans passed in isolation. Reviewing regional, identity, retention and recovery controls. | Use the [measured workloads](ops/capacity.md) to compare direct and cached reads. Distinguish usage, assumed unit prices and unknown costs. Review the six Checkov failures with security. |
-| Forecast quality · `data` | Testing six simulated months for coverage, corrections, seasonality, anomalies and prediction accuracy. | Preserve the 16:00 Madrid frozen score. Compare a separately labelled 18:00 replay and persistence on common, eligible dates. Record any unavailable observations. |
+| Security evidence · `security` | [4f64605](https://github.com/vjsequi/renewable-energy-intelligence/blob/4f646055b4c0014cd28fe1204f48555815861bdf/ops/security-review/README.md) reconciled 37 cases and five repeated scans. 41 targeted checks passed, including suspension of one sender while five still report. | Compare extracted files to the archive. A generated scanner cache changed the working directory. Retain the finding and retest a clean extraction. |
+| Reproducible builds · `build` | Two local builds and detached checks matched the source, normalized Python SBOM and review record. The release comparator denied the unsigned record. | Review the new helper and finish regression checks. Independent authentication and a separate verifier remain essential. |
+| Terraform and costs · `infrastructure` | Eight mock plans passed. Six Checkov failures reproduced. The illustrative model shows that low read reuse can make caching more expensive. | Finish regression checks. Keep direct reads for the pilot. Confirm effective permissions, retention, recovery and unit costs before reliance. |
+| Forecast quality · `data` | First pass accounted for all 312,696 expected five-minute readings across 181 dates. | Compare a fresh replay, inspect the four dates excluded from the three-way comparison and retest the historical 16:00 Madrid score. |
+| Detector specialist within forecast quality · `anomalies` | Preparing an independent set of labelled synthetic inputs across the same months. | The original series lacks fault labels. Test the existing detector on a separate fixture and keep those results out of the historical score. |
+
+The delivery lead added a [three-artifact recovery exercise](ops/release.md#advisory-exercise-and-retest) after a separate technical review found the initial drill reused one build. The [supplemental tests](tests/contract/test_release_rehearsal.py) passed in a 29-check targeted run. Combined checks use a disposable detached copy so the worker branches stay separate pending review.
 
 ## Release evidence and blockers
 
@@ -21,10 +24,12 @@ The [source archive](ops/evidence/7b20d84/README.md) was measured at [7b20d84](h
 
 | Priority | Owner | Required action | Exit evidence |
 | --- | --- | --- | --- |
-| T045 · Blocked | Release maintainer and independent verifier, names pending | Verify protected source review, actual builder identity, access separation, immutable artifact and target. GitHub reported unprotected branches and an unsigned input. | Authenticated records for one exact digest and independent verification of all required checks. A local checksum alone cannot confer approval. |
+| T045 · Blocked | Release maintainer and independent verifier, names pending | Verify protected source review, actual builder identity, access separation, immutable artifact and target. GitHub reported unprotected branches and an unsigned input. | Complete the [independent verification record](ops/release.md#independent-verification-record-for-t045) for one exact digest. A local checksum alone cannot confer approval. |
 | T045 · Open findings | Security reviewer and platform owner | Reconcile source warnings, key custody, archive logging and versioning against CTRL-08 and CTRL-09. | Recorded dispositions, fixes if needed and independent retests in the [risk register](specs/001-portfolio-operations/security/risk-register.md). No waiver inferred. |
 | T039 · Waiting on T045 | Delivery manager | Reconcile the [case index](ops/validation.md#security-case-index), exact revisions, failures, retests and open checks. | Separate assurance, QA and operator evidence references with no self-approval. |
 | Operational readiness · Unverified | Platform and data owners | Retain limits on cloud performance, prices, source rights, physical deletion and recovery times. | Separate authorization and measured evidence before reliance on live services. |
+
+**Sequencing exception.** The [task plan](specs/001-portfolio-operations/tasks.md#dependencies-and-incremental-delivery) places T045 before T007–T018. Downstream simulation work exists with T045 still open. Keep the results provisional and repeat the applicable checks on the final verified candidate. The owner has granted no retrospective waiver.
 
 ## Stage decisions
 

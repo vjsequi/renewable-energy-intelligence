@@ -151,3 +151,7 @@ The [evidence packet](../../../ops/evidence/7b20d84/README.md) supplements the e
 | ST-10D | Preserve the earlier [simulated advisory and rollback exercise](../../../ops/recovery.md). | Supply an independently reviewed fallback digest and repeat the recovery check before reliance. |
 
 ST-08A/B and ST-09D still require effective cloud control evidence for key custody, audit access and replay storage retention. The local reports confer no assurance decision.
+
+## Additional Stage 5 exercises
+
+The [supplemental release tests](../../../tests/contract/test_release_rehearsal.py) at [02d2344](https://github.com/vjsequi/renewable-energy-intelligence/commit/02d2344f5ebc9b4b3674a06ae544fa17e0477407) passed as part of 29 targeted checks. ST-10B now isolates self-review with an otherwise eligible builder. ST-10D checks a distinct fallback while two affected artifacts stay held. The [review record](../../../ops/release.md#independent-verification-record-for-t045) identifies the additional evidence needed. These developer exercises leave the independent criteria and outcomes above unchanged.
