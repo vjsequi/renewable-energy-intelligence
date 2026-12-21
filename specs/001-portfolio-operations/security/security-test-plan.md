@@ -114,3 +114,7 @@ For independent retest, compare projected positions after removal, since two equ
 **21 December 2026 · [Site replay 664dc7a](https://github.com/vjsequi/renewable-energy-intelligence/commit/664dc7af1172e249d3721c866beb70efc61b33e6) · CTRL-01, CTRL-02, CTRL-08 and CTRL-10 · Developer checks**
 
 [Local HTTPS checks](stage-5.md#hourly-weather-replay-and-six-https-senders) cover a wrong-site submission, suspension with a still-valid token, TLS trust refusal, publication followed by a lost acknowledgement and archived driver separation. Repeat with the approved identities in a separately authorized environment before drawing any conclusion about operational access. Historical inputs require evidence of source and reuse rights. Review by vjsequi and independent assurance remain open.
+
+**21 December 2026 · [Day replay 69b433d](https://github.com/vjsequi/renewable-energy-intelligence/commit/69b433d49195409d1d86764155ae4beaf8e157c1) · CTRL-01, CTRL-02, CTRL-03 and CTRL-10 · Developer checks**
+
+[Six-site results](stage-5.md#six-site-day-replay) cover the duplicate handoff, the weather gap, grant checks on both page and cursor reads, single-role isolation and interruption. Repeat with a restricted operator, with the grant withdrawn between reads, and with an interrupted local listener. Verify no fresh disclosure after denial. Separately review the risks of retaining previously downloaded frames. The lab cannot establish independent user identity or cloud permissions. Project owner vjsequi and independent assurance review remain open.
