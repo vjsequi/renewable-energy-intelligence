@@ -1,7 +1,7 @@
 // The service has already applied authorization and ordering. These controls
 // narrow the displayed set without adding a site or changing the totals.
 export function groupLabel(group) {
-  return ["Clear","Underperformance","Meter check","Pending"][group] ?? "Unknown";
+  return ["Clear","Underperformance","Meter check","Pending","Wind planning"][group] ?? "Unknown";
 }
 
 export function visible(selected, group) {

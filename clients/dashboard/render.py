@@ -5,6 +5,7 @@ from hashlib import sha256
 from html import escape
 from pathlib import Path
 
+from clients.dashboard.planning import planning
 from clients.dashboard.site_map import nearby_places, site_map
 from services.calendar import MADRID
 
@@ -216,6 +217,12 @@ def coverage(overview, names):
 def snapshot(result):
     css = Path(__file__).with_name("overview.css").read_text()
     script = Path(__file__).with_name("overview.js").read_text() + "\nmount(document);"
+    wind = result.get("wind", {})
+    if wind:
+        css += "\n" + Path(__file__).with_name("windows.css").read_text()
+        script += (
+            "\n" + Path(__file__).with_name("windows.js").read_text() + "\nmountWindows(document);"
+        )
     script_digest = b64encode(sha256(script.encode()).digest()).decode()
     digest = b64encode(sha256(css.encode()).digest()).decode()
     overview = result.get("overview", {})
@@ -227,24 +234,34 @@ def snapshot(result):
     if len(scope) > 4:
         assigned = str(len(scope))
     content = "".join(card(r, names) for r in rows) or "<p>No open investigations.</p>"
+    heading = "Portfolio overview" if wind else "Solar investigations"
+    pins = rows + [{"site": site, "group": 4} for site in wind]
+    planner = planning(wind, names) if wind else ""
+    if wind and rows:
+        planner += '<h2 class="solar-heading">Solar investigations</h2>'
+    hidden = " hidden" if wind and not rows else ""
+    review = f"Plants to review<strong>{sum(bool(r['warnings']) for r in rows)}</strong>"
+    if wind and not rows:
+        review = f"Wind farms<strong>{len(wind)}</strong>"
     return f"""<!doctype html><html lang="en"><meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-{digest}'; script-src 'sha256-{script_digest}'; connect-src 'none'; base-uri 'none'; form-action 'none'">
-    <title>Solar investigations · Simulation</title><style>{css}</style>
+    <title>{heading} · Simulation</title><style>{css}</style>
     <main><div class="top">REI / Portfolio operations <span>Simulation · Offline snapshot</span></div>
-    <h1>Solar investigations</h1>
+    <h1>{heading}</h1>
     <p>Assigned sites · {escape(assigned)} · Europe/Madrid · {when(overview.get("end"))}</p>
     <div class="metrics"><div>Reported power<strong>{show(overview.get("mw"), " MW")}</strong></div>
     <div>Sites reporting<strong>{int(overview.get("reported", 0))} / {int(overview.get("expected", 0))}</strong></div>
     <div>Energy in fixture<strong>{show(energy[0]["energy_mwh"], " MWh") if energy else "—"}</strong></div>
-    <div>Plants to review<strong>{sum(bool(r["warnings"]) for r in rows)}</strong></div></div>
-    {site_map(names, overview, rows, show)}
+    <div>{review}</div></div>
+    {site_map(names, overview, pins, show)}
     {coverage(overview, names)}
+    {planner}<div{hidden}>
     <nav id="choose" aria-label="Filter investigations" hidden>
       <button value="all" aria-pressed="true">Show all</button>
       <button value="1">Underperformance</button><button value="2">Meter check</button>
       <button value="3">Pending</button><small id="shown" aria-live="polite"></small>
     </nav>
-    <div class="cards">{content}</div>
+    <div class="cards">{content}</div></div>
     <footer>Simulated generation and weather fixtures · No equipment control · {escape(result.get("version", "")[:12])}</footer>
     </main><script type="module">{script}</script></html>"""

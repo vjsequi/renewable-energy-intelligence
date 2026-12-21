@@ -1,4 +1,4 @@
-"""Three distinct investigation groups in one synthetic hour."""
+"""Offline solar, wind planning and combined dashboard fixtures."""
 
 import argparse
 import json
@@ -20,9 +20,16 @@ from services.read.grants import Grants, Session
 from services.read.maintenance import Schedule, Window
 from services.read.pilot import Pilot
 from services.read.requests import dispatch
+from simulator import wind
 from simulator.demo import encode
 
 END = datetime(2026, 12, 19, 10, tzinfo=UTC)
+SCOPES = {
+    "operator": (["S01", "S02"], []),
+    "manager": (["S01", "S02", "S03"], []),
+    "portfolio": (["S01", "S02", "S03"], ["W01", "W02", "W03"]),
+    "planner": ([], ["W01"]),
+}
 
 
 def scenario(db):
@@ -47,7 +54,7 @@ def scenario(db):
 
 
 def prepare(db, role):
-    if role not in ("operator", "manager"):
+    if role not in SCOPES:
         raise ValueError("fixture role required")
     plan = scenario(db)
 
@@ -56,26 +63,45 @@ def prepare(db, role):
 
     grants = Grants(clock)
     operator = Session(role, True, END + timedelta(hours=1))
-    scope = ["S01", "S02"] if role == "operator" else ["S01", "S02", "S03"]
+    solar, farms = SCOPES[role]
     grants.replace(
         role,
-        {k: scope for k in ("generation_overview", "generation_energy", "solar_investigations")},
+        {
+            "generation_overview": solar + farms,
+            "generation_energy": solar + farms,
+            "solar_investigations": solar,
+            "wind_windows": farms,
+        },
     )
-    return Pilot(db, grants, Ledger(clock).append, plan=plan), operator
+    pilot = Pilot(
+        db, grants, Ledger(clock).append, plan=plan, wind=wind.forecasts(db) if farms else None
+    )
+    pilot.comparisons = wind.seed(pilot, operator, farms) if farms else {}
+    return pilot, operator
 
 
 def dashboard(pilot, user):
-    def read(action):
-        return dispatch(pilot.reader, user, {"query": action})
+    def read(action, **options):
+        return dispatch(pilot.reader, user, {"query": action, **options})
 
-    result = read("solar_investigations")
     generation = read("generation_overview")["value"]
+    scope = [s["site"] for s in generation["sites"]]
+    result = read("solar_investigations") if user.subject != "planner" else {"value": []}
+    forecasts = {}
+    for site, ref in pilot.comparisons.items():
+        if site in scope:
+            opts = {"sites": [site], "comparison_id": ref, "page_size": 50}
+            forecasts[site] = (
+                read("wind_windows", **opts)["value"],
+                read("wind_windows", **opts, refresh=True)["value"],
+            )
     return snapshot(
         result
         | {
             "overview": generation,
             "energy": read("generation_energy")["value"],
-            "scope": [s["site"] for s in generation["sites"]],
+            "scope": scope,
+            "wind": forecasts,
         }
     )
 
@@ -173,7 +199,7 @@ def serve(pilot, user, port):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--role", choices=("manager", "operator"), required=True)
+    parser.add_argument("--role", choices=tuple(SCOPES), required=True)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--html", type=Path)
     mode.add_argument("--serve", action="store_true")

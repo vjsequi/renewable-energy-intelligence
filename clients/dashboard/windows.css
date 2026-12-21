@@ -1,0 +1,64 @@
+.wind { position:relative; margin:32px 0; border:0; padding:0 }
+.wind-anchor { position:absolute; inset:0 auto auto 0; scroll-margin-top:16px }
+.wind h2,.solar-heading { margin:0; font-size:clamp(1.5rem,3vw,2rem); letter-spacing:-.03em }
+.wind select { padding:10px 12px; font:inherit; font-weight:600; color:#113f38; background:white;
+  border:1px solid #aebfb7; border-radius:8px; max-width:100%; min-height:46px }
+.wind select:focus-visible { outline:3px solid #1464c1; outline-offset:2px }
+.wind-body { background:white; border:1px solid #c9d6d1; border-radius:14px; padding:24px;
+  margin-top:14px; overflow-wrap:anywhere; box-shadow:0 2px 6px #173a3306 }
+.wind-title { padding-bottom:16px; border-bottom:1px solid #e0e6e2 }
+.wind-title b { font-size:1.16rem }
+.wind-notice { color:#354e48; background:#edf2f0; border-radius:5px; padding:6px 10px; font-size:.83rem; font-weight:600 }
+.wind-revision { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin:17px 0 0 }
+#wind-refresh { background:#126451; border-color:#126451; color:white; font-weight:600 }
+#wind-refresh:hover { background:#113f38 }
+#wind-update { color:#205c51; font-weight:600; margin:4px 0 14px }
+.wind-key { display:flex; flex-wrap:wrap; gap:8px; margin-top:22px }
+.wind-key button, .badge, .wind-grid button { background:var(--tile); color:var(--tone); border:1px solid transparent; font-weight:650 }
+.Candidate { --tile:#d8f2e7; --tone:#0f5a46 }
+.Failed { --tile:#fce6d8; --tone:#853608 }
+.Unknown { --tile:#e9edf0; --tone:#455663 }
+.wind-key button:disabled { opacity:.65; cursor:default }
+.wind-help { margin:12px 0 }
+#wind-track > b { display:block; font-size:.83rem; margin:14px 0 5px }
+.wind-grid { display:grid; grid-template-columns:repeat(24,minmax(0,1fr)); gap:4px }
+.wind-grid button,.wind-grid button[aria-pressed=true] {
+  position:relative; color:var(--tone); background:var(--tile); padding:4px 0;
+  min-height:46px; font-size:.86rem; font-weight:700; line-height:1.3 }
+.wind-grid span { display:block; font-size:.85rem }
+.wind-grid button.revised::after { content:""; position:absolute; top:3px; right:3px;
+  width:6px; height:6px; background:#245d99; border-radius:50% }
+.wind-grid button[aria-pressed=true] { border-color:#113f38; box-shadow:0 0 0 2px #113f38 }
+.wind-grid button:hover,.wind-key button:enabled:hover { border-color:currentColor }
+#wind-decision { margin-top:24px; padding:16px 20px; background:#f6f8f5; border-radius:10px }
+#wind-decision label { margin-right:12px; font-size:.92rem; color:#415b53 }
+#wind-rank { font-size:.94rem }
+#wind-detail header { margin-top:16px }
+.wind h3 { margin:0; letter-spacing:-.02em }
+.badge { padding:4px 9px; font-size:.87rem; border-radius:6px }
+.wind table { width:100%; text-align:left; border-collapse:collapse; table-layout:fixed; margin-top:12px }
+.wind th,.wind td { padding:9px 6px; border-bottom:1px solid #d5e0dc; font-weight:600; vertical-align:top }
+.wind tr:last-child td,.wind tbody tr:last-child th { border-bottom:0 }
+.wind table small { display:block; color:#4d635c; font-size:.8rem; font-weight:450 }
+.wind .excess, .wind .excess small { color:#913700; font-weight:700 }
+.wind .gap { color:#5f686a }
+.wind .revision-delta,.wind table .previous { color:#205a93; font-weight:650 }
+#wind-forecast > div { max-height:380px; overflow:auto }
+#wind-forecast thead { position:sticky; top:0; background:white }
+@media (max-width: 1050px) { .wind-grid { grid-template-columns:repeat(12,minmax(0,1fr)) } }
+@media (max-width: 650px) {
+  .wind-grid { grid-template-columns:repeat(6,minmax(0,1fr)); gap:6px }
+  .wind-body { padding:14px }
+  .wind select { width:100% }
+  #wind-refresh { width:100% }
+  #wind-update { margin-top:12px }
+  .wind-title { gap:8px }
+  .wind-key { gap:5px }
+  .wind-key button { padding:8px 7px; font-size:.81rem; min-height:42px; flex:auto }
+  #wind-decision { margin:18px -7px 0; padding:12px 8px }
+  #wind-rank { margin-top:6px; font-size:.85rem }
+  .wind table { font-size:.86rem }
+  .wind th, .wind td { padding:8px 2px }
+  .wind table small { font-size:.72rem }
+  .wind .revision-delta { font-size:.84rem }
+}

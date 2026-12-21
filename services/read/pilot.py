@@ -54,7 +54,16 @@ def energy(db, sites, filters, now):
 
 class Pilot:
     def __init__(
-        self, db, grants, audit, *, admission=None, plan=None, notices=None, source_limits=None
+        self,
+        db,
+        grants,
+        audit,
+        *,
+        admission=None,
+        plan=None,
+        notices=None,
+        source_limits=None,
+        wind=None,
     ):
         self.db = db
         self.clock = grants.clock
@@ -73,6 +82,7 @@ class Pilot:
             self.revision,
             self.deadline,
             admission=admission or Admission(),
+            wind=wind,
         )
 
     def close(self):

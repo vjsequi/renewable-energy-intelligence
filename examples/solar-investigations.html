@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-v0SZhwnVM7u+U3WH0n0iHHuujERDIfgZ6eJ+JMAfl/U='; script-src 'sha256-VHOyVDqBTXLRPstK77weOms1KGYO2whqr9ULOwASgW4='; connect-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-v0SZhwnVM7u+U3WH0n0iHHuujERDIfgZ6eJ+JMAfl/U='; script-src 'sha256-2qNsWOFpcAk3iDcNMMUkfdOUnRsliFBiGYvFeINvxYk='; connect-src 'none'; base-uri 'none'; form-action 'none'">
     <title>Solar investigations · Simulation</title><style>* { box-sizing: border-box }
 body { margin: 0; background: #f3f5ef; color: #173a33; font: 16px/1.5 system-ui, sans-serif; font-variant-numeric: tabular-nums }
 main { width: min(1120px,92%); margin: 0 auto; padding: 32px 0 }
@@ -275,6 +275,7 @@ article:target,.coverage li:target { outline:3px solid #126451; outline-offset:3
     <details class="coverage">
     <summary>Site coverage · Complete</summary>
     <ul><li id="coverage-S01" tabindex="-1"><b>A Mezquita <small class="site-id">S01</small></b><span>Reported</span><b>2.4 MW</b></li><li id="coverage-S02" tabindex="-1"><b>Vilariño de Conso <small class="site-id">S02</small></b><span>Reported</span><b>12 MW</b></li><li id="coverage-S03" tabindex="-1"><b>Castro Caldelas <small class="site-id">S03</small></b><span>Reported</span><b>3.2 MW</b></li></ul></details>
+    <div>
     <nav id="choose" aria-label="Filter investigations" hidden>
       <button value="all" aria-pressed="true">Show all</button>
       <button value="1">Underperformance</button><button value="2">Meter check</button>
@@ -310,12 +311,12 @@ article:target,.coverage li:target { outline:3px solid #126451; outline-offset:3
     <p>Automatically reassess on the first eligible report after maintenance · 11:20 +0100</p></section>
       <details><summary>How was this calculated?</summary>
       <p>Expected power = rated MW × radiation / 1,000 × factor, capped at rated power.</p>
-      <dl><div><dt>Measurement end</dt><dd>11:00 +0100</dd></div><div><dt>Assessed</dt><dd>11:00 +0100</dd></div><div><dt>Station</dt><dd>Bóveda · 10099</dd></div><div><dt>Source</dt><dd>MeteoGalicia</dd></div><div><dt>Observed</dt><dd>11:00 +0100</dd></div><div><dt>Daylight</dt><dd>Yes</dd></div><div><dt>Exact expected MW</dt><dd>5.44</dd></div><div><dt>Shortfall before display rounding</dt><dd>—</dd></div><div><dt>Radiation</dt><dd>800 W/m²</dd></div><div><dt>Rated power</dt><dd>8 MW</dd></div><div><dt>Performance factor</dt><dd>0.85</dd></div><div><dt>Uncapped estimate</dt><dd>5.44 MW</dd></div><div><dt>Expected power</dt><dd>5.44 MW</dd></div><div><dt>Reported power</dt><dd>3.2 MW</dd></div><div><dt>Detector floor</dt><dd>0.8 MW</dd></div><div><dt>Rule</dt><dd>v1</dd></div></dl><p>Evidence f976fe7ff1a2</p></details></article></div>
+      <dl><div><dt>Measurement end</dt><dd>11:00 +0100</dd></div><div><dt>Assessed</dt><dd>11:00 +0100</dd></div><div><dt>Station</dt><dd>Bóveda · 10099</dd></div><div><dt>Source</dt><dd>MeteoGalicia</dd></div><div><dt>Observed</dt><dd>11:00 +0100</dd></div><div><dt>Daylight</dt><dd>Yes</dd></div><div><dt>Exact expected MW</dt><dd>5.44</dd></div><div><dt>Shortfall before display rounding</dt><dd>—</dd></div><div><dt>Radiation</dt><dd>800 W/m²</dd></div><div><dt>Rated power</dt><dd>8 MW</dd></div><div><dt>Performance factor</dt><dd>0.85</dd></div><div><dt>Uncapped estimate</dt><dd>5.44 MW</dd></div><div><dt>Expected power</dt><dd>5.44 MW</dd></div><div><dt>Reported power</dt><dd>3.2 MW</dd></div><div><dt>Detector floor</dt><dd>0.8 MW</dd></div><div><dt>Rule</dt><dd>v1</dd></div></dl><p>Evidence f976fe7ff1a2</p></details></article></div></div>
     <footer>Simulated generation and weather fixtures · No equipment control · 56d04dd3a763</footer>
     </main><script type="module">// The service has already applied authorization and ordering. These controls
 // narrow the displayed set without adding a site or changing the totals.
 export function groupLabel(group) {
-  return ["Clear","Underperformance","Meter check","Pending"][group] ?? "Unknown";
+  return ["Clear","Underperformance","Meter check","Pending","Wind planning"][group] ?? "Unknown";
 }
 
 export function visible(selected, group) {

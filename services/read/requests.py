@@ -11,12 +11,15 @@ from services.config.sites import SITES
 from services.read.grants import Session
 from services.read.versions import version
 
-ACTIONS = frozenset({"generation_overview", "generation_energy", "solar_investigations"})
+ACTIONS = frozenset(
+    {"generation_overview", "generation_energy", "solar_investigations", "wind_windows"}
+)
 COMMON = {"query", "sites", "page_size", "page_token", "known_version"}
 FILTERS = {
     "generation_overview": {"end", "technology"},
     "generation_energy": {"from_day", "to_day", "grain", "technology"},
     "solar_investigations": {"end", "evidence"},
+    "wind_windows": {"comparison_id", "refresh"},
 }
 
 
@@ -36,6 +39,12 @@ def normalize(action, sites, page_size, page_token, known_version, filters):
         or any(not isinstance(s, str) or s not in SITES for s in sites)
     ):
         raise PermissionError
+    if action == "wind_windows":
+        ref = filters.get("comparison_id")
+        if "comparison_id" in filters and (not isinstance(ref, str) or len(ref) != 64):
+            raise PermissionError
+        if type(filters.get("refresh", False)) is not bool or (filters.get("refresh") and not ref):
+            raise ValueError("refresh requires a comparison")
     if "end" in filters:
         filters["end"] = utc(filters["end"])
         if not aligned(filters["end"]):
@@ -126,6 +135,8 @@ class Delegations(Tokens):
         user, bound, action, scope = self.get(token)
         if channel != bound or not isinstance(request, dict) or request.get("query") != action:
             raise PermissionError
+        if channel == "chat" and request == {"query": "wind_windows"} and len(scope) > 1:
+            return {"clarify": "Which assigned wind site? Include its ID after 'wind windows'."}
         if "sites" in request:
             sites = normalize(action, request["sites"], 25, None, None, {})
             if not sites or not set(sites) <= set(scope):

@@ -11,6 +11,7 @@ sources:
       - name: transitions
       - name: releases
       - name: run_parts
+      - name: wind_inputs
       - name: weather_items
 models:
   - name: fct_slots

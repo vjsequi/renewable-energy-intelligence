@@ -18,10 +18,12 @@ class Reader:
         deadline=lambda sites: None,
         *,
         admission=None,
+        wind=None,
     ):
         self.grants, self.select, self.cache, self.audit = grants, select, cache, audit
         self.revision, self.deadline = revision, deadline
         self.tokens = Tokens(grants.clock)
+        self.wind = wind
         self.admission = admission
 
     def query(
@@ -44,33 +46,56 @@ class Reader:
             now = self.grants.clock()
             if self.admission is not None:
                 self.admission.check(user.subject, now, scope, filters)
+            planning = action == "wind_windows"
+            if planning and self.wind is None:
+                raise PermissionError
+
+            def revision():
+                base = self.revision(scope)
+                if not planning:
+                    return base
+                return (
+                    base,
+                    version("planner", user.subject),
+                    self.wind.revision(scope[0], self.grants.clock()),
+                )
+
             key = (
                 policy,
                 scope,
                 action,
                 version(("selection", page_size), filters),
-                self.revision(scope),
+                revision(),
             )
             binding = version((user.subject, page_size), key)
             offset = 0
             pinned = None
+            evaluated = now
             if page_token:
-                previous, pinned, offset = self.tokens.get(page_token)
+                previous, pinned, offset, evaluated = self.tokens.get(page_token)
                 if previous != binding:
                     raise PermissionError
 
             def validate(until):
                 if self.grants.scope(user, action, sites) != (policy, scope):
                     raise PermissionError
-                if self.revision(scope) != key[-1] or self.grants.clock() >= until:
+                if revision() != key[-1] or self.grants.clock() >= until:
                     raise ConnectionError
 
             def build():
                 until = next_check(now, self.deadline(scope))
-                value = (
-                    self.select(action, scope, filters) if filters else self.select(action, scope)
-                )
+                if planning:
+                    until = min(until, self.wind.deadline(scope[0], now))
+                    value = self.wind.read(user.subject, scope[0], evaluated, filters)
+                else:
+                    value = (
+                        self.select(action, scope, filters)
+                        if filters
+                        else self.select(action, scope)
+                    )
                 body = {"value": value, "version": version(key, value), "next_change": until}
+                if planning:
+                    body["evaluated"] = evaluated
                 validate(until)
                 return body
 
@@ -93,9 +118,10 @@ class Reader:
                 result["unchanged"] = True
             else:
                 value = body["value"]
+                collection = "windows" if planning else "sites"
                 rows = (
-                    value.get("sites")
-                    if isinstance(value, dict) and action == "generation_overview"
+                    value.get(collection)
+                    if isinstance(value, dict) and (planning or action == "generation_overview")
                     else value
                 )
                 if isinstance(rows, list):
@@ -105,11 +131,13 @@ class Reader:
                     part = rows[offset:end]
                     result["total"] = len(rows)
                     result["next_page"] = (
-                        self.tokens.issue((binding, current, end), deadline)
+                        self.tokens.issue(
+                            (binding, current, end, body.get("evaluated", evaluated)), deadline
+                        )
                         if end < len(rows)
                         else None
                     )
-                    value = value | {"sites": part} if isinstance(value, dict) else part
+                    value = value | {collection: part} if isinstance(value, dict) else part
                 elif page_token:
                     raise PermissionError
                 result["value"] = deepcopy(value)

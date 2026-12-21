@@ -86,8 +86,34 @@ class Assembly(Run):
         self.proofs = {}
         self.submissions = {}
         self.rejected = []
+        self._seal = self._fingerprint()
+
+    def _fingerprint(self):
+        return version(
+            (
+                self.site,
+                self.model,
+                self.id,
+                self.first_seen,
+                self.issue,
+                self.revision,
+                self.required,
+                self.available_at,
+            ),
+            [
+                self.parts,
+                self.proofs,
+                self.rejected,
+                [(s, t, v) for (s, t), v in self.hours.items()],
+            ],
+        )
+
+    def intact(self):
+        return self._seal == self._fingerprint()
 
     def add(self, index, submission, rows, proof):
+        if not self.intact():
+            raise PermissionError
         self.origin.verify(proof, json.dumps(rows).encode())
         if (
             self.disputed
@@ -123,8 +149,16 @@ class Assembly(Run):
             updates[key] = {}
             for var, args in SUPPORT.items():
                 try:
-                    updates[key][var] = normalize(var, row.get(var), *args)
-                except ValueError:
+                    support = row.get("support", {}).get(var, args)
+                    quality = row.get("quality", {}).get(var, "original-valid")
+                    if (
+                        not isinstance(support, (list, tuple))
+                        or len(support) != 3
+                        or quality != "original-valid"
+                    ):
+                        raise ValueError("unverified forecast support")
+                    updates[key][var] = normalize(var, row.get(var), *support)
+                except (ValueError, AttributeError):
                     updates[key][var] = None
                     self.rejected.append((index, start, var))
         super().add(index, proof.at, content)
@@ -133,6 +167,7 @@ class Assembly(Run):
         self.submissions[index] = submission
         if len(self.parts) == self.required:
             self.available_at = max(t for t, _ in self.parts.values())
+        self._seal = self._fingerprint()
 
     def usable(self, at):
         for item in self.proofs.values():

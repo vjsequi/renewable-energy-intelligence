@@ -43,6 +43,11 @@ def prepare(path, *, scenario="hour"):
               model varchar,site varchar,issued timestamp,first_seen timestamp,part int,parts int,
               submission varchar,content_id varchar,received_at timestamp,available_at timestamp,
               disputed boolean)""")
+        # Each read uses its own DuckDB cursor. Bind one authorized UTC grid
+        # without writing a request, grant or forecast into the shared warehouse.
+        db.execute("""create view raw.wind_inputs as
+          select getvariable('wind_request')::json as payload
+          where getvariable('wind_request') is not null""")
         db.execute("""create table raw.releases(site varchar, revision varchar primary key,
           parent varchar, since timestamp, until_at timestamp, station varchar, factor decimal(9,6),
           opening_readings integer,shortfall_recovery_readings integer,consecutive_readings integer,

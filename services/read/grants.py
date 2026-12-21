@@ -44,7 +44,11 @@ class Grants:
             allowed = self._roles.get(user.subject, {}).get(action, frozenset()) & SITES.keys()
             if action == "solar_investigations":
                 allowed = {s for s in allowed if SITES[s]["tech"] == "solar"}
+            if action == "wind_windows":
+                allowed = {s for s in allowed if SITES[s]["tech"] == "wind"}
             selected = allowed if sites is None else set(sites)
+            if action == "wind_windows" and len(selected) != 1:
+                raise PermissionError
             if not selected or not selected <= allowed:
                 raise PermissionError
             return self.version, tuple(sorted(selected))

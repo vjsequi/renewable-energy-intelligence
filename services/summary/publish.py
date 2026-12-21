@@ -56,10 +56,11 @@ class Cache:
             elif (
                 isinstance(header, dict)
                 and isinstance(header.get("value"), dict)
-                and isinstance(header["value"].get("sites"), list)
+                and any(isinstance(header["value"].get(k), list) for k in ("sites", "windows"))
             ):
-                path = ("value", "sites")
-                rows = header["value"].pop("sites")
+                key_name = "windows" if "windows" in header["value"] else "sites"
+                path = ("value", key_name)
+                rows = header["value"].pop(key_name)
             else:
                 rows, header = [header], None
             parts = {(key, epoch, n): page for n, page in enumerate(self._pages(rows))}
