@@ -5,7 +5,7 @@ from hashlib import sha256
 from html import escape
 from pathlib import Path
 
-from clients.dashboard.site_map import site_map
+from clients.dashboard.site_map import nearby_places, site_map
 from services.calendar import MADRID
 
 
@@ -93,7 +93,13 @@ def warning(w):
     <p>{escape(w["next_action"])}{next_at}</p></section>"""
 
 
-def card(row):
+def site_label(site, names):
+    if site not in names:
+        return escape(site)
+    return f'{escape(names[site])} <small class="site-id">{escape(site)}</small>'
+
+
+def card(row, names):
     x = row["calculation"]
     station = x.get("station", {})
     items = [
@@ -160,7 +166,7 @@ def card(row):
     note = previous_reading(status.get("previous"))
     if note:
         flags += "<p>" + note + "</p>"
-    return f"""<article id="site-{escape(row["site"])}" tabindex="-1" data-group="{row["group"]}"><header><h2>{escape(row["site"])}</h2>
+    return f"""<article id="site-{escape(row["site"])}" tabindex="-1" data-group="{row["group"]}"><header><h2>{site_label(row["site"], names)}</h2>
       <span>{label}</span></header>
       <p class="reading">{show(x.get("actual_mw"), " MW")} <small>{expected}</small></p>
       <p>{escape(message)} · {escape(status.get("status", ""))}</p>{flags}{reasons}
@@ -178,7 +184,7 @@ def previous_reading(previous):
     return f"Outdated · {show(previous['mw'], ' MW')} at {at:%d %b %Y %H:%M %z}"
 
 
-def coverage(overview):
+def coverage(overview, names):
     rows = overview.get("sites", [])
     if not rows:
         return ""
@@ -192,7 +198,7 @@ def coverage(overview):
         if row.get("pending_revision"):
             note = "Revision pending"
         details.append(
-            f'<li id="coverage-{name}" tabindex="-1"><b>{name}</b><span>{status}</span><b>{value}</b>'
+            f'<li id="coverage-{name}" tabindex="-1"><b>{site_label(row["site"], names)}</b><span>{status}</span><b>{value}</b>'
             + (f"<small>{note}</small>" if note else "")
             + "</li>"
         )
@@ -215,20 +221,25 @@ def snapshot(result):
     overview = result.get("overview", {})
     energy = result.get("energy", [])
     rows = result["value"]
-    content = "".join(card(r) for r in rows) or "<p>No open investigations.</p>"
+    scope = result.get("scope", [])
+    names = nearby_places(scope, overview)
+    assigned = ", ".join(f"{names[s]} ({s})" if s in names else s for s in scope)
+    if len(scope) > 4:
+        assigned = str(len(scope))
+    content = "".join(card(r, names) for r in rows) or "<p>No open investigations.</p>"
     return f"""<!doctype html><html lang="en"><meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-{digest}'; script-src 'sha256-{script_digest}'; connect-src 'none'; base-uri 'none'; form-action 'none'">
     <title>Solar investigations · Simulation</title><style>{css}</style>
     <main><div class="top">REI / Portfolio operations <span>Simulation · Offline snapshot</span></div>
     <h1>Solar investigations</h1>
-    <p>Assigned sites · {escape(", ".join(result.get("scope", [])))} · Europe/Madrid · {when(overview.get("end"))}</p>
+    <p>Assigned sites · {escape(assigned)} · Europe/Madrid · {when(overview.get("end"))}</p>
     <div class="metrics"><div>Reported power<strong>{show(overview.get("mw"), " MW")}</strong></div>
     <div>Sites reporting<strong>{int(overview.get("reported", 0))} / {int(overview.get("expected", 0))}</strong></div>
     <div>Energy in fixture<strong>{show(energy[0]["energy_mwh"], " MWh") if energy else "—"}</strong></div>
     <div>Plants to review<strong>{sum(bool(r["warnings"]) for r in rows)}</strong></div></div>
-    {site_map(result.get("scope", []), overview, rows, show)}
-    {coverage(overview)}
+    {site_map(names, overview, rows, show)}
+    {coverage(overview, names)}
     <nav id="choose" aria-label="Filter investigations" hidden>
       <button value="all" aria-pressed="true">Show all</button>
       <button value="1">Underperformance</button><button value="2">Meter check</button>

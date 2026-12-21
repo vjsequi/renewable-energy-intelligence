@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {groupLabel,mount,visible} from "../../clients/dashboard/overview.js";
+import {groupLabel,mount,visible,projectSites,groupPins} from "../../clients/dashboard/overview.js";
 
 test("the dashboard keeps a single entry per site and never adds new sites",()=>{
   assert.equal(groupLabel(1),"Underperformance");
@@ -37,4 +37,39 @@ test("a map link restores a hidden card or opens coverage before fragment naviga
   assert.equal(card.hidden, false);
   assert.equal(all.pressed, "true");
   assert.equal(status.textContent, "1 of 1 sites shown");
+});
+
+test("the viewport follows new, removed and coincident sites at phone and desktop widths", () => {
+  const local = [[42,-7],[42.2,-7.2],[42.4,-7.4]];
+  for (const width of [292,375,720,1120]) {
+    const fit = sites => projectSites(sites,width,280);
+    const first = fit(local);
+    const expanded = fit([...local,[37.39,-5.99],[41.39,2.17]]);
+    assert.ok(expanded.dy < first.dy);
+    for (const [x,y] of expanded.points) {
+      assert.ok(x>=25 && x<=width-25 && y>=30 && y<=250);
+    }
+    assert.deepEqual(fit(local).points,first.points);
+    assert.deepEqual(fit([local[0]]).points,[[width/2,140]]);
+    assert.equal(groupPins(first.points).length,3);
+    const same = fit([local[0],local[0],local[2]]);
+    assert.deepEqual(groupPins(same.points).map(p=>p.members),[[0,1],[2]]);
+    assert.deepEqual(groupPins(expanded.points).flatMap(p=>p.members).sort(),[0,1,2,3,4]);
+  }
+});
+
+test("a growing portfolio retains every destination while tap targets stay separate", () => {
+  const sites = Array.from({length:24}, (_,i) => [36.8+i*0.25,-8.7+(i*79%100)*0.097]);
+  const groupsAt = width => groupPins(projectSites(sites,width,314).points);
+  const mobile = groupsAt(292), desktop = groupsAt(1118);
+  assert.ok(mobile.length < desktop.length);
+  for (const groups of [mobile,desktop]) {
+    const ids = groups.flatMap(g=>g.members).sort((a,b)=>a-b);
+    assert.deepEqual(ids, [...sites.keys()]);
+    for (const [i,group] of groups.entries()) {
+      for (const other of groups.slice(i+1)) {
+        assert.ok(Math.abs(group.x-other.x)>=44 || Math.abs(group.y-other.y)>=44);
+      }
+    }
+  }
 });

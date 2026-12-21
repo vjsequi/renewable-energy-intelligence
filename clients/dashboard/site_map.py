@@ -1,90 +1,140 @@
-"""Self-contained schematic of the northwest Spain pilot, using only scoped site IDs."""
+"""Offline pilot geography. Only the overview and grants select visible sites."""
 
+import csv
 from html import escape
-from math import cos, radians
+from math import asin, cos, radians, sin, sqrt
 from pathlib import Path
 
 from services.config.sites import SITES
 
-# Regional map in longitude/latitude. At this scale a local equirectangular
-# projection keeps the small separations between the pilot sites legible.
-REGION = Path(__file__).with_name("northwest.svg").read_text()
-LOCATOR = Path(__file__).with_name("spain.svg").read_text()
-PLACES = (
-    ("Vigo", 42.24, -8.72),
-    ("Pontevedra", 42.43, -8.64),
-    ("Ourense", 42.34, -7.86),
-    ("Ponferrada", 42.55, -6.60),
-    ("Astorga", 42.46, -6.05),
-    ("Puebla de Sanabria", 42.05, -6.63),
-    ("Verín", 41.94, -7.44),
-    ("León", 42.60, -5.57),
-    ("Lugo", 43.01, -7.56),
-    ("Santiago de Compostela", 42.88, -8.54),
-    ("A Coruña", 43.36, -8.41),
+HERE = Path(__file__).parent
+REGION = (HERE / "northwest.svg").read_text()
+PENINSULA = (HERE / "spain.svg").read_text()
+with (HERE / "places.csv").open(encoding="utf-8") as source:
+    PLACES = {
+        r["place"]: (float(r["latitude"]), float(r["longitude"])) for r in csv.DictReader(source)
+    }
+
+# Only show general orientation labels on the basemap. The smaller landmarks
+# used to name individual plants stay out of unrelated users' snapshots.
+CITIES = (
+    "Vigo",
+    "Pontevedra",
+    "Ourense",
+    "Ponferrada",
+    "Astorga",
+    "Puebla de Sanabria",
+    "Verín",
+    "León",
+    "Lugo",
+    "Santiago de Compostela",
+    "A Coruña",
+    "Madrid",
+    "Barcelona",
+    "Sevilla",
+    "Bilbao",
+    "Valencia",
+    "Zaragoza",
+    "Valladolid",
+    "Badajoz",
+    "Granada",
+    "Murcia",
+    "Alicante",
+    "Salamanca",
+    "Toledo",
 )
 
 
-def site_map(scope, overview, cards, show):
-    # The site registry supplies coordinates only. Never enumerate it for visibility.
-    sites = {
-        row["site"]: row
-        for row in overview.get("sites", [])
-        if row["site"] in scope and row["site"] in SITES
-    }
-    if not sites:
+def distance_km(point, reference):
+    lat, lon = map(radians, point)
+    y, x = map(radians, reference)
+    h = sin((lat - y) / 2) ** 2 + cos(lat) * cos(y) * sin((lon - x) / 2) ** 2
+    return 12742 * asin(sqrt(min(h, 1)))
+
+
+def nearby_places(scope, overview):
+    """Match registered mainland coordinates to the closest listed landmark."""
+    names = {}
+    for row in overview.get("sites", []):
+        site = row["site"]
+        if site not in scope or site not in SITES:
+            continue
+        coords = SITES[site].get("location")
+        if not isinstance(coords, (list, tuple)) or len(coords) != 2:
+            continue
+        lat, lon = coords
+        if not all(type(v) in (float, int) for v in coords) or not (
+            35 <= lat <= 44 and -10 <= lon <= 4
+        ):
+            continue
+        names[site] = min(PLACES, key=lambda place: distance_km(coords, PLACES[place]))
+    return names
+
+
+def position(coords):
+    return f'data-lat="{coords[0]}" data-lon="{coords[1]}"'
+
+
+def site_map(names, overview, cards, show):
+    if not names:
         return ""
     groups = {r["site"]: r["group"] for r in cards}
-    # Keep a stable frame when opening either solar role. The six-site fixture
-    # spans a longer north-south corridor and needs a wider field of view.
-    mixed = any(SITES[s]["tech"] == "wind" for s in sites)
-    lat, lon, scale, height = (42.5, -7.5, 226, 312) if mixed else (42.2, -7.2, 340, 270)
-    dx = scale * cos(radians(lat))
-    # Leave room to the east for the widest marker at narrow phone widths.
-    cx, cy = (536 if mixed else 560) - lon * dx, height / 2 + lat * scale
-
-    def position(latitude, longitude):
-        return f"translate({cx + longitude * dx:.2f} {cy - latitude * scale:.2f})"
-
     places = "".join(
-        f'<g transform="{position(y, x)}"><circle r="3"/><text x="7" y="4">{label}</text></g>'
-        for label, y, x in PLACES
-    )
-    regions = "".join(
-        f'<text transform="{position(y, x)}">{label}</text>'
-        for label, y, x in [
-            ("GALICIA", 42.52, -7.45),
-            ("CASTILLA Y LEÓN", 42.24, -5.85),
-            ("PORTUGAL", 41.86, -8.1),
-        ]
+        f'<g {position(PLACES[name])}><circle r="3"/><text x="7" y="4">{escape(name)}</text></g>'
+        for name in CITIES
     )
     pins = []
-    for site, row in sites.items():
+    for row in overview["sites"]:
+        site = row["site"]
+        if site not in names:
+            continue
         dest = "site" if site in groups else "coverage"
         group = groups.get(site) or 0
+        cfg = SITES[site]
         power = show(row["mw"], " MW")
         label = escape(site)
+        place = escape(names[site])
+        tech = escape(cfg["tech"].capitalize())
+        rating = show(cfg["rating_mw"], " MW")
+        status = escape(row["status"])
+        detail = (
+            f"{tech} · {power} reported · {rating} rated"
+            if row["mw"] is not None
+            else f"{tech} · {status} · {rating} rated"
+        )
+        km = distance_km(cfg["location"], PLACES[names[site]])
         pins.append(f"""<a class="marker" data-group="{group}" href="#{dest}-{label}"
-            aria-label="{label}, {power}, view site details" transform="{position(*SITES[site]["location"])}">
-          <rect x="-21" y="-22" width="171" height="44" fill="transparent"/>
-          <circle r="16" class="halo"/><circle r="8" class="point"/>
-          <rect x="14" y="-17" width="136" height="34" rx="8" class="tag"/>
-          <text x="24" y="5">{label}</text><text x="58" y="5" class="pin-power">{power}</text>
-          <path d="M135 -4 l4 4 -4 4" class="arrow"/>
-        </a>""")
+            {position(cfg["location"])} data-distance="{km:.1f}"
+            aria-label="{place} · {label}, {detail}, view site details">
+          <span class="point"></span><span class="tag"><b>{place}</b><small>{label}</small></span>
+          <span class="pin-reading">{detail}</span></a>""")
 
-    return f"""<div class="site-map" role="group" aria-label="Site locations in northwest Spain">
-      <svg class="region" width="1120" height="{height}" viewBox="0 0 1120 {height}"
-          xmlns="http://www.w3.org/2000/svg" aria-label="Select a site for its details">
-        <g aria-hidden="true" transform="translate({cx:.3f} {cy:.3f}) scale({dx:.5f} -{scale})">{REGION}</g>
-        <g aria-hidden="true" class="places">{places}</g>
-        <g aria-hidden="true" class="regions">{regions}</g>
-        {"".join(pins)}
+    return f"""<div class="site-map" role="group" aria-label="Site locations in Spain">
+      <svg class="region" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+        <defs>{PENINSULA}</defs>
+        <g class="terrain"><use href="#peninsula"/>{REGION}</g>
+        <g class="places">{places}</g>
+        <g class="regions">
+          <text data-lat="42.52" data-lon="-7.45">GALICIA</text>
+          <text data-lat="42.24" data-lon="-5.85">CASTILLA Y LEÓN</text>
+          <text data-lat="41.86" data-lon="-8.1">PORTUGAL</text>
+        </g>
       </svg>
-      {LOCATOR}
+      <svg class="locator" viewBox="0 0 180 144" role="img" aria-label="Site area in Spain">
+        <use href="#peninsula" transform="translate(123 710) scale(12 -16)"/>
+        <text x="84" y="71" text-anchor="middle" fill="#143f35" font-size="17" font-weight="700" letter-spacing="2">SPAIN</text>
+        <rect class="extent" rx="4"/>
+      </svg>
       <svg class="north" viewBox="0 0 26 44" aria-hidden="true">
         <text x="13" y="12" text-anchor="middle">N</text>
         <path d="M13 17 4 41 13 36 22 41Z" fill="#fff" stroke="currentColor"/>
         <path d="M13 17 4 41 13 36Z" fill="currentColor"/>
       </svg>
+      <div class="pins">{"".join(pins)}</div>
+      <div class="map-popover" id="site-tip" role="tooltip" hidden>
+        <b></b><span></span><small></small>
+      </div>
+      <div class="map-list" id="nearby-sites" role="group" aria-label="Nearby sites" hidden>
+        <header><b>Nearby sites</b><button type="button" aria-label="Close site list">×</button></header>
+      </div>
     </div>"""
