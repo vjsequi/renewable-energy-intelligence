@@ -1,0 +1,55 @@
+version: 2
+semantic_models:
+  - name: generation
+    model: ref('fct_slots')
+    defaults:
+      agg_time_dimension: local_day
+    entities:
+      - name: slot
+        type: primary
+        expr: slot_id
+    dimensions:
+      - name: site
+        type: categorical
+      - name: technology
+        type: categorical
+      - name: slot_end
+        type: categorical
+      - name: local_day
+        type: time
+        type_params:
+          time_granularity: day
+    measures:
+      - name: reported_slots
+        agg: sum
+        expr: reported
+      - name: expected_slots
+        agg: sum
+        expr: "1"
+      - name: energy_mwh
+        agg: sum
+        expr: power_mw / 12
+      - name: power_mw
+        agg: sum
+        expr: power_mw
+metrics:
+  - name: energy_mwh
+    label: energy mwh
+    type: simple
+    type_params:
+      measure: energy_mwh
+  - name: power_mw
+    label: power mw
+    type: simple
+    type_params:
+      measure: power_mw
+  - name: reported_slots
+    label: reported slots
+    type: simple
+    type_params:
+      measure: reported_slots
+  - name: expected_slots
+    label: expected slots
+    type: simple
+    type_params:
+      measure: expected_slots

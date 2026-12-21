@@ -1,0 +1,8 @@
+{
+ "base_utc": "2026-12-19T09:05:00Z",
+ "sites": ["S01","S02","S03","W01","W02","W03"],
+ "station": "m19027",
+ "hour": {"sites": 6, "readings": 72, "mw": 36, "mwh": 36},
+ "roles": {"operator": ["S01","S02"], "planner": ["W01"]},
+ "network": "disabled"
+}

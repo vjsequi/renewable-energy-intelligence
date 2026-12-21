@@ -1,0 +1,5 @@
+# Candidate verification
+
+Run `python -m ops.verify_release` from the repository root for the exact locked package inventory. No CI actions or base images are used by the local exercise. Build a candidate in isolation from reviewed source and the pinned lock. Record hashes for the artifact, inventory and lock, source SHA, builder, target and signed or independently authenticated evidence for all required scans. Never use a candidate's own assertions as the trusted pin or reviewer list.
+
+An independent release authority must validate the evidence, its binding to this candidate and the reviewed target before using the comparison in `verify_release.verify`. It cannot grant permission or deploy. A failed, absent or unverifiable report blocks promotion. Quarantine affected digests on subsequent advisories. Record the original findings, affected inventory, reviewed replacement or prior known-good digest, independent retest and separate human decision. Verify current grants and holds again on restoration.

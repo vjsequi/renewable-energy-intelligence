@@ -1,0 +1,7 @@
+# Fictional fixture positions. External IDs from the approved specification.
+m19027: {provider: MeteoGalicia, external_id: "19027", name: Xinzo, latitude: 42, longitude: -7}
+m10155: {provider: MeteoGalicia, external_id: "10155", name: Ourense-Estacións, latitude: 42.2, longitude: -7.2}
+m10099: {provider: MeteoGalicia, external_id: "10099", name: Bóveda, latitude: 42.4, longitude: -7.4}
+m10800: {provider: MeteoGalicia, external_id: "10800", name: Camariñas, latitude: 42.6, longitude: -7.6}
+m10049: {provider: MeteoGalicia, external_id: "10049", name: Corrubedo, latitude: 42.8, longitude: -7.8}
+m10103: {provider: MeteoGalicia, external_id: "10103", name: Foz, latitude: 43, longitude: -8}

@@ -1,0 +1,2 @@
+version,since,until,technology,min_expected_fraction,opening_shortfall_fraction,opening_readings,recovery_shortfall_fraction,shortfall_recovery_readings,consecutive_readings,min_radiation_range_w_m2,meter_recovery_readings,alert_w_m2
+v1,2026-01-01T00:00:00Z,,solar,0.10,0.20,3,0.10,2,6,200,1,500

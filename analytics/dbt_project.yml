@@ -1,0 +1,10 @@
+name: rei
+version: '1.0.0'
+config-version: 2
+profile: rei
+model-paths: [models, semantic]
+models:
+  rei:
+    +materialized: view
+flags:
+  send_anonymous_usage_stats: false

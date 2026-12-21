@@ -1,0 +1,6 @@
+- {site: S01, station: m19027, priority: 1, revision: a1, since: "2026-01-01T00:00:00Z", until: null}
+- {site: S02, station: m10155, priority: 1, revision: a1, since: "2026-01-01T00:00:00Z", until: null}
+- {site: S03, station: m10099, priority: 1, revision: a1, since: "2026-01-01T00:00:00Z", until: null}
+- {site: W01, station: m10800, priority: 1, revision: a1, since: "2026-01-01T00:00:00Z", until: null}
+- {site: W02, station: m10049, priority: 1, revision: a1, since: "2026-01-01T00:00:00Z", until: null}
+- {site: W03, station: m10103, priority: 1, revision: a1, since: "2026-01-01T00:00:00Z", until: null}

@@ -1,0 +1,15 @@
+rei:
+  target: offline
+  outputs:
+    offline:
+      type: duckdb
+      path: "{{ env_var('REI_DB', 'target/fixture.duckdb') }}"
+      settings:
+        TimeZone: UTC
+      threads: 2
+    bq_parse:
+      type: bigquery
+      method: oauth
+      project: rei-offline-placeholder
+      dataset: synthetic
+      threads: 1

@@ -1,0 +1,7 @@
+# Synthetic coordinates for offline fixtures only.
+S01: {tech: solar, rating_mw: 10, performance_factor: "0.85", zone: Europe/Madrid, since: "2026-01-01T00:00:00Z", until: null, location: [42, -7]}
+S02: {tech: solar, rating_mw: 12, performance_factor: "0.85", zone: Europe/Madrid, since: "2026-01-01T00:00:00Z", until: null, location: [42.2, -7.2]}
+S03: {tech: solar, rating_mw: 8, performance_factor: "0.85", zone: Europe/Madrid, since: "2026-01-01T00:00:00Z", until: null, location: [42.4, -7.4]}
+W01: {tech: wind, rating_mw: 20, performance_factor: null, zone: Europe/Madrid, since: "2026-01-01T00:00:00Z", until: null, location: [42.6, -7.6]}
+W02: {tech: wind, rating_mw: 24, performance_factor: null, zone: Europe/Madrid, since: "2026-01-01T00:00:00Z", until: null, location: [42.8, -7.8]}
+W03: {tech: wind, rating_mw: 16, performance_factor: null, zone: Europe/Madrid, since: "2026-01-01T00:00:00Z", until: null, location: [43, -8]}

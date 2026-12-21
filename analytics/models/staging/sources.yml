@@ -1,0 +1,27 @@
+version: 2
+sources:
+  - name: raw
+    schema: raw
+    tables:
+      - name: attempts
+      - name: expected
+      - name: stations
+      - name: assignments
+      - name: observations
+      - name: transitions
+models:
+  - name: fct_slots
+    columns:
+      - name: slot_id
+        data_tests: [not_null, unique]
+  - name: dim_weather_station
+    columns:
+      - name: station
+        data_tests: [not_null, unique]
+  - name: metricflow_time_spine
+    time_spine:
+      standard_granularity_column: date_day
+    columns:
+      - name: date_day
+        granularity: day
+        data_tests: [not_null, unique]

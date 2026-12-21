@@ -1,0 +1,14 @@
+station:
+  provider: MeteoGalicia
+  attribution: MeteoGalicia, Xunta de Galicia
+  host: servizos.meteogalicia.gal
+  use: fixtures_only
+  qualification: pending
+  retention: unverified
+  license_review: pending
+forecast:
+  provider: Open-Meteo
+  use: fixtures_only
+  qualification: pending
+  retention: unverified
+  license_review: pending

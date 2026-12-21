@@ -1,0 +1,26 @@
+# Desired permissions for isolated fixtures. This file provisions nothing.
+generation:
+  S01: sender-s01
+  S02: sender-s02
+  S03: sender-s03
+  W01: sender-w01
+  W02: sender-w02
+  W03: sender-w03
+sender:
+  allow: [invoke_own_site_intake]
+  credentials: short_lived
+  impersonation: false
+intake:
+  allow: [publish, append_audit, send_progress]
+test:
+  providers: []
+  pilot: false
+build:
+  release: false
+  secrets: []
+collector:
+  secret: own_approved_version_only
+  destinations: reviewed_https_only
+private_stores: true
+encryption_at_rest: google-managed
+plant_routes: []
