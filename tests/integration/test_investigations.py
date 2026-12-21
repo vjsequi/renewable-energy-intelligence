@@ -61,6 +61,18 @@ def test_c57_scopes_pagination_and_history(dbt_hour, clock, evidence):
     assert (
         channels(reader, op, page_size=1, page_token=page["next_page"])["value"][0]["site"] == "S02"
     )
+    tie = END - 4 * STEP
+    db.execute(
+        "update raw.attempts set power=7 where site='S01' and slot_end<=? and power>=0", [tie]
+    )
+    pilot.refresh()
+    assert [r["site"] for r in channels(reader, m)["value"]] == ["S03", "S01", "S02"]
+    db.execute(
+        "update raw.attempts set power=4.76 where site='S01' and slot_end>?", [END - 9 * STEP]
+    )
+    pilot.refresh()
+    # Reacquire the first page at the restored, identical revision.
+    page = channels(reader, op, page_size=1)
     ref = manager["value"][0]["calculation"]["evidence"]
     with pytest.raises(PermissionError):
         reader.query(op, OP, sites=["S03"], evidence=ref)
@@ -219,6 +231,9 @@ def test_c59_c60_group_ties_and_dispute(dbt_hour, clock, evidence):
     result = channels(pilot.reader, m)
     assert [r["site"] for r in result["value"]] == ["S03", "S01", "S02"]
     assert {r["group"] for r in result["value"]} == {2}
+    db.execute("update raw.attempts set power=6 where site='S03' and slot_end<=?", [END - 6 * STEP])
+    pilot.refresh()
+    assert [r["site"] for r in channels(pilot.reader, m)["value"]] == ["S01", "S03", "S02"]
     ref = notices.set("S03", "disputed", "report")
     with pytest.raises(ConnectionError):
         pilot.reader.query(m, OP, known_version=result["version"])
@@ -240,6 +255,7 @@ def test_c59_c60_group_ties_and_dispute(dbt_hour, clock, evidence):
     rows = channels(pilot.reader, m)["value"]
     assert [r["site"] for r in rows] == ["S02", "S03", "S01"]
     assert [r["warnings"][0]["pending_minutes"] for r in rows] == [22, 10, 2]
+    assert [r["site"] for r in channels(pilot.reader, op)["value"]] == ["S02", "S01"]
     pilot.close()
 
 
@@ -256,3 +272,53 @@ def test_manager_file_uses_the_same_grant_revision_as_the_cli(dbt_hour):
         assert dashboard(pilot, user) != stored
     finally:
         pilot.close()
+
+
+def test_c58_group_changes_and_history(dbt_hour, clock, evidence, start):
+    db = dbt_hour
+    for site, station, mw in zip(ALL, ["m19027", "m10155", "m10099"], [2.4, 12, 3.2], strict=True):
+        db.execute("update raw.attempts set power=? where site=? and power>=0", [mw, site])
+        for i in range(9):
+            radiation = 800 if site == "S03" else 400 + i * 40 if i < 6 else 300
+            db.execute(
+                "update raw.observations set radiation=? where station=? and measured=?",
+                [radiation, station, start + i * STEP],
+            )
+    db.execute(
+        "update raw.attempts set power=2.55 where site='S01' and slot_end=?", [start + 8 * STEP]
+    )
+    db.execute(
+        "insert into raw.attempts select * replace ('retry' as attempt_id) from raw.attempts where site='S01' and slot_end=?",
+        [start + 6 * STEP],
+    )
+    pilot, m, op = service(db, clock, evidence)
+    pilot.refresh(Schedule([Window("M", "S03", start + 3 * STEP, END, start, 1)]))
+
+    def groups(n):
+        clock.now = start + n * STEP
+        rows = channels(pilot.reader, m)["value"]
+        own = channels(pilot.reader, op)["value"]
+        assert [x for x in rows if x["site"] != "S03"] == own
+        page = channels(pilot.reader, op, page_size=1)
+        assert page["value"] == own[:1]
+        return rows
+
+    initial = groups(5)
+    assert [(r["site"], r["group"]) for r in initial] == [("S01", 1), ("S02", 2), ("S03", 3)]
+    case = initial[0]["warnings"][1]["case_id"]
+    assert pilot.reader.query(op, "generation_energy", sites=["S01"])["value"][0][
+        "energy_mwh"
+    ] == D("1.2")
+    first = groups(6)[0]
+    assert first["group"] == 1 and first["warnings"][0]["progress"] == 1
+    assert groups(6)[0] == first
+    recovered = groups(7)
+    assert [(r["site"], r["group"]) for r in recovered] == [("S01", 2), ("S02", 2), ("S03", 3)]
+    assert recovered[0]["warnings"][0]["case_id"] == case
+    assert [r["site"] for r in groups(8)] == ["S02", "S03"]
+    history = channels(pilot.reader, op, sites=["S01"])["value"][0]["history"]
+    assert [(r["type"], r["at"]) for r in history if r["state"] == "resolved"] == [
+        ("shortfall", start + 7 * STEP),
+        ("frozen", start + 8 * STEP),
+    ]
+    pilot.close()

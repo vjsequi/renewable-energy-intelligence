@@ -100,3 +100,86 @@ def test_c07_semantic_coverage_ratio_contract():
     ratio = next(m for m in metrics if m["name"] == "coverage_fraction")
     assert ratio["type"] == "ratio"
     assert ratio["type_params"] == {"numerator": "reported_slots", "denominator": "expected_slots"}
+
+
+def test_c08_prior_day_closing_slot_correction(dbt_hour):
+    from datetime import date
+
+    from services.calendar import day_ends, utc
+
+    db = dbt_hour
+    day = date(2026, 3, 29)
+    boundaries = list(day_ends(day))
+    closing = utc(boundaries[-1]).replace(tzinfo=None)
+    # Six complete site grids, zero is reported. Exactly 420 available
+    # readings at 12 MW contribute one MWh each, independently of dbt.
+    db.execute(
+        """insert into raw.expected
+        select site,t,t-interval '5 minutes',?,rating_mw,factor,technology,10,false,t,false,false
+        from (select distinct site,rating_mw,factor,technology from raw.expected)
+        cross join generate_series(?::timestamp,?::timestamp,interval '5 minutes') series(t)
+        """,
+        [day, utc(boundaries[0]).replace(tzinfo=None), closing],
+    )
+    db.execute(
+        """create temp table spring as
+        select site,slot_end,site||cast(slot_end as varchar) as id,
+           case when site='S02' and slot_end=? then 12
+                when site in ('W01','W02') and row_number() over (partition by site order by slot_end)<=210 then 12
+                else 0 end as power
+        from raw.expected where local_day=?""",
+        [closing, day],
+    )
+
+    def insert(repair):
+        db.execute(
+            """insert into raw.attempts
+            select id,site,site,id,slot_end,1,id,slot_end,power,'test'
+            from spring where (site='S02' and slot_end=?)=?""",
+            [closing, repair],
+        )
+
+    def daily():
+        return db.execute(
+            "select sum(energy_mwh),sum(reported),sum(expected) from fct_daily where local_day=?",
+            [day],
+        ).fetchone()
+
+    insert(False)
+    assert daily() == (420, 1655, 1656)
+    insert(True)
+    insert(True)
+    assert daily() == (421, 1656, 1656)
+
+
+def test_c05_c06_reverse_storage_and_tied_delivery(dbt_hour, start):
+    from datetime import timedelta
+    from decimal import Decimal
+
+    db = dbt_hour
+    db.execute("delete from raw.attempts where site='S01' and slot_end=?", [start])
+
+    def submit(attempt, submission, sec, mw):
+        db.execute(
+            "insert into raw.attempts values (?,'S01','S01',?,?,1,?,?,?,'test')",
+            [attempt, submission, start + timedelta(seconds=sec), submission, start, mw],
+        )
+
+    def winner():
+        return db.execute(
+            "select power_mw,disputed,reported from fct_slots where site='S01' and slot_end=?",
+            [start],
+        ).fetchone()
+
+    submit("a2", "a", 9, 4.2)
+    submit("b1", "b", 5, 3.9)
+    submit("a1", "a", 2, 4.2)
+    submit("a1", "a", 2, 4.2)
+    assert winner() == (Decimal("3.9"), False, 1)
+    assert db.sql(
+        "select count(*) from stg_receipts where attempt_id in ('a1','a2')"
+    ).fetchone() == (2,)
+    submit("c1", "c", 10, 4.2)
+    assert winner() == (Decimal("4.2"), False, 1)
+    submit("d1", "d", 10, 3.9)
+    assert winner() == (None, True, 0)
