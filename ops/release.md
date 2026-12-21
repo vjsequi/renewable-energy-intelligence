@@ -6,7 +6,7 @@ An independent release authority must validate the evidence, its binding to this
 
 ## Current candidate review
 
-The [supplemental offline checks](toolchain-checks.md) reconcile the signed provider list and the build-helper wheel. Two installations with identical Linux pins yielded different dbt initializer bytes. Keep the source digest separate from any installed artifact. No release decision follows from local consistency.
+The [supplemental offline checks](toolchain-checks.md) reconcile the signed provider list and the build-helper wheel. Two installations with identical Linux pins yielded different dbt initializer bytes. The [fixed-order procedure](toolchain-checks.md#reproduce-both-full-installations) reproduced the installed tree locally while preserving the conflicting file claims. The [separate launcher fix](toolchain-checks.md#offline-dbt-process-isolation) limits inherited settings. Keep the source digest separate from any installed artifact. No release decision follows from local consistency.
 
 The [source archive at 7b20d84](evidence/7b20d84/README.md) has a [detached manifest](evidence/7b20d84/manifest.json), Python and Terraform inventories and sanitized scan reports. The earlier measurements below remain historical. Use the independent digest procedure in the packet to verify the exact archive. Checkov retained six failed controls. GitHub reported unprotected branches and an unsigned commit. Build authentication, independent review and the final authority decision are missing. The hold remains in force. The packet does not contain a release approval.
 

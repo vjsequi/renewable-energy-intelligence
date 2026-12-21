@@ -48,6 +48,14 @@ With an isolated home, frozen development environment, UTC, offline uv and telem
 
 GitHub reported no combined status entries or workflow runs for either `7b20d84` or `ad6a3e8` at 22:29 UTC. The local results supply developer evidence only. T045 still precedes final T039 handoff and human Stage 5 acceptance.
 
+### Regression with the isolated launcher and installed tree check
+
+**21 December 2026 · T039 and T045 · Developer results.** The source candidate remains `7b20d84`. Its full 271-test Python run passed in 202.45 seconds using the [rebuilt environment](toolchain-checks.md#reproduce-both-full-installations).
+
+For the separate combined run, use a disposable worktree at [a44c975](https://github.com/vjsequi/renewable-energy-intelligence/commit/a44c975594fbed4ceaffd124e8e2fc824d829636). Its only changes against [7c6448d](https://github.com/vjsequi/renewable-energy-intelligence/commit/7c6448d073c4fc514ae3ff84f85724c8cadc8bfe) are the offline launcher and its contract test. Follow the [five-branch procedure](#combined-workstream-regression) above with the build branch advanced to [0f0da43](https://github.com/vjsequi/renewable-energy-intelligence/commit/0f0da4368bcf5cee1451986ecba7e198fca69593). The other four revisions stayed fixed. All 21 added files matched their Git blobs. Preserve the two measured trees and run against a copy restored at the installation path.
+
+Using Linux CPython 3.12.14 with the 118 checked packages, a private home and UTC, `python -m pytest -q -rs --junitxml=results.xml` passed **362 tests** in 223.74 seconds with no failures, errors or skips. The additional 20 cases cover the installed tree comparator and launcher isolation. All **26 dashboard tests** passed separately with `node --test tests/dashboard/*.mjs`. See the [original failure and non-author follow-up](toolchain-checks.md#offline-dbt-process-isolation). This temporary combination has no merge or release approval. Only a fresh verification of the intended candidate can support handoff.
+
 ## Reproduce the local checks
 
 Use the [offline environment](compatibility.md), a fresh working directory for each generated fixture, the [mock Terraform setup](../terraform/README.md) and the committed HTML examples. The optional accessibility smoke check requires a separate environment with Playwright and local Chromium. The load test runs in its own process because the synthetic roster temporarily replaces the in-memory site configuration.
