@@ -8,13 +8,15 @@ Six fictional sites in mainland Spain support three decisions. Operators investi
 
 Download [solar-investigations.html](examples/solar-investigations.html) with **Download raw file** on GitHub and open it locally. This offline example uses a fixed simulated time of 11:00 in Madrid. Select a warning group or expand a calculation to see the readings behind it.
 
-Use the map below the totals to jump to a site. Selecting a hidden card restores **Show all**. Sites without an investigation link to their row in **Site coverage**. The map uses the simulated plant coordinates and a simplified outline of northwest Spain. The Spain inset shows where the group sits within the country. No map service or internet connection is needed.
+The map below the totals fits the sites in each new overview and adjusts when the screen changes size. A downloaded snapshot keeps its original sites. Hover over a marker or focus it with the keyboard to see output, rated capacity and review status. Click or tap to jump to the details. A numbered marker opens a list of nearby sites. Selecting a hidden card restores **Show all**. Sites without an investigation link to their row in **Site coverage**.
+
+Each plant keeps its ID alongside the closest town in the [offline list](clients/dashboard/places.csv). The list uses approximate town centres and covers only some places in mainland Spain. Add local references when extending the fixture to a new region. The map uses an illustration for the northwest and simplified public-domain Natural Earth 1:10m v4.1 boundaries from the QGIS world map for wider views and the Spain inset. No internet connection is needed.
 
 | Site | What the manager sees |
 | --- | --- |
-| S01 | Investigate first. Actual output is 2.4 MW against 5.1 MW expected. The suspected frozen sensor has its own recovery rule. |
-| S02 | Six identical readings at the 12 MW limit. The sensor warning carries lower confidence because the site may simply be at capacity. |
-| S03 | Maintenance interrupted an existing warning. The first complete five-minute interval after the scheduled finish ends at 11:20. |
+| A Mezquita · S01 | Investigate first. Actual output is 2.4 MW against 5.1 MW expected. The suspected frozen sensor has its own recovery rule. |
+| Vilariño de Conso · S02 | Six identical readings at the 12 MW limit. The sensor warning carries lower confidence because the site may simply be at capacity. |
+| Castro Caldelas · S03 | Maintenance interrupted an existing warning. The first complete five-minute interval after the scheduled finish ends at 11:20. |
 
 The three sites report **17.6 MW** at 11:00 and **17.8 MWh** for the preceding hour. The operator fixture sees only S01 and S02. After the Python setup below, use a fresh path for the first command or run the second command and open [the operator view](http://127.0.0.1:8766/) locally. Stop the service with Ctrl+C.
 
