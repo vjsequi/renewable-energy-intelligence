@@ -8,6 +8,8 @@ For each control suffix A covers permitted operation, B denial and C failure. Ad
 
 [Developer checks at 7d97d1a](stage-5.md) and [delivery checks at 0466d3f](stage-5.md#terraform-and-replay) cover selected assertions, fixture failures and retests. The [toolchain and dependency record](../../../ops/compatibility.md) describes the lock and unverified build controls. Project owner vjsequi reviews this increment. An independent assurance reviewer is still required. Preserve the formal scenarios as planned until independent execution.
 
+[Receipt monitor at b11ddbc](stage-5.md#receipt-monitor-and-site-coverage) adds development checks for ST-01C, ST-03, ST-06D and ST-09. Owner review by vjsequi is pending. Recheck the authority for site registration, channel evidence and deadlines independently. The offline probes establish no service guarantee.
+
 ## Generation identity
 
 **D1 a7cd8dc · 20 December 2026 · Planned, unrun.** The project owner confirmed [SEC-01](security-requirements.md). Use isolated synthetic identities and a recording transport for these [CTRL-01](security-architecture.md) checks. Keep sanitized evidence by test and revision. Extend [C05, C06 and C78](../test-plan.md) without changing their expected results.

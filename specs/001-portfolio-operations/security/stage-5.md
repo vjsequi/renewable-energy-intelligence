@@ -52,3 +52,30 @@ Use the [Python setup](../../../README.md#run-the-solar-example) and [Terraform 
 | ST-01, ST-08, ST-10 | Initial mock tests lacked resource declarations. Identity assertions needed distinct mock account values at plan time. | [Eight mock runs](../../../terraform/tests/foundation.tftest.hcl) passed, including denial of production scope, invalid project ID and pilot cache activation. Empty-state pilot and scaled test plans showed 31 and 34 additions respectively, zero removals. Inspected resource types and grants. No public members, account keys, project-level grants or sender data grants were present in those plans. See [tool inputs](../../../ops/compatibility.md#infrastructure-tools). |
 
 **Before operational use** verify clock order and suspension cutoffs, durable epoch registration, archive decoding, effective permissions, source rights, log and business expiry, workload isolation and signed builds. Test service deadlines, H3 refresh, replay promotion and the one-hour recovery objective with independent evidence. These checks used no live provider, deployment, grant or acceptance transition. RISK-01, RISK-06, RISK-08, RISK-09 and RISK-10 require particular attention during the next review.
+
+## Receipt monitor and site coverage
+
+**21 December 2026 · [Implementation b11ddbc](https://github.com/vjsequi/renewable-energy-intelligence/commit/b11ddbca0a9976c6b452c810cdba23ffb526563c)** · Parent `412a107` · T006, T007, T010, T016, T018 and T023 in progress. Codex ran these development checks. The project owner (vjsequi) and an independent reviewer still need to review the evidence.
+
+### What the operator sees
+
+At 10:07 Madrid, three verified 6 MW readings cover three of six sites for the interval ending 10:05. S01 is **Processing** after intake at 10:06:45. S02 is **Unavailable** after verified silence. W01 is **Delayed** because its intake instance has yet to confirm closure. The total is **Partial, 18 MW**. W01's closure confirms absence at 10:07:01. The 4 MW S01 reading becomes visible at 10:07:46, bringing the total to **22 MW, four of six**. That is one second past its original R7 deadline. The deliberately delayed W01 confirmation also misses the R9 boundary. The original checks remain available after recovery.
+
+[Coverage tests](../../../tests/integration/test_overview.py) use disposable DuckDB and dbt views for C76 and controlled slot rows for boundary cases. The direct read, typed chat and MCP adapters agreed at each compared revision. The HTML renderer showed the three different states. Restricting the operator to S01 removed the other five sites and their values. An earlier 4.2 MW reading was labelled outdated and excluded from the current total. Six zeros yielded 0 MW with complete coverage. Verified silence at all sites yielded null MW and No data.
+
+### Failure and retest record
+
+| Input | Initial result | Retest at b11ddbc |
+| --- | --- | --- |
+| C03, ST-06D · Retry observed before the original change notification | The monitor assigned 10:07:55 to a submission originally due by 10:07:45. | Include the confirmed submission in the closing record. Use the earliest confirmed receipt across both inputs. Visibility exactly at the deadline passes. A missing channel one microsecond later records a miss. |
+| C03 · Timeout followed by an acknowledged attempt in the same instance | An unresolved sequence hid the later receipt from the monitor. | Keep individual confirmed attempts while withholding complete closure. The later report stays Processing and retains its own original deadline. |
+| C02, C76 · Missing data on the dashboard | The prior HTML rendered the aggregate alone. | [Site coverage](../../../clients/dashboard/render.py) labels each site, pending corrections and outdated prior readings. The grace boundary invalidates the cached answer even with unchanged warehouse data. |
+| ST-01C, ST-06D · Suspend after dispatch, stop an instance before close and restart the monitor | Fault injection with separate accepted, refused and unconfirmed attempts. An early test used the wrong record-copy helper for the immutable closure. | [Contract tests](../../../tests/contract/test_monitor.py) preserve the dispatched attempt and deny the subsequent request. A replacement cannot claim the old instance or certify its silence. The harness now uses the tuple copy operation. |
+
+The full run passed 77 Python tests in 52.06 seconds, Ruff checks, the offline dependency and environment checks and eight existing mock Terraform runs. The Python lock and Terraform configuration were unchanged. The inventory still contained 119 externally sourced entries. The operator demonstration retained S01, 2.4 MWh and both warnings. Local headless Chromium checks of a partial example and the operator snapshot at 360, 390 and 1,280 CSS pixels found no horizontal overflow with the coverage rows open. These scripted browser checks ran separately from the pytest suite.
+
+### Operational limits
+
+[The local monitor](../../../services/intake/monitor.py) uses a private SQLite file per due interval, with the complete site and instance roster supplied by the trusted fixture before intake. An instance closes admission to its assigned interval and can finish work already dispatched. The monitor stores metadata separately from raw reports. Its first grace check is an intake observation. The [overview](../../../services/read/overview.py) combines it with current warehouse evidence. A trusted local probe records visibility only after checking a channel. A read of timing evidence cannot acknowledge delivery.
+
+Before operational use, verify distributed registration, late-report routing, authenticated progress messages, continuously observed deadlines, clock skew, immutable evidence, retention and recovery under sustained load. The local adapter and static HTML snapshot do not exercise live Pub/Sub, BigQuery, browser polling or deployed Firestore. The ordinary pilot must still meet R7 and R9. Revisit ADR-0004 if reliable receipt order or absence cannot be shown. No cloud changes, risk acceptance or stage progression occurred.

@@ -5,8 +5,8 @@
 | Scope | Progress and remaining work |
 | --- | --- |
 | T001–T003 | Isolated package environment, offline compatibility, deterministic fixtures and six-site reference inputs. See [tooling evidence](../../ops/compatibility.md). |
-| T004–T013 | Local intake, [delivery and replay](security/stage-5.md#terraform-and-replay), staging, expected slots, calendar, weather, dbt and MetricFlow exercised. Complete all specified fixtures, live delivery proof, extended forecast and quarantine handling and scoped metric integration. |
-| T014–T018 | In-process policy, audit, grants, typed reads and cache. Finish the service and storage boundaries, durable evidence, paging and active refresh. |
+| T004–T013 | Local intake, [restart and cutoff checks](security/stage-5.md#receipt-monitor-and-site-coverage), [delivery and replay](security/stage-5.md#terraform-and-replay), staging, expected slots, calendar, weather, dbt and MetricFlow exercised. Complete all specified fixtures, live delivery proof, extended forecast and quarantine handling and scoped metric integration. |
+| T014–T018 | In-process policy, audit, grants, [scoped coverage reads](../../services/read/overview.py) and cache. The bounded fixture rechecks delivery evidence and grace on direct and cached reads. Finish the service and storage boundaries, durable evidence, paging and active refresh. |
 | T019–T023 | Two solar detectors, ranking, replay, configurable settings and scoped dashboard snapshots run locally. Complete the remaining scenario variants, historical corrections, deadlines and interface integrations. |
 | T040–T045 | Local policy, review, rotation, [mock Terraform checks](../../terraform/README.md) and candidate checks in place. Complete protected workflow, full settings activation and independent artifact verification. |
 | T024–T039 | Outside the first selection. No wind planning, outlook or qualification sign-off. |

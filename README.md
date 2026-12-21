@@ -19,6 +19,16 @@ Choose new private output paths for repeat runs. Omit the HTML option for JSON a
 
 [Developer evidence and limits](specs/001-portfolio-operations/security/stage-5.md) · [dbt and MetricFlow reproduction](ops/compatibility.md) · [Task progress](specs/001-portfolio-operations/tasks.md)
 
+## Check a delayed report
+
+The dashboard's **Site coverage** section shows the current interval. A confirmed receipt awaiting warehouse validation is **Processing**. If the two-minute grace period has expired and delivery evidence is incomplete, the site is **Delayed**. Only verified absence or resolved rejection makes it **Unavailable**. An outdated reading stays separate from the current total.
+
+The [six-site exercise](specs/001-portfolio-operations/security/stage-5.md#receipt-monitor-and-site-coverage) starts at 18 MW from three sites. A 4 MW reading brings it to 22 MW from four sites. It also checks a monitor restart, suspension during publication, expired grace and a one-second deadline miss. After the local setup, run the focused tests with the following command.
+
+```bash
+uv run --offline --frozen --group analytics pytest -q tests/contract/test_monitor.py tests/integration/test_overview.py
+```
+
 ## Review the infrastructure
 
 [Terraform setup and tests](terraform/README.md) cover scoped identities, independent Pub/Sub exports to BigQuery and Cloud Storage, a separate progress path and isolated replay. The six-site pilot uses direct reads. The optional Firestore cache is limited to the synthetic scale test. [Delivery and recovery evidence](specs/001-portfolio-operations/security/stage-5.md#terraform-and-replay) includes the full-day simulation. All cloud checks use mocks.
