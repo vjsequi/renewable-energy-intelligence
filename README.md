@@ -8,6 +8,8 @@ Six fictional sites in mainland Spain support three decisions. Operators investi
 
 Download [solar-investigations.html](examples/solar-investigations.html) with **Download raw file** on GitHub and open it locally. This offline example uses a fixed simulated time of 11:00 in Madrid. Select a warning group or expand a calculation to see the readings behind it.
 
+Use the map below the totals to jump to a site. Selecting a hidden card restores **Show all**. Sites without an investigation link to their row in **Site coverage**. The map uses the simulated plant coordinates and a simplified outline of northwest Spain. The Spain inset shows where the group sits within the country. No map service or internet connection is needed.
+
 | Site | What the manager sees |
 | --- | --- |
 | S01 | Investigate first. Actual output is 2.4 MW against 5.1 MW expected. The suspected frozen sensor has its own recovery rule. |
