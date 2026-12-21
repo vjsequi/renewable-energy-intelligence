@@ -244,3 +244,14 @@ The synthetic station and generation processes share one host and scenario. Loca
 - The full retest passed 216 Python tests and 23 dashboard tests. Formatting, lint and offline dependency checks passed. All 119 pinned entries and 118 installed packages matched the prior verification. The local script and style hashes matched all four role exports and the listener page.
 
 The wind vector and cloud percentages are synthetic. The 15-minute comparison, one-percent threshold and illustrative rotor rates are presentation choices for project owner vjsequi to review. A downloaded replay retains all selected history. No new provider, persistent permission, cloud resource, stage acceptance or change to accepted risks. Independent assurance remains pending.
+
+## Site weather and trends on demand
+
+**21 December 2026 · [Implementation 9102565](https://github.com/vjsequi/renewable-energy-intelligence/commit/9102565d6624fceaf593d2f90c6bddeec918b933) · R20, R22, R24, R25, R39 and R52** · Stage 5 developer exercise. The [updated replay](../../../examples/portfolio-replay.html) shows weather and the 15-minute change in a single site preview. Touch users can open the same readings in site details. Turbine animation and timeline markers retain their own controls.
+
+- At edbf4c6 the new [dashboard test](../../../tests/dashboard/layers.test.mjs) failed on the missing preview function. The [export test](../../../tests/integration/test_portfolio_replay.py) found the badges inside the permanent pins. Both passed after moving those elements into a shared preview template.
+- A wrapped warning initially covered the Alcázar marker. The revised card uses the outer edge of the group on wide maps and the larger vertical gap on compact maps. Chromium checks exercised all four role scopes at 11 widths from 320 to 1,280 pixels, including the 12:10 frozen meter warning. All selected markers stayed clear of the card. Hover, keyboard focus, Escape and touch checks passed.
+- The serialized 288 frames match edbf4c6 byte for byte. Across 1,728 site readings the browser matched the weather, warning state, output band, elapsed event count and trend. The 18 readings without a baseline showed no arrow. Checks also covered reduced motion, both switches, all seven event jumps and five loopback updates. Offline playback made no network requests.
+- The full run passed 217 Python tests and 24 dashboard tests. After the placement changes, the nine replay integration tests and 24 dashboard tests passed again. Script and style hashes matched all four exports and the listener page. Lint, formatting and offline dependency checks passed with the previous lock and installed inventory.
+
+The weather is synthetic. Authorization still applies to the complete export, including accessible names and closed panels. Project owner vjsequi reviews this increment. Independent assurance remains open.

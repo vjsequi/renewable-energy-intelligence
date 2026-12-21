@@ -126,3 +126,7 @@ For independent retest, compare projected positions after removal, since two equ
 **21 December 2026 · [Replay layers a3a62d3](https://github.com/vjsequi/renewable-energy-intelligence/commit/a3a62d3b2f4725216062e994802d1e4aa95efff9) · CTRL-02, CTRL-03 and CTRL-10 · Developer checks**
 
 [Layer results](stage-5.md#switchable-replay-layers) cover the independent map illustration, scoped weather badges, past-only event markers, reduced motion and unchanged assessment evidence. Repeat the 15:45 interruption with weather visible. Confirm that the simulated cloud percentage cannot restore a stale station reading. Repeat with each test role and recheck the underlying site list. Independent review remains open.
+
+**21 December 2026 · [Site preview 9102565](https://github.com/vjsequi/renewable-energy-intelligence/commit/9102565d6624fceaf593d2f90c6bddeec918b933) · CTRL-02, CTRL-03 and CTRL-10 · Developer checks**
+
+[Results](stage-5.md#site-weather-and-trends-on-demand) cover the preview, touch details, animation and historical cutoff. Repeat with the operator scope. Move between S01 and S02 and rewind to 00:05. Confirm the preview follows the active site, omits the trend arrow before a baseline exists and clears on Escape. Check the export for unauthorized sites independently of visible labels.
