@@ -138,3 +138,16 @@ For independent retest, compare projected positions after removal, since two equ
 ## Stage 5 qualification evidence
 
 The [37-case index](../../../ops/validation.md#security-case-index) maps each planned case to local evidence and identifies unverified portions at [9c0a586](https://github.com/vjsequi/renewable-energy-intelligence/commit/9c0a58652103130f167acd0f24d66c28fa30cb01). Preserve the [initial failures](../../../ops/validation.md#failure-history) and [candidate hold](../../../ops/release.md) for independent retesting. Use the separate [assurance report](security-assurance-report.md) for the independent review.
+
+## ST-10 developer retest at 7b20d84
+
+The [evidence packet](../../../ops/evidence/7b20d84/README.md) supplements the earlier case index. The implementer was Codex. The environment was isolated Linux amd64. Independent review remains unassigned.
+
+| Case | Expected and observed | Remaining evidence |
+| --- | --- | --- |
+| ST-10A | Bound the archive, locks and 119 Python pins to the checked reports. Matched signed Terraform and provider inputs. The build identity remains unauthenticated. | Release maintainer to authenticate the exact builder and target, confirm protected review and independently repeat the checks. |
+| ST-10B | Reject replacement content. Original export matched. A substituted archive or changed report failed. | Prove effective separation from secrets and release rights. |
+| ST-10C | Reject missing reports. A deleted file and omitted entry failed. The unapproved packet failed release verification. | Independent review of the six policy failures and source findings. |
+| ST-10D | Preserve the earlier [simulated advisory and rollback exercise](../../../ops/recovery.md). | Supply an independently reviewed fallback digest and repeat the recovery check before reliance. |
+
+ST-08A/B and ST-09D still require effective cloud control evidence for key custody, audit access and replay storage retention. The local reports confer no assurance decision.

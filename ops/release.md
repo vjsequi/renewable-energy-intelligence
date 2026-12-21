@@ -4,6 +4,10 @@ Run `python -m ops.verify_release` from the repository root for the exact locked
 
 An independent release authority must validate the evidence, its binding to this candidate and the reviewed target before using the comparison in `verify_release.verify`. It cannot grant permission or deploy. A failed, absent or unverifiable report blocks promotion. Quarantine affected digests on subsequent advisories. Record the original findings, affected inventory, reviewed replacement or prior known-good digest, independent retest and separate human decision. Verify current grants and holds again on restoration.
 
+## Current candidate review
+
+The [source archive at 7b20d84](evidence/7b20d84/README.md) has a [detached manifest](evidence/7b20d84/manifest.json), Python and Terraform inventories and sanitized scan reports. The earlier measurements below remain historical. Use the independent digest procedure in the packet to verify the exact archive. Checkov retained six failed controls. GitHub reported unprotected branches and an unsigned commit. Build authentication, independent review and the final authority decision are missing. The hold remains in force. The packet does not contain a release approval.
+
 ## Developer measurements on 21 December 2026
 
 **Hold for T045.** [Source 9c0a586](https://github.com/vjsequi/renewable-energy-intelligence/commit/9c0a58652103130f167acd0f24d66c28fa30cb01) was measured in the local Linux development environment using Git 2.56.1. The source archive includes the runtime project and Terraform. It excludes tests, examples and the subsequent evaluation notes. It is an unsigned reproducibility input. There is no authenticated release builder, signed deployable image or deployment target. The only environment exercised was the isolated test fixture.

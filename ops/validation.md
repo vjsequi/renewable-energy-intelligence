@@ -6,6 +6,10 @@ Codex ran these developer checks on `codex/001-portfolio-lld` following [52735b3
 
 **Decision pending.** The simulated checks support further review. T045 remains blocked on independent evidence for a release candidate. T039 has the handoff index below and awaits that candidate evidence. No live performance, supplier, monthly cost, recovery or availability target has been certified. No independent review, new risk acceptance, stage change or release has taken place.
 
+## Follow-up security evidence
+
+The [7b20d84 evidence packet](evidence/7b20d84/README.md) adds actual developer scans, a fresh build and a detached integrity check. It retains all six failed Terraform policies, the source warnings and the GitHub review gaps. This follow-up covers the same executable code and locks with a new archive digest. Earlier results below describe their original revision. Independent disposition, build authentication and human acceptance remain pending.
+
 ## Reproduce the local checks
 
 Use the [offline environment](compatibility.md), a fresh working directory for each generated fixture, the [mock Terraform setup](../terraform/README.md) and the committed HTML examples. The optional accessibility smoke check requires a separate environment with Playwright and local Chromium. The load test runs in its own process because the synthetic roster temporarily replaces the in-memory site configuration.

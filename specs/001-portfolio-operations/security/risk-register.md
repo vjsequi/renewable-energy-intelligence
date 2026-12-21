@@ -90,3 +90,15 @@ These findings concern baseline `52735b37c0f2664c18dd86f28244e0b18a15d8e6` and [
 | RISK-10 · Medium | Offline builds should select the reviewed environment. Three launches depended on the executable search path. | The shared launcher now pins the active interpreter and offline target. Release maintainer to check the builder environment and [eight remaining static findings](../../../ops/release.md) before T045 closure. |
 | RISK-07 · Medium | A recovery worker missing a historical decoder must stop. The restore API lacked an explicit installed-decoder check. | [Isolated replay](../../../ops/recovery.md) now refuses a required missing decoder. Platform owner to verify the real decoder inventory, timed recovery and human resumption before any operational use. |
 | RISK-07 · Test defect | Duplicate instrumentation exhausted the manager quota in the first 500-site run. | [Retest](../../../ops/capacity.md) removed duplicate queries without raising limits. Platform owner and independent reviewer to check the workload, deployment cost and real latency before reliance. |
+
+## Follow-up developer evidence on 21 December 2026
+
+**[Candidate 7b20d84](../../../ops/evidence/7b20d84/README.md)** · No change to prior owner decisions. The following actions remain open. Assigned roles must supply named independent reviewers and evidence before closing T045. A fresh digest and retest are required after changes.
+
+| Risk and developer priority | Original observation | Containment and next evidence |
+| --- | --- | --- |
+| RISK-10 · High | GitHub reported both branches unprotected and an unsigned revision without automated check runs. The local source digest can be reproduced, but has no authenticated release builder or independent review. | Release maintainer to keep the hold and establish verified review, build isolation, signed or independently authenticated evidence and a separate authority before final handoff. No repository settings changed. |
+| RISK-09 · Medium | CKV_GCP_62 found no bucket access logging destination in the module. | Platform owner to demonstrate equivalent, restricted audit coverage for replay access or implement it and retest before operational use. |
+| RISK-07 and RISK-09 · Medium | CKV_GCP_78 found no archive versioning. The archive is a seven-day secondary copy. | Platform owner to verify recovery and access restrictions together with removal of all copies by the effective expiry. No retention extension made. |
+| RISK-08 · Review required | CKV_GCP_80, CKV_GCP_81 twice and CKV_GCP_83 expect customer key custody. CTRL-08 calls for Google-managed encryption for this pilot. | Security reviewer to confirm applicability and effective encryption before clearance. No exception granted. |
+| RISK-10 · Review required | Python and dashboard scanners retained the [source observations](../../../ops/evidence/7b20d84/source.json). Locked Python dependency and history checks had no matches. | Application reviewer to confirm dispositions independently. Release maintainer to check current upstream advisories and the eventual build before promotion. |

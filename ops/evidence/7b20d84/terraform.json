@@ -1,0 +1,157 @@
+{
+  "summary": {
+    "passed": 8,
+    "failed": 6,
+    "skipped": 0,
+    "parsing_errors": 0,
+    "resource_count": 25,
+    "checkov_version": "3.4.15"
+  },
+  "results": {
+    "passed_checks": [
+      {
+        "check": "CKV_GCP_99",
+        "resource": "google_pubsub_topic_iam_member.intake",
+        "path": "terraform/access.tf",
+        "lines": [
+          2,
+          8
+        ],
+        "rule": "Ensure that Pub/Sub Topics are not anonymously or publicly accessible"
+      },
+      {
+        "check": "CKV_GCP_100",
+        "resource": "google_bigquery_table_iam_member.export",
+        "path": "terraform/access.tf",
+        "lines": [
+          33,
+          39
+        ],
+        "rule": "Ensure that BigQuery Tables are not anonymously or publicly accessible"
+      },
+      {
+        "check": "CKV_GCP_28",
+        "resource": "google_storage_bucket_iam_member.export",
+        "path": "terraform/access.tf",
+        "lines": [
+          48,
+          52
+        ],
+        "rule": "Ensure that Cloud Storage bucket is not anonymously or publicly accessible"
+      },
+      {
+        "check": "CKV_GCP_15",
+        "resource": "google_bigquery_dataset.zone[\"replay\"]",
+        "path": "terraform/storage.tf",
+        "lines": [
+          2,
+          17
+        ],
+        "rule": "Ensure that BigQuery datasets are not anonymously or publicly accessible"
+      },
+      {
+        "check": "CKV_GCP_121",
+        "resource": "google_bigquery_table.receipts",
+        "path": "terraform/storage.tf",
+        "lines": [
+          19,
+          33
+        ],
+        "rule": "Ensure BigQuery tables have deletion protection enabled"
+      },
+      {
+        "check": "CKV_GCP_29",
+        "resource": "google_storage_bucket.archive",
+        "path": "terraform/storage.tf",
+        "lines": [
+          36,
+          54
+        ],
+        "rule": "Ensure that Cloud Storage buckets have uniform bucket-level access enabled"
+      },
+      {
+        "check": "CKV_GCP_114",
+        "resource": "google_storage_bucket.archive",
+        "path": "terraform/storage.tf",
+        "lines": [
+          36,
+          54
+        ],
+        "rule": "Ensure public access prevention is enforced on Cloud Storage bucket"
+      },
+      {
+        "check": "CKV_GCP_15",
+        "resource": "google_bigquery_dataset.zone[\"raw\"]",
+        "path": "terraform/storage.tf",
+        "lines": [
+          2,
+          17
+        ],
+        "rule": "Ensure that BigQuery datasets are not anonymously or publicly accessible"
+      }
+    ],
+    "failed_checks": [
+      {
+        "check": "CKV_GCP_83",
+        "resource": "google_pubsub_topic.events",
+        "path": "terraform/delivery.tf",
+        "lines": [
+          1,
+          20
+        ],
+        "rule": "Ensure PubSub Topics are encrypted with Customer Supplied Encryption Keys (CSEK)"
+      },
+      {
+        "check": "CKV_GCP_81",
+        "resource": "google_bigquery_dataset.zone[\"replay\"]",
+        "path": "terraform/storage.tf",
+        "lines": [
+          2,
+          17
+        ],
+        "rule": "Ensure Big Query Datasets are encrypted with Customer Supplied Encryption Keys (CSEK)"
+      },
+      {
+        "check": "CKV_GCP_80",
+        "resource": "google_bigquery_table.receipts",
+        "path": "terraform/storage.tf",
+        "lines": [
+          19,
+          33
+        ],
+        "rule": "Ensure Big Query Tables are encrypted with Customer Supplied Encryption Keys (CSEK)"
+      },
+      {
+        "check": "CKV_GCP_62",
+        "resource": "google_storage_bucket.archive",
+        "path": "terraform/storage.tf",
+        "lines": [
+          36,
+          54
+        ],
+        "rule": "Bucket should log access"
+      },
+      {
+        "check": "CKV_GCP_78",
+        "resource": "google_storage_bucket.archive",
+        "path": "terraform/storage.tf",
+        "lines": [
+          36,
+          54
+        ],
+        "rule": "Ensure Cloud storage has versioning enabled"
+      },
+      {
+        "check": "CKV_GCP_81",
+        "resource": "google_bigquery_dataset.zone[\"raw\"]",
+        "path": "terraform/storage.tf",
+        "lines": [
+          2,
+          17
+        ],
+        "rule": "Ensure Big Query Datasets are encrypted with Customer Supplied Encryption Keys (CSEK)"
+      }
+    ],
+    "skipped_checks": []
+  }
+}
