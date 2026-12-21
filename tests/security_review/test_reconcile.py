@@ -86,6 +86,9 @@ def test_scanner_locations_must_be_inside_the_rescanned_candidate(review, tmp_pa
     item["filename"] = str(tmp_path / "other/services/read/pilot.py")
     with pytest.raises(ValueError):
         review.ruff_rows([item], tmp_path / "candidate")
+    (tmp_path / "other").symlink_to(tmp_path / "candidate")
+    with pytest.raises(ValueError):
+        review.ruff_rows([item], tmp_path / "candidate")
 
 
 def test_malformed_empty_secret_report_cannot_match_no_findings(review):
@@ -120,3 +123,39 @@ def test_same_check_id_on_another_resource_is_a_different_finding(review):
     row["resource"] = "raw"
     with pytest.raises(ValueError, match="Checkov"):
         review.compare_terraform(scanned, expected)
+
+
+@pytest.mark.parametrize(
+    "change",
+    ["content", "extra", "missing", "empty-dir", "file-link", "dir-link", "root-link", "hard-link"],
+)
+def test_candidate_must_match_archive_without_links(review, tmp_path, change):
+    import tarfile
+
+    candidate = tmp_path / "candidate"
+    app = candidate / "app"
+    app.mkdir(parents=True)
+    file = app / "main.py"
+    file.write_bytes(b"first")
+    source = tmp_path / "source.tar"
+    with tarfile.open(source, "w") as archive:
+        archive.add(app, arcname="app")
+    data = source.read_bytes()
+    review.check_candidate(candidate, data)
+
+    if change == "content":
+        file.write_bytes(b"other")
+    elif change == "extra":
+        (app / ".hidden").touch()
+    elif change == "missing":
+        file.unlink()
+    elif change == "empty-dir":
+        (candidate / "extra").mkdir()
+    elif change == "hard-link":
+        (tmp_path / "alias").hardlink_to(file)
+    else:
+        target = {"file-link": file, "dir-link": app, "root-link": candidate}[change]
+        original = target.rename(tmp_path / "external")
+        target.symlink_to(original)
+    with pytest.raises(ValueError, match="candidate"):
+        review.check_candidate(candidate, data)

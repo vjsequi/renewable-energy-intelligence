@@ -3,8 +3,10 @@
 import hashlib
 import io
 import json
+import os
 import posixpath
 import re
+import stat
 import sys
 import tarfile
 from collections import Counter
@@ -58,10 +60,45 @@ def checked_bytes(path, expected):
     return data
 
 
+def check_candidate(candidate, data):
+    """Compare the live tree to already digest-checked tar bytes without following links."""
+    flags = os.O_RDONLY | os.O_NOFOLLOW
+    with tarfile.open(fileobj=io.BytesIO(data), mode="r:") as archive:
+        remaining = {member.name: member for member in archive}
+
+        def visit(name, parent=None, prefix=""):
+            directory = os.open(name, flags | os.O_DIRECTORY, dir_fd=parent)
+            try:
+                for child in os.listdir(directory):
+                    path = prefix + child
+                    member = remaining.pop(path, None)
+                    if member is None:
+                        raise ValueError("unexpected candidate entry")
+                    if member.isdir():
+                        visit(child, directory, path + "/")
+                        continue
+                    info = os.stat(child, dir_fd=directory, follow_symlinks=False)
+                    if not member.isfile() or not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+                        raise ValueError("invalid candidate file")
+                    fd = os.open(child, flags | os.O_NONBLOCK, dir_fd=directory)
+                    with os.fdopen(fd, "rb") as actual, archive.extractfile(member) as expected:
+                        if actual.read(member.size + 1) != expected.read():
+                            raise ValueError("candidate file differs")
+            finally:
+                os.close(directory)
+
+        try:
+            visit(candidate)
+        except OSError:
+            raise ValueError("candidate directory or file unavailable") from None
+        if remaining:
+            raise ValueError("missing candidate entry")
+
+
 def ruff_rows(items, candidate):
     return [
         {
-            "file": Path(row["filename"]).resolve().relative_to(candidate).as_posix(),
+            "file": Path(row["filename"]).relative_to(candidate).as_posix(),
             "line": row["location"]["row"],
             "code": row["code"],
         }
@@ -94,7 +131,7 @@ def compare_source(folder, source):
     )
     js = json.loads((folder / "eslint.json").read_bytes())
     expected = source["eslint"]["files"]
-    names = [Path(j["filePath"]).resolve().relative_to(candidate).as_posix() for j in js]
+    names = [Path(j["filePath"]).relative_to(candidate).as_posix() for j in js]
     compare("ESLint files", expected.keys(), names)
     warnings = []
     for name, report in zip(names, js, strict=True):
@@ -149,7 +186,8 @@ def compare_terraform(actual, original):
 
 def reconcile(folder):
     manifest = json.loads(checked_bytes(PACKET / "manifest.json", MANIFEST))
-    checked_bytes(folder / "source.tar", manifest["digest"])
+    source = checked_bytes(folder / "source.tar", manifest["digest"])
+    check_candidate(folder / "candidate", source)
     data = checked_bytes(folder / "cases.tar", CASES)
     with tarfile.open(fileobj=io.BytesIO(data), mode="r:") as archive:
         if archive.pax_headers.get("comment") != manifest["source"]:

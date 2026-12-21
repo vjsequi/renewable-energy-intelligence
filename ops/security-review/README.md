@@ -48,6 +48,12 @@ The [source report](../evidence/7b20d84/source.json) has eight Ruff 0.17.8 findi
 
 Keep the hold. After any change, record a new digest, link the original finding, change revision, responsible reviewer and independent retest. Quarantine affected artifacts on a material advisory or lost provenance. Validate any rollback digest and current grants before reuse.
 
+## Extracted files
+
+At `4f646055b4c0014cd28fe1204f48555815861bdf` the comparison checked the archive digest but accepted an extra `.ruff_cache` directory in the extracted tree. The revised check rejects that tree. It requires the same 140 regular files, bytes and 27 directories as the pinned tar, rejects links and unexpected entries, and reads paths relative to open directory handles on Linux. Use a fresh directory and disable the Ruff cache as shown below. Keep all reports outside `candidate/`.
+
+This measures bytes at comparison time. It cannot establish the files present during an earlier scan, authenticate scanner execution or prove build provenance. The hold remains in force.
+
 ## Repeat locally
 
 Use a private Bash session in the evidence checkout with Python 3.12, Git 2.56.1, the scanner versions above and a clean, offline environment. Put the project Python first on `PATH`. In the first replay the scanner interpreter lacked pytest. With the project interpreter the procedure reproduced the comparison and all 41 targeted tests passed in 11.16 seconds. Set `ESLINT_CONFIG` to an absolute path for the locally installed plugin's recommended configuration plus the four error rules in [source.json](../evidence/7b20d84/source.json). Keep scanner output private outside the checkout. The byte comparisons use developer values for internal consistency. Independent review needs a trusted manifest pin and separately authenticated scanner origin, versions, execution and scope.
@@ -69,7 +75,7 @@ gitleaks git --log-opts="--full-history -m $revision" --redact=100 --report-form
   gitleaks dir --redact=100 --report-format json --report-path "$run/secrets.json" .
   # The three tools with retained failures return 1. Reject other errors.
   files=(analytics clients collectors ops services simulator)
-  ruff check "${files[@]}" --select S --ignore-noqa --output-format json > "$run/ruff.json" || test $? = 1
+  ruff check "${files[@]}" --no-cache --select S --ignore-noqa --output-format json > "$run/ruff.json" || test $? = 1
   bandit -q -r "${files[@]}" --ignore-nosec -f json -o "$run/bandit.json" || test $? = 1
   eslint -c "${ESLINT_CONFIG:?}" --format json clients/dashboard/*.js > "$run/eslint.json"
   CKV_SKIP_UPDATE_CHECK=true AWS_EC2_METADATA_DISABLED=true checkov -d terraform --framework terraform --skip-download --download-external-modules false -o json > "$run/terraform.json" || test $? = 1
