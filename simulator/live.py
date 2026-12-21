@@ -311,7 +311,8 @@ class Exercise:
         return self.frames
 
 
-def compile_replay(folder):
+def build_views(folder):
+    """Compile the shared offline dbt views against an empty warehouse."""
     path = folder / "solar.duckdb"
     if path.exists():
         raise FileExistsError(path)
@@ -329,6 +330,11 @@ def compile_replay(folder):
             DBT_SEND_ANONYMOUS_USAGE_STATS="false",
         ),
     )
+    return path
+
+
+def compile_replay(folder):
+    path = build_views(folder)
     with duckdb.connect(str(path)) as db:
         db.execute("set TimeZone='UTC'")
         return Exercise(db, folder).run()
@@ -384,6 +390,31 @@ class Feed:
         return self.reader.query(self.user, self.action, path=path, known_version=known)
 
 
+class LocalHandler(BaseHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+    def respond(self, status, content=b"", kind="application/json"):
+        self.send_response(status)
+        self.send_header("Content-Type", kind + "; charset=utf-8")
+        self.send_header("Content-Length", str(len(content)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Cross-Origin-Resource-Policy", "same-origin")
+        self.end_headers()
+        self.wfile.write(content)
+
+    def same_origin(self):
+        host = f"127.0.0.1:{self.server.server_port}"
+        origin = "http://" + host
+        return (
+            self.headers.get_all("Host") == [host]
+            and self.headers.get_all("Origin", [origin]) == [origin]
+            and self.headers.get_all("Sec-Fetch-Site", ["none"]) in (["none"], ["same-origin"])
+        )
+
+
 def serve(frames, port):
     """Loopback-only exercise. No user accounts, cloud clients or external listeners."""
     from clients.dashboard.playback import page, serialize
@@ -400,27 +431,9 @@ def serve(frames, port):
 
     feed = Feed(frames, clock)
 
-    class Handler(BaseHTTPRequestHandler):
-        def log_message(self, *args):
-            pass
-
-        def respond(self, status, content=b"", kind="application/json"):
-            self.send_response(status)
-            self.send_header("Content-Type", kind + "; charset=utf-8")
-            self.send_header("Content-Length", str(len(content)))
-            self.send_header("Cache-Control", "no-store")
-            self.send_header("X-Content-Type-Options", "nosniff")
-            self.send_header("X-Frame-Options", "DENY")
-            self.send_header("Cross-Origin-Resource-Policy", "same-origin")
-            self.end_headers()
-            self.wfile.write(content)
-
+    class Handler(LocalHandler):
         def do_GET(self):
-            if (
-                self.headers.get("Host") != origin[7:]
-                or self.headers.get("Origin", origin) != origin
-                or self.headers.get("Sec-Fetch-Site", "none") not in {"none", "same-origin"}
-            ):
+            if not self.same_origin():
                 return self.respond(403)
             if self.path == "/":
                 return self.respond(200, document, "text/html")

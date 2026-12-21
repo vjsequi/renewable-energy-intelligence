@@ -2,6 +2,33 @@
 
 Use this exercise to test the generation path when a site sits across a network boundary. It uses the existing [generation contract](../specs/001-portfolio-operations/contracts/events.md#authenticated-submission) and the [site identity policy](../ops/identity.yaml) on one computer. No cloud account, service account key or weather API is needed.
 
+## Follow the portfolio through one day
+
+Open the [portable replay](../examples/portfolio-replay.html) locally to play without a server. To follow actual test messages arriving on loopback, use the repository's [Python setup](../README.md) with the analytics group and run the first command below. The second builds a private offline file at a fresh path.
+
+```bash
+uv run --offline --frozen --group analytics python -m simulator.portfolio_day --serve --speed 300
+uv run --offline --frozen --group analytics python -m simulator.portfolio_day --html ../rei-day.html
+```
+
+Open [the local dashboard](http://127.0.0.1:8767/) and wait for dbt and the first complete batch. At 300× the scheduler targets one five-minute step per second. Processing can take longer. Use `--speed 0` for no intentional delays. **Pause** stops the display only. **Catch up** returns to the latest report. **Next event** becomes available when the day is complete. Stop with Ctrl+C. A stopped service, denied read or failed poll hides the dashboard. Restart the exercise to regenerate the reports.
+
+Choose one fixed synthetic scope at launch with `--role portfolio` (all six, default), `manager` (all solar), `operator` (S01 and S02) or `planner` (W01). Technology buttons filter within this scope. Loopback uses the same test role for anyone who can reach the listener. Keep the exercise on a trusted local machine. Offline copies contain their full authorized history and retain it after a grant changes.
+
+### What to inspect
+
+| Madrid time on 18 June 2026 | Evidence |
+| --- | --- |
+| 10:10 | Mérida opens after three shortfalls. At 10:45 recovery is 1/2. It clears at 10:50. |
+| 12:10 | Alcázar de San Juan has six identical readings while radiation varies by 348.44 W/m². The next changed reading clears the warning at 12:25. |
+| 15:20 | Tabernas opens. Its 15:25 observation remains current through 15:40. At 15:45 the assessment pauses and generation stays visible. |
+| 16:00 | Current weather returns. The first recovery reading alone leaves the warning pending. The second clears it at 16:05. |
+| 24:00 | The closing midnight reading belongs to 18 June. The full portfolio has 1,728 readings and 784.23 MWh. |
+
+The [day runner](portfolio_day.py) constructs 24 hours of invented hourly archive data, starting at 22:00 UTC on 17 June 2024. The sender clock replays them two years later. It starts one local HTTPS process per site and loses the first acknowledgement. A station simulator supplies separate radiation observations. The analytical path sees accepted receipts and station evidence. It has no access to the private fault schedule through the dashboard contract. The first retry counts only once in the dbt results. Each published instant is assessed with only the evidence available through that interval.
+
+The browser polls the local read endpoint once per second for new frames, including while paused. Playback speed affects the display of recorded frames. The live clock follows the sender process. A batch that lacks any site's report stops this lab exercise. Missing generation, late corrections and wind forecast revisions have separate exercises. This demo uses a temporary DuckDB warehouse and memory, with no Firestore, BigQuery or live provider connection. It is fixed to this 24-hour day.
+
 ## Run a two-hour exercise
 
 From the repository root, use a fresh, private output directory outside the checkout for each command. The first exercise runs as quickly as the receiver responds. The second runs at 300× speed, one five-minute step per second, with one lost acknowledgement.

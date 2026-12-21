@@ -4,6 +4,12 @@ Six fictional sites in mainland Spain support three decisions. Operators investi
 
 **[Stage 4 approved](specs/001-portfolio-operations/stage-4.md) · Stage 5 in progress** · [H3 approval](https://github.com/vjsequi/renewable-energy-intelligence/issues/5#issuecomment-7865844523)
 
+## Watch one day across Spain
+
+Download [the six-site replay](examples/portfolio-replay.html) using **Download raw file** on GitHub. Open it in a browser with JavaScript enabled. It starts paused at **10:10 Madrid time on 18 June 2026** when the first warning opens at Mérida. Select **Play** to advance five minutes per second or **Next event** to skip to the next warning change. Drag the clock back to investigate earlier evidence. The two technology selectors stay in sync.
+
+Select a sun or turbine for reported power, cumulative energy and its chart. Solar sites also show expected output when eligible, the simulated station reading and any open investigation. Watch the meter at Alcázar de San Juan freeze at 12:10 and the Tabernas warning go pending at 15:45. The [local sender mode](simulator/README.md#follow-the-portfolio-through-one-day) follows six independent HTTPS senders on one computer. Both modes use invented weather. The wind maintenance comparison below uses a separate December forecast.
+
 ## Explore the portfolio
 
 Download [the six-site dashboard](examples/portfolio-operations.html) with **Download raw file** on GitHub and open it locally. Select **All**, **Solar** or **Wind** above the map or beside **Sites**. Both controls update the same totals, coverage, markers and details. The map keeps its scale during the switch. Users with one technology see only their assigned sites and skip the switch.

@@ -100,7 +100,8 @@ def slots(path, start, folder, *, seed):
     yield from frames(archive(path, start), start, folder, seed=seed)
 
 
-def frames(history, start, folder, *, seed):
+def frames(history, start, folder, *, seed, faults_at=None):
+    previous = {}
     digest, hours = history
     for offset, source in enumerate(sorted(hours)):
         hour = start + offset * HOUR
@@ -114,7 +115,16 @@ def frames(history, start, folder, *, seed):
                 else (ref + "/independent", None)
                 for site in SITES
             }
-            yield end, tick(folder, end, seed, drivers=inputs)
+            reports = tick(
+                folder,
+                end,
+                seed,
+                drivers=inputs,
+                faults=faults_at(end) if faults_at else None,
+                previous=previous,
+            )
+            previous = {r["payload"]["site"]: r["payload"]["power_mw"] for r in reports}
+            yield end, reports
 
 
 @contextmanager
@@ -180,7 +190,9 @@ def summarize(lab, expected, attempts):
     }
 
 
-def run(path, start, folder, *, speed=0, lose_first_ack=False, seed=71):
+def run(
+    path, start, folder, *, speed=0, lose_first_ack=False, seed=71, faults_at=None, on_batch=None
+):
     if not math.isfinite(speed) or (speed != 0 and speed < 1):
         raise ValueError("speed must be zero for immediate replay or at least one")
     start = utc(start)
@@ -189,7 +201,7 @@ def run(path, start, folder, *, speed=0, lose_first_ack=False, seed=71):
     folder.mkdir(mode=0o700)
     truth = folder / "private"
     truth.mkdir(mode=0o700)
-    schedule = frames(history, start, truth, seed=seed)
+    schedule = frames(history, start, truth, seed=seed, faults_at=faults_at)
     end, sent_at = start, time.monotonic()
     expected = set()
     attempts = 0
@@ -219,9 +231,12 @@ def run(path, start, folder, *, speed=0, lose_first_ack=False, seed=71):
                 if not response:
                     raise ConnectionError("sender exited without acknowledgement")
                 attempts += int(response)
-            for message in lab.broker.changes[previous:]:
+            received = lab.broker.changes[previous:]
+            for message in received:
                 stream.write(message + b"\n")
             stream.flush()
+            if on_batch is not None:
+                on_batch(end, received)
         result = summarize(lab, expected, attempts)
         result["input"] = (
             "synthetic example"
