@@ -257,3 +257,7 @@ Repeat the [81c9929 scanner checks](../../../ops/validation.md#scanner-and-hando
 ### ST-10B · SEC-10 · CTRL-10 · 22 December 2026
 
 Repeat the [local fetch checks](../../../ops/validation.md#fetch-isolation-regression) on 7befb48. Require a substituted commit, a tree or a tag to stop before checkout. Trace only synthetic markers. Separately, use [c9b0102](../../../ops/security-review/README.md#verify-a-clean-reviewer-checkout) to compare a private clone of a55de2c against independently established pins. Require rejection of changed recipe bytes or extra ignored files even with a clean Git status. A match remains on hold. Independent verification of the protected builder, identity and evidence is pending.
+
+### ST-10B and ST-10C · SEC-10 · CTRL-10 · 22 December 2026
+
+Repeat the [report substitutions](../../../ops/validation.md#build-report-regression) at 6faeb1f. Require the archive, manifest and report to refer to one reviewed revision even when each file matches its own supplied digest. Reject stale recipe or test references after recomputing fixture hashes. The [checkout retest](../../../ops/validation.md#handoff-checkout-regression) covers failure paths in child interpreters. Record the checkout result separately from the test count. The independent verifier must establish the trusted inputs and actual build isolation.

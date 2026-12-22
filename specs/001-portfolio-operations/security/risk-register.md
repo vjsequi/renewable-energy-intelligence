@@ -168,3 +168,7 @@ The [scanner comparison at 81c9929](../../../ops/evidence/a55de2c/README.md#scan
 ### RISK-10 · Checkout integrity on 22 December 2026
 
 A [clean Git status](../../../ops/validation.md#full-checkout-regression) and an identical build report missed an ignored Python cache in the control run. The release maintainer should compare all files before and after the build in an isolated workspace. The [fetch correction](../../../ops/validation.md#fetch-isolation-regression) addresses commit identity and token inheritance on a separate branch. The platform reviewer still needs to verify protected source, real runner boundaries and credential handling. RISK-10 remains open.
+
+### RISK-10 · Mixed build evidence on 22 December 2026
+
+In the [selection trial](../../../ops/validation.md#build-report-regression), the frozen archive and a different build report passed separate checks with their respective pins. The [pilot handoff](../../../ops/evidence/a55de2c/README.md#compare-offline) now cross-checks the pins and the full report. The frozen test run also left an [ignored cache](../../../ops/validation.md#handoff-checkout-regression). The build lead must keep test and build clones separate. Before a fresh manifest is trusted, the security reviewer must check [scanner scope](../../../ops/validation.md#earlier-scanner-reports), including CI files and tool exits. The independent verifier owns source and builder authentication. Consistent inputs supplied by one untrusted party remain insufficient. Open.

@@ -30,6 +30,8 @@ The first mapping attempt counted 41 rows because a later evidence table repeats
 
 ## Repeat either selection
 
+**Use a disposable clone for the frozen tests.** The [checkout retest](../../../ops/validation.md#handoff-checkout-regression) found that two denial tests at a55de2c write ignored Python bytecode even when all identifiers pass. Preserve the original result, record the failed checkout comparison separately and keep that clone out of the build and review process. Use a fresh clone for the [pinned build](../../../ops/evidence/a55de2c/README.md#compare-offline). The correction at 6faeb1f applies only to the working branch.
+
 Use an isolated, clean Linux checkout of the full revision above with the [locked toolchain](../../../ops/validation.md#integrated-source-regression), no credentials, offline uv, UTC, disabled telemetry and a private home. Use the absolute path to the TSV from this later evidence revision as `map`. Keep it outside the checkout. Set `scratch` to an existing private directory outside the checkout and `scope` to `release` or `all`. Only process the JUnit file generated locally by this run. The commands check the map before using it as pytest input.
 
 ~~~bash
