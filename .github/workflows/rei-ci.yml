@@ -24,10 +24,17 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]]
+          [[ -v GH_TOKEN && ${#GH_TOKEN} -gt 0 ]]
+          export -n GH_TOKEN
           git init -q
-          git -c credential.helper= -c 'credential.helper=!gh auth git-credential' \
-            fetch --no-tags --no-recurse-submodules --depth=1 \
-            https://github.com/vjsequi/renewable-energy-intelligence.git "$GITHUB_SHA"
+          export GH_TOKEN
+          GIT_TERMINAL_PROMPT=0 \
+            git -c credential.helper= -c 'credential.helper=!gh auth git-credential' \
+              fetch --no-tags --no-recurse-submodules --depth=1 \
+                https://github.com/vjsequi/renewable-energy-intelligence.git "$GITHUB_SHA"
+          unset GH_TOKEN
+          fetched=$(git rev-parse --verify 'FETCH_HEAD^{commit}')
+          test "$fetched" = "$GITHUB_SHA"
       - name: Build twice and test the exported source
         run: |
           set -euo pipefail
