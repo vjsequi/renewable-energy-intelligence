@@ -24,6 +24,9 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$GITHUB_WORKFLOW_SHA" = "$GITHUB_SHA"
+          test -n "$GITHUB_REF"
+          test "$GITHUB_WORKFLOW_REF" = "vjsequi/renewable-energy-intelligence/.github/workflows/rei-ci.yml@$GITHUB_REF"
           [[ -v GH_TOKEN && ${#GH_TOKEN} -gt 0 ]]
           export -n GH_TOKEN
           git init -q

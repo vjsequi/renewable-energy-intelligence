@@ -11,6 +11,8 @@ import yaml
 
 FLOW = Path(__file__).resolve().parents[2] / ".github/workflows/rei-ci.yml"
 REMOTE = "https://github.com/vjsequi/renewable-energy-intelligence.git"
+WORKFLOW = "vjsequi/renewable-energy-intelligence/.github/workflows/rei-ci.yml"
+REF = "refs/heads/codex/001-portfolio-lld"
 PROBE = """
 import json, os, sys
 print(json.dumps([sys.argv[1:], sorted(os.environ), any(
@@ -65,8 +67,18 @@ def lab(tmp_path):
     steps = yaml.load(FLOW.read_text(), Loader=yaml.BaseLoader)["jobs"]["source"]["steps"]
     marker = "fixture-" + uuid.uuid4().hex
 
-    def step(index, revision, token=None, *, prefix=""):
-        values = env | {"GITHUB_SHA": revision}
+    def step(index, revision, token=None, *, prefix="", context=None):
+        values = env | {
+            "GITHUB_SHA": revision,
+            "GITHUB_REF": REF,
+            "GITHUB_WORKFLOW_SHA": revision,
+            "GITHUB_WORKFLOW_REF": f"{WORKFLOW}@{REF}",
+        }
+        for key, value in (context or {}).items():
+            if value is None:
+                del values[key]
+            else:
+                values[key] = value
         if index == 0:
             # Redirect exactly the workflow repository. Git refuses network transports.
             values.update(
@@ -89,15 +101,17 @@ def lab(tmp_path):
     return checkout, event, marker, step, git
 
 
-def test_fetches_only_event_and_builds_without_marker(lab):
+@pytest.mark.parametrize("branch", [REF, "refs/heads/main"])
+def test_fetches_only_event_and_builds_without_marker(lab, branch):
     checkout, event, marker, step, _ = lab
-    assert step(0, event, marker).returncode == 0
+    context = {"GITHUB_REF": branch, "GITHUB_WORKFLOW_REF": f"{WORKFLOW}@{branch}"}
+    assert step(0, event, marker, context=context).returncode == 0
     assert {p.name for p in checkout.iterdir()} == {".git"}
     repo = checkout / ".git"
     assert (repo / "shallow").read_text().strip() == event
     assert not (repo / "refs/tags/review").exists()
     assert "credential" not in (repo / "config").read_text().lower()
-    result = step(1, event)
+    result = step(1, event, context=context)
     assert result.returncode == 0 and (repo / "HEAD").read_text().strip() == event
     args, keys, marked = json.loads(result.stdout)
     assert args == [event] and not marked
@@ -108,6 +122,40 @@ def test_fetches_only_event_and_builds_without_marker(lab):
 def test_invalid_event_rejected_before_git_init(lab, revision):
     checkout, _, marker, step, _ = lab
     assert step(0, revision, marker).returncode != 0
+    assert not list(checkout.iterdir())
+
+
+def test_workflow_from_a_later_commit_stops_before_git_init(lab):
+    checkout, event, marker, step, git = lab
+    later = git("rev-parse", "HEAD")
+    assert event != later
+    assert step(0, event, marker, context={"GITHUB_WORKFLOW_SHA": later}).returncode != 0
+    assert not list(checkout.iterdir())
+
+
+@pytest.mark.parametrize(
+    "context",
+    [
+        {"GITHUB_WORKFLOW_SHA": None},
+        {"GITHUB_WORKFLOW_SHA": ""},
+        {"GITHUB_WORKFLOW_SHA": "*"},
+        {"GITHUB_WORKFLOW_REF": None},
+        {"GITHUB_WORKFLOW_REF": ""},
+        {"GITHUB_WORKFLOW_REF": f"{WORKFLOW}@refs/heads/main"},
+        {"GITHUB_WORKFLOW_REF": f"{WORKFLOW}@refs/heads/*"},
+        {"GITHUB_WORKFLOW_REF": f"{WORKFLOW}.other@{REF}"},
+        {"GITHUB_WORKFLOW_REF": f"other/{WORKFLOW}@{REF}"},
+        {"GITHUB_REF": None},
+        {"GITHUB_REF": "", "GITHUB_WORKFLOW_REF": f"{WORKFLOW}@"},
+    ],
+)
+def test_wrong_or_missing_workflow_identity_stops_before_any_git_command(lab, context):
+    checkout, event, marker, step, _ = lab
+    result = step(
+        0, event, marker, prefix="git() { echo git-started; return 99; }\n", context=context
+    )
+    assert result.returncode != 0
+    assert not result.stdout
     assert not list(checkout.iterdir())
 
 
