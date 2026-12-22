@@ -1,6 +1,7 @@
 """Compare two quiescent Linux uv environments without executing installed code."""
 
 import argparse
+import base64
 import csv
 import hashlib
 import io
@@ -36,9 +37,13 @@ SCAFFOLD = {
 }
 
 
+class ComparisonError(ValueError):
+    """A diagnostic with no path or package-controlled text."""
+
+
 def require(ok, reason):
     if not ok:
-        raise ValueError(reason)
+        raise ComparisonError(reason)
 
 
 def linux_pins():
@@ -69,7 +74,7 @@ def directory(path, parent=None):
         os.close(fd)
 
 
-def walk(fd, prefix, metadata):
+def walk(fd, prefix, metadata, measurements):
     yield prefix or ".", os.fstat(fd).st_mode, None
     names = os.listdir(fd)
     require(names, "unexpected empty directory")
@@ -78,7 +83,7 @@ def walk(fd, prefix, metadata):
         mode = os.stat(name, dir_fd=fd, follow_symlinks=False).st_mode
         if stat.S_ISDIR(mode):
             with directory(name, fd) as child:
-                yield from walk(child, path + "/", metadata)
+                yield from walk(child, path + "/", metadata, measurements)
         elif stat.S_ISLNK(mode):
             yield path, mode, os.readlink(name, dir_fd=fd)
         else:
@@ -92,12 +97,21 @@ def walk(fd, prefix, metadata):
                     digest = hashlib.sha256(metadata[path])
                 else:
                     digest = hashlib.file_digest(stream, "sha256")
+                if measurements is not None:
+                    encoded = base64.urlsafe_b64encode(digest.digest()).decode().rstrip("=")
+                    measurements[path] = (
+                        "sha256=" + encoded,
+                        str(os.fstat(stream.fileno()).st_size),
+                    )
                 yield path, mode, digest.hexdigest()
 
 
-def snapshot(fd, pins):
+def snapshot(fd, pins, check_records):
     metadata = {}
-    rows = sorted(walk(fd, "", metadata))
+    measurements = {} if check_records else None
+    rows = sorted(walk(fd, "", metadata, measurements))
+    checked = mismatches = 0
+    disputed = set()
     files = {path for path, mode, _ in rows if stat.S_ISREG(mode)}
     links = {path for path, mode, _ in rows if stat.S_ISLNK(mode)}
     require(links == LINKS, "unexpected link inventory")
@@ -111,7 +125,10 @@ def snapshot(fd, pins):
         (version,) = headers.get_all("Version", [])
         packages.append((re.sub(r"[-_.]+", "-", name).lower(), version))
         record = path.removesuffix("METADATA") + "RECORD"
-        for item, _, _ in csv.reader(io.StringIO(metadata[record].decode()), strict=True):
+        require(record in metadata, "missing distribution RECORD")
+        owned = set()
+        reader = csv.reader(io.StringIO(metadata[record].decode()), strict=True)
+        for item, checksum, size in reader:
             # A RECORD name is only ever a key. Never open a path supplied by a package.
             if re.fullmatch(r"\.\./\.\./\.\./bin/[^/]+", item):
                 target = item.removeprefix("../../../")
@@ -120,35 +137,70 @@ def snapshot(fd, pins):
                 target = f"{SITE}/{item}"
             require(target in files and target not in SCAFFOLD, "unresolved RECORD path")
             claims.add(target)
+            if measurements is None:
+                continue
+            require(target not in owned, "duplicate RECORD row")
+            owned.add(target)
+            if target == record:
+                require(not checksum and not size, "unexpected RECORD self claim")
+                continue
+            require(not target.endswith(".dist-info/RECORD"), "foreign RECORD claim")
+            require(re.fullmatch(r"sha256=[a-zA-Z0-9_-]{43}", checksum), "invalid RECORD hash")
+            require(re.fullmatch(r"0|[1-9][0-9]*", size), "invalid RECORD size")
+            checked += 1
+            if measurements[target] != (checksum, size):
+                mismatches += 1
+                disputed.add(target)
+        if check_records:
+            require({path, record} <= owned, "missing distribution metadata or RECORD self row")
     require(sorted(packages) == sorted(pins), "installed distribution set differs")
     require(files == claims | SCAFFOLD, "unclaimed or missing file")
-    return rows
+    return rows, (checked, mismatches, len(disputed))
 
 
-def compare(first, second):
+def compare(first, second, *, check_records=False):
     pins = linux_pins()
     with directory(first) as left, directory(second) as right:
         require(not os.path.samestat(os.fstat(left), os.fstat(right)), "same directory")
-        a, b = snapshot(left, pins), snapshot(right, pins)
-    require(a == b, "installed trees differ")
+        a, left_counts = snapshot(left, pins, check_records)
+        b, right_counts = snapshot(right, pins, check_records)
+    require(a == b and left_counts == right_counts, "installed trees differ")
+    checked, mismatches, disputed = left_counts
     encoded = json.dumps(a, separators=(",", ":"), ensure_ascii=True).encode()
-    return {
+    result = {
         "sha256": hashlib.sha256(encoded).hexdigest(),
         "files": sum(stat.S_ISREG(mode) for _, mode, _ in a),
         "directories": sum(stat.S_ISDIR(mode) for _, mode, _ in a),
         "symlinks": len(LINKS),
         "distributions": len(pins),
-        "recordHashesVerified": False,
+        "recordHashesVerified": check_records and mismatches == 0,
         "promotion": "HOLD",
     }
+    if check_records:
+        result.update(
+            recordClaimsPerTree=checked,
+            mismatchedClaimsPerTree=mismatches,
+            mismatchedPathsPerTree=disputed,
+        )
+    return result
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("first")
     parser.add_argument("second")
+    parser.add_argument(
+        "--check-records",
+        action="store_true",
+        help="Also require each distribution's file hashes and sizes to match both trees.",
+    )
     args = parser.parse_args()
     try:
-        print(json.dumps(compare(args.first, args.second), sort_keys=True))
-    except (OSError, KeyError, ValueError, csv.Error, RecursionError) as exc:
+        report = compare(args.first, args.second, check_records=args.check_records)
+        print(json.dumps(report, sort_keys=True))
+        if args.check_records and not report["recordHashesVerified"]:
+            sys.exit("HOLD. Installed files disagree with distribution RECORD claims.")
+    except ComparisonError as exc:
         sys.exit(f"HOLD. Comparison failed. {exc}")
+    except (OSError, KeyError, ValueError, csv.Error, RecursionError):
+        sys.exit("HOLD. Unable to read the installation or parse its metadata.")

@@ -125,10 +125,29 @@ owners and extended attributes are outside this comparison.
 The first comparator accepted matching empty directories and ambiguous paths
 containing `missing/../`. Both examples now fail. All 19 fixture checks passed.
 
-**HOLD.** Equal trees can share the same installation-order collision or altered
-package. The tool does not verify `RECORD` hashes, interpreter targets, tool origin,
-runtime behavior or authorization. Preserve the conflicting dbt claims for
-independent review. This fingerprint is separate from the source tar digest.
+### Check the installed package records
+
+For T045 also run the strict check on the same pair of inactive environments.
+Two identical installations can contain the same incorrect bytes. The default
+comparison still measures repeatability and leaves `recordHashesVerified` false.
+
+~~~bash
+python -I -S ci/installed.py --check-records "$installed/first" "$installed/second"
+~~~
+
+The strict mode compares each distribution's unpadded URL-safe SHA-256 and byte
+count to the file measured during the tree walk. It never follows a path from
+a record. Count all owners of shared files. Require each distribution's own
+metadata and one unhashed self row. Missing, ambiguous or malformed rows fail
+the check. The JSON summary reports counts per installation when the two trees
+match. Any disagreement exits nonzero. Preserve both the output and exit status.
+
+**HOLD.** The [merged installations](../ops/evidence/ab4b5a2/README.md) reproduced
+three discrepant claims over two dbt paths in each tree. Keep this failure
+visible for independent review. A local RECORD and its payload can change
+together. A clean comparison cannot authenticate the wheels, interpreter
+targets, tool origin, runtime behavior or release authority. Keep the installed
+tree fingerprint separate from the source tar digest.
 
 ## Least-privilege CI proposal
 

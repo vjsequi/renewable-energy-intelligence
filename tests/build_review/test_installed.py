@@ -1,5 +1,7 @@
 """ST-10. Compare tiny synthetic installed trees without importing any packages."""
 
+import base64
+import hashlib
 import json
 import os
 import shutil
@@ -14,9 +16,9 @@ ROOT = Path(__file__).resolve().parents[2]
 SITE = "lib/python3.12/site-packages"
 
 
-def compare(one, two):
+def compare(one, two, *options):
     return subprocess.run(
-        [sys.executable, "-I", "-S", ROOT / "ci/installed.py", one, two],
+        [sys.executable, "-I", "-S", ROOT / "ci/installed.py", one, two, *options],
         check=False,
         capture_output=True,
         text=True,
@@ -144,3 +146,95 @@ def test_matching_but_invalid_trees_fail_closed(pair, defect):
                 out.write(unsafe[defect] + ",,\n")
     result = compare(*pair)
     assert result.returncode != 0 and "HOLD" in result.stderr
+
+
+def claim(item, content):
+    digest = base64.urlsafe_b64encode(hashlib.sha256(content).digest()).decode().rstrip("=")
+    return f"{item},sha256={digest},{len(content)}\n"
+
+
+@pytest.fixture
+def hashed_pair(pair):
+    for root in pair:
+        site = root / SITE
+        for folder in site.glob("*.dist-info"):
+            (folder / "RECORD").write_text(
+                claim(f"{folder.name}/METADATA", (folder / "METADATA").read_bytes())
+                + f"{folder.name}/RECORD,,\n"
+            )
+        (root / "bin/tool").write_bytes(b"entry")
+        (site / "shared.py").write_bytes(b"same")
+        owners = sorted(site.glob("*.dist-info/RECORD"))
+        with owners[0].open("a") as first:
+            first.write(claim("../../../bin/tool", b"entry") + claim("shared.py", b"same"))
+        with owners[1].open("a") as second:
+            second.write(claim("shared.py", b"same"))
+    return pair
+
+
+def test_st10a_record_hashes_preserve_tree_measurement_and_hold(hashed_pair):
+    ordinary = json.loads(compare(*hashed_pair).stdout)
+    assert ordinary["recordHashesVerified"] is False
+    result = compare(*hashed_pair, "--check-records")
+    assert result.returncode == 0, result.stderr
+    checked = json.loads(result.stdout)
+    assert checked["sha256"] == ordinary["sha256"]
+    assert checked["promotion"] == "HOLD"
+    assert checked["recordHashesVerified"] is True
+    assert checked["recordClaimsPerTree"] == 121
+    assert checked["mismatchedClaimsPerTree"] == checked["mismatchedPathsPerTree"] == 0
+
+
+@pytest.mark.parametrize("defect,count", [("payload", 2), ("owner", 1), ("size", 1), ("tool", 1)])
+def test_st10b_identical_installs_can_disagree_with_records(hashed_pair, defect, count):
+    for root in hashed_pair:
+        site = root / SITE
+        owner = min(site.glob("*.dist-info/RECORD"))
+        if defect == "payload":
+            (site / "shared.py").write_bytes(b"edit")
+        elif defect == "tool":
+            (root / "bin/tool").write_bytes(b"other")
+        else:
+            expected = claim("shared.py", b"same")
+            bad = claim("shared.py", b"edit") if defect == "owner" else expected[:-2] + "9\n"
+            owner.write_text(owner.read_text().replace(expected, bad))
+    assert compare(*hashed_pair).returncode == 0
+    result = compare(*hashed_pair, "--check-records")
+    assert result.returncode != 0 and "HOLD" in result.stderr
+    checked = json.loads(result.stdout)
+    assert checked["promotion"] == "HOLD" and checked["recordHashesVerified"] is False
+    assert checked["mismatchedClaimsPerTree"] == count
+    assert checked["mismatchedPathsPerTree"] == 1
+    assert "shared.py" not in result.stdout + result.stderr
+
+
+@pytest.mark.parametrize(
+    "defect", ["unhashed", "duplicate", "self", "missing", "size", "algorithm"]
+)
+def test_st10c_incomplete_or_ambiguous_records_are_refused(hashed_pair, defect):
+    for root in hashed_pair:
+        owner = min((root / SITE).glob("*.dist-info/RECORD"))
+        entry = claim("shared.py", b"same")
+        self_row = f"{owner.parent.name}/RECORD,,\n"
+        replacement = {
+            "unhashed": "shared.py,,\n",
+            "duplicate": entry * 2,
+            "self": claim(f"{owner.parent.name}/RECORD", b""),
+            "missing": "",
+            "size": entry[:-2] + "\n",
+            "algorithm": entry.replace("sha256=", "unknown="),
+        }
+        original = self_row if defect in {"self", "missing"} else entry
+        owner.write_text(owner.read_text().replace(original, replacement[defect]))
+    result = compare(*hashed_pair, "--check-records")
+    assert result.returncode != 0 and "HOLD" in result.stderr and not result.stdout
+
+
+def test_st10c_missing_record_does_not_disclose_local_paths(hashed_pair):
+    for root in hashed_pair:
+        package = min((root / SITE).glob("*.dist-info"))
+        (package / "RECORD").unlink()
+        package.rename(package.with_name("private-build-label.dist-info"))
+    result = compare(*hashed_pair, "--check-records")
+    assert result.returncode != 0 and "HOLD" in result.stderr and not result.stdout
+    assert "private-build-label" not in result.stderr
