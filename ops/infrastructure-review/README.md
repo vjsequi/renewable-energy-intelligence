@@ -144,6 +144,22 @@ custody, reopening the decision if classification or supplier obligations change
 | CKV_GCP_62 | `google_storage_bucket.archive` | No bucket logging destination. Platform owner to show protected read, write, delete and denial evidence, including restricted audit access and compliant retention. Remediate missing coverage and retest. |
 | CKV_GCP_78 | `google_storage_bucket.archive` | Versioning absent. Prove create-only rights, deny overwrite and delete, detect loss and recover from retained receipts. Assess any additional copies against noncurrent-version expiry and rights before changing policy. |
 
+### What the resource count covers
+
+The [retained Checkov report](../evidence/7b20d84/terraform.json) counts 25 resources. Compare the eight Terraform files at [a55de2c](https://github.com/vjsequi/renewable-energy-intelligence/commit/a55de2cbc420debf0fc904c2bf3f1c7d90d3764e) with the report by path, line range and resource address.
+
+| Terraform file | Managed blocks | Static count | Passed rows | Failed rows |
+| --- | ---: | ---: | ---: | ---: |
+| `access.tf` | 7 | 8 | 3 | 0 |
+| `delivery.tf` | 4 | 5 | 0 | 1 |
+| `main.tf` | 2 | 6 | 0 | 0 |
+| `storage.tf` | 5 | 6 | 5 | 5 |
+| Four remaining files | 0 | 0 | 0 | 0 |
+
+Expanding only the literal `for_each` collections at lines 20, 72, 37 and 3 respectively accounts for the increase from 18 to 25. Count indirect and conditional declarations once. Checkov 3.4.15 counts distinct graph path and resource pairs. Its report omits the full list, so this arithmetic cannot confirm exact membership or the deployed instance count.
+
+The 14 result rows cover eight addresses from seven blocks. Eleven blocks have no direct result, including both service accounts, four IAM blocks, three subscriptions and two conditional Firestore blocks. An absent row establishes neither a skipped scan nor a successful check. Keep the [pilot assertions](../../tests/infrastructure_review/pilot_review.tftest.hcl) as separate evidence. The platform lead should test whether an unexpected sixth workload identity escapes the existing per-account assertions.
+
 ### Developer checks
 
 Use a fresh checkout, a preinstalled TFLint Google ruleset 0.41.0 and an offline

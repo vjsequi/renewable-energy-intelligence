@@ -261,3 +261,7 @@ Repeat the [local fetch checks](../../../ops/validation.md#fetch-isolation-regre
 ### ST-10B and ST-10C · SEC-10 · CTRL-10 · 22 December 2026
 
 Repeat the [report substitutions](../../../ops/validation.md#build-report-regression) at 6faeb1f. Require the archive, manifest and report to refer to one reviewed revision even when each file matches its own supplied digest. Reject stale recipe or test references after recomputing fixture hashes. The [checkout retest](../../../ops/validation.md#handoff-checkout-regression) covers failure paths in child interpreters. Record the checkout result separately from the test count. The independent verifier must establish the trusted inputs and actual build isolation.
+
+### ST-10A, ST-10B and ST-10C · SEC-10 · CTRL-10 · 22 December 2026
+
+Before a new manifest is pinned, repeat the [172 substitutions](../../../ops/validation.md#scanner-coverage-regression) on private copies of the pilot. Require rejection of historical reports, omissions, duplicate paths and incorrect or missing tool exits. Restore the original and require a match with `HOLD`. Repeat the [per-file checks](../../../ops/security-review/README.md#checking-scanner-scope) with reviewed tools and record paths, sizes and discrepancies without secret values. The developer trials passed. Independent review of the execution records and findings remains pending.

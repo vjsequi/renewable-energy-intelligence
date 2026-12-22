@@ -20,7 +20,7 @@ The developer comparator denied a candidate with no independent review. Archive 
 
 Review the source before running it. Use a clean checkout of the exact implementation, the [pinned tools](../../../ci/replay.py), a private empty scratch directory outside that checkout and a copy of this evidence directory. Set `scratch` and `evidence` to their absolute paths. For a developer replay the recorded `manifest_sha` is `7643f49090dfc3a1593d049fbd8cbe0d76fe70d03727a50c3f3d8f1c1b55d573` and `build_sha` is `9f8b0ed5fbaf1f0f35d68995780dbc734fa55a293924a947090b308b2f956bb7`. An independent verifier must supply both from separately protected records. This comparison checks report bytes. Repeat the [scanner procedures](../ab4b5a2/README.md#recheck-without-a-network) to verify execution, scope and findings.
 
-Set `review_tool` to the absolute path of a separately reviewed copy of [reconcile.py at 6faeb1f](https://github.com/vjsequi/renewable-energy-intelligence/blob/6faeb1fde2aa95a2358941baae084c0fc77e4a00/ops/security-review/reconcile.py), outside the candidate. Use the [full checkout comparison](../../security-review/README.md#verify-a-clean-reviewer-checkout) before and after this procedure. Run the final comparison from the reviewer environment with the original pins. Keep the reviewer inputs and tool inaccessible to the build worker. This local example assumes trusted tools and a private workspace. It cannot establish those isolation controls.
+Set `review_tool` to the absolute path of a separately reviewed copy of [reconcile.py at 7cf18ea](https://github.com/vjsequi/renewable-energy-intelligence/blob/7cf18eaedab55b46829f5a3110e0eaaa057f20ce/ops/security-review/reconcile.py), outside the candidate. Use the [full checkout comparison](../../security-review/README.md#verify-a-clean-reviewer-checkout) before and after this procedure. Set `full_tar` to the absolute path of the first complete export and `full_sha` to its separately retained SHA-256. Keep the export outside the candidate. Run the comparisons from the reviewer environment with the original pins. Keep the reviewer inputs and tool inaccessible to the build worker. This local example assumes trusted tools and a private workspace. It cannot establish those isolation controls.
 
 ~~~bash
 set -euo pipefail
@@ -35,14 +35,18 @@ do
     git show "$revision:ops/evidence/7b20d84/$report" > "$packet/$report"
 done
 git -c tar.umask=0002 archive --format=tar "$revision" -- analytics clients collectors \
-    config ops services simulator terraform pyproject.toml uv.lock |
-    python -I -B ops/evidence/recheck.py "$packet/manifest.json" "${manifest_sha:?}"
+    config ops services simulator terraform pyproject.toml uv.lock > "$packet/source.tar"
+python -I -S -B "${review_tool:?}" --coverage \
+    "$packet/manifest.json" "${manifest_sha:?}" "${full_tar:?}" "${full_sha:?}" "$revision"
+python -I -B ops/evidence/recheck.py "$packet/manifest.json" "$manifest_sha" < "$packet/source.tar"
 python -I -B ci/candidate.py "$revision" --pinned > "$packet/build.json"
 python -I -S -B "${review_tool:?}" --build \
     "$packet/manifest.json" "$manifest_sha" "$packet/build.json" "${build_sha:?}" "$revision"
 test -z "$(git status --porcelain)"
 echo "Local match only. Release remains on hold."
 ~~~
+
+The [scanner comparison](../../validation.md#scanner-coverage-regression) checks the selected archive against the complete export, including paths, bytes and modes. It compares the recorded Bandit and ESLint file lists with their expected scope and checks all nine exit records. Ruff records findings only. [Repeat the scans](../../security-review/README.md#checking-scanner-scope) to check execution. A matching exit code of 1 still requires finding review.
 
 The [combined check](../../validation.md#build-report-regression) requires the report hash supplied by the reviewer to match `pinnedRecord` in the verified manifest. It then compares the actual bytes with the sorted JSON line expected for this pilot, including 26 dashboard checks, four release checks, 11 direct and 108 transitive packages and 534 distributions. Revisit those expectations when the reviewed build format or coverage changes. A match retains `HOLD`. Do not substitute a portable result, a normalized archive or a pin taken from the report itself.
 

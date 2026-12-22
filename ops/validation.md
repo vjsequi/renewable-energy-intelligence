@@ -1,5 +1,22 @@
 # Pilot validation record
 
+## Scanner coverage regression
+
+**22 December 2026 · [7cf18ea](https://github.com/vjsequi/renewable-energy-intelligence/commit/7cf18eaedab55b46829f5a3110e0eaaa057f20ce) · Developer retest.** The [pilot handoff](evidence/a55de2c/README.md#compare-offline) now compares file lists and nine tool exits with the retained results. The first 45 [new tests](../tests/security_review/test_scan_coverage.py) failed without the new mode. Five more caught an empty or unverified inventory and malformed skip, parse or pass counts that the first implementation accepted. All 50 passed after correction. Ruff S and Bandit reported no findings in the comparator.
+
+Using private copies of the frozen packet, change `source.json` one field at a time and recompute its digest and the fixture manifest digest. Keep the original source archive, full export, commit and full export pin unchanged. Each of these 172 trials exited 1 with empty stdout and a hold message.
+
+| Trial | Rejections |
+| --- | ---: |
+| Replace the whole report with either [earlier report](#earlier-scanner-reports) | 2 |
+| Omit each of 65 Python, four CI and seven dashboard entries | 76 |
+| Duplicate each entry, including repeated dashboard JSON keys | 76 |
+| Remove each exit record and separately flip its value | 18 |
+
+The original packet matched before and after these trials. The [scanner evidence](security-review/README.md#checking-scanner-scope) retained seven exit codes of 1. Only ESLint and inventory generation returned 0. Replaying the updated procedure in a fresh a55de2c clone matched the frozen build report and all 445 files before and after. This is a developer comparison. The hold remains.
+
+On 7cf18ea the [T039 selection](../specs/001-portfolio-operations/security/stage-5-handoff.md#repeat-either-selection) passed all 265 cases in 123.78 seconds. The first launcher stopped before testing because it looked for a temporary list in the wrong directory. Regenerating the list from the verified map reproduced the previous list byte for byte. The [focused selection](#component-origin-regression) with the new tests passed 417 Python cases in 146.51 seconds and 26 dashboard tests. The Python selections overlap by 207 cases. All 462 checkout files matched before, between and after runs. These results leave the [frozen checkout failure](#handoff-checkout-regression) on record.
+
 ## Build report regression
 
 **22 December 2026 · ST-10B/C · [6faeb1f](https://github.com/vjsequi/renewable-energy-intelligence/commit/6faeb1fde2aa95a2358941baae084c0fc77e4a00) · Developer evidence.** The [previous procedure](https://github.com/vjsequi/renewable-energy-intelligence/blob/de4c665ca05ee10bb5a5a90d26692a6c9d58073f/ops/evidence/a55de2c/README.md#compare-offline) correctly rejected the [7befb48 report](#fetch-isolation-regression) with the frozen build pin. When the build lead checked that report against its **own** pin alongside the frozen archive and manifest, both separate comparisons passed. This reproduced a selection error using saved files. The documented clean rebuild did not generate a mixed pair.
