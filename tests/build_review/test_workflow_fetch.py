@@ -1,5 +1,6 @@
 """ST-10B. Exercise the workflow with file-only Git and a synthetic fetch marker."""
 
+import hashlib
 import json
 import os
 import subprocess
@@ -15,9 +16,12 @@ WORKFLOW = "vjsequi/renewable-energy-intelligence/.github/workflows/rei-ci.yml"
 REF = "refs/heads/codex/001-portfolio-lld"
 PROBE = """
 import json, os, sys
-print(json.dumps([sys.argv[1:], sorted(os.environ), any(
+from pathlib import Path
+Path(os.environ["HOME"], "probe.json").write_text(json.dumps([sys.argv[1:], sorted(os.environ), any(
     value.startswith('fixture-') for value in os.environ.values()
 )]))
+print("fixture-private-report")
+print("fixture-private-diagnostic", file=sys.stderr)
 """
 
 
@@ -113,7 +117,11 @@ def test_fetches_only_event_and_builds_without_marker(lab, branch):
     assert "credential" not in (repo / "config").read_text().lower()
     result = step(1, event, context=context)
     assert result.returncode == 0 and (repo / "HEAD").read_text().strip() == event
-    args, keys, marked = json.loads(result.stdout)
+    expected = hashlib.sha256(b"fixture-private-report\n").hexdigest()
+    assert result.stdout == f"Candidate report SHA-256 {expected} (HOLD)\n"
+    assert "fixture-private" not in result.stderr
+    probe = checkout.parent / "home" / "probe.json"
+    args, keys, marked = json.loads(probe.read_text())
     assert args == [event] and not marked
     assert set(keys) <= {"PATH", "HOME", "LC_ALL", "TZ", "LC_CTYPE"}
 
@@ -213,3 +221,20 @@ def test_successful_fetch_of_another_commit_stops_before_checkout(lab):
     assert step(0, event, marker, prefix=redirect).returncode != 0
     assert (checkout / ".git/FETCH_HEAD").read_text().split()[0] == later
     assert not (checkout / "ci").exists()
+
+
+@pytest.mark.parametrize("exit_code,output", [(17, "partial"), (17, ""), (0, "")])
+def test_unusable_build_never_prints_a_digest_or_private_output(lab, exit_code, output):
+    _, event, marker, step, _ = lab
+    assert step(0, event, marker).returncode == 0
+    prefix = f"""
+    env() {{
+      printf '%s' '{output}'
+      echo 'fixture-private-diagnostic' >&2
+      return {exit_code}
+    }}
+    """
+    result = step(1, event, prefix=prefix)
+    assert result.returncode != 0
+    assert not result.stdout
+    assert "fixture-private" not in result.stderr

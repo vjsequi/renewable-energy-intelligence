@@ -139,7 +139,7 @@ def test_st10b_checkout_must_be_confirmed_clean(tmp_path, status, should_build):
         *) return 2 ;;
       esac
     }
-    env() { echo 'builder started'; }
+    env() { touch "$RUNNER_TEMP/started"; echo 'synthetic report'; }
     """
     run = subprocess.run(
         ["bash", "--noprofile", "--norc"],
@@ -151,5 +151,5 @@ def test_st10b_checkout_must_be_confirmed_clean(tmp_path, status, should_build):
         check=False,
         timeout=5,
     )
-    assert ("builder started" in run.stdout) is should_build
+    assert (tmp_path / "started").exists() is should_build
     assert (run.returncode == 0) is should_build

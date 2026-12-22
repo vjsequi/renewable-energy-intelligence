@@ -45,5 +45,11 @@ jobs:
           git checkout --detach "$GITHUB_SHA"
           checkout_status=$(git status --porcelain)
           test -z "$checkout_status"
-          env -i PATH="$PATH" HOME="$RUNNER_TEMP" LC_ALL=C TZ=UTC \
-            python3 -I -S -B ci/candidate.py "$GITHUB_SHA"
+          # Keep the report and diagnostics out of public logs. With pipefail,
+          # the assignment fails even when sha256sum consumes partial output.
+          report=$(
+            env -i PATH="$PATH" HOME="$RUNNER_TEMP" LC_ALL=C TZ=UTC \
+              python3 -I -S -B ci/candidate.py "$GITHUB_SHA" 2>/dev/null | sha256sum
+          )
+          test "$report" != "$(sha256sum </dev/null)"
+          printf 'Candidate report SHA-256 %s (HOLD)\n' "${report%% *}"
