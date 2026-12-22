@@ -229,3 +229,7 @@ On [fffec0e](https://github.com/vjsequi/renewable-energy-intelligence/commit/fff
 ### Repeating the developer evidence for T039
 
 At [f9e5ee7](https://github.com/vjsequi/renewable-energy-intelligence/commit/f9e5ee780e412fc09ae4734dae166d7d1f608360) the delivery lead [repeated both selections](https://github.com/vjsequi/renewable-energy-intelligence/blob/de664d52594543d143537745a1b6dca5132278bc/specs/001-portfolio-operations/security/stage-5-handoff.md). Use the [map](stage-5-f9e5ee7.tsv) to trace test instances and retain each [outstanding verification](../../../ops/validation.md#security-case-index). Check the full identity set because totals alone can hide changed or missing cases. The map cannot close T045 or establish independent assurance.
+
+### ST-09B and ST-10D incident evidence
+
+At [a55de2c](https://github.com/vjsequi/renewable-energy-intelligence/commit/a55de2cbc420debf0fc904c2bf3f1c7d90d3764e) the delivery lead repeated the [journal and advisory cases](../../../ops/validation.md#journal-and-advisory-retest). The [source packet](../../../ops/evidence/a55de2c/README.md) has a held result. Compare the 15 journal case instances against the immutable original and the configured software release. For the 36 advisory and recovery instances, check prior review reuse, invalid clocks, time of the earliest hold and separate fallback evidence. The independent security reviewer must establish actual storage controls, incident durability and build provenance. The [full case map](stage-5-handoff.md) supplies developer results only.

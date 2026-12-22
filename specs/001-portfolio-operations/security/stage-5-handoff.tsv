@@ -67,6 +67,9 @@ ST-08C	tests/contract/test_controls.py::test_st08_secret_cutover_and_effective_p
 ST-09A	tests/contract/test_evidence.py::test_st09_integrity_hold_and_expiry	1	6
 ST-09A	tests/contract/test_reader_safety.py::test_c20_clarify_and_deny	1	6
 ST-09B	tests/contract/test_controls.py::test_st09_retention_append_only_and_restore	1	100
+ST-09B	tests/contract/test_evidence_denial.py::test_st09b_denial_needs_a_configured_release	4	86
+ST-09B	tests/contract/test_evidence_denial.py::test_st09b_denied_replacement_preserves_original_and_records_refusal	9	42
+ST-09B	tests/contract/test_evidence_denial.py::test_st09b_repeated_denials_precede_input_access_and_expire_separately	1	67
 ST-09C	tests/contract/test_evidence.py::test_st05_fail_closed_on_audit_loss	1	26
 ST-09C	tests/integration/test_clients.py::test_c79_deny_if_evidence_fails_and_no_page_on_expiry	1	124
 ST-09D	tests/contract/test_replay.py::test_st09d_recovery_respects_calendar_and_original_receipt	1	39
@@ -116,12 +119,15 @@ ST-10C	tests/contract/test_release_reports.py::test_st10c_each_report_must_be_pr
 ST-10C	tests/contract/test_release_reports.py::test_st10c_even_matching_hashes_cannot_replace_missing_evidence	1	73
 ST-10C	tests/contract/test_release_reports.py::test_st10c_missing_evidence_is_visible_without_report_contents	5	111
 ST-10C	tests/contract/test_release_reports.py::test_st10c_status_alone_is_insufficient	1	36
-ST-10D	tests/contract/test_controls.py::test_st10_deny_reports_and_recovery	1	143
+ST-10D	tests/contract/test_controls.py::test_st10_deny_reports_and_recovery	1	148
 ST-10D	tests/contract/test_release_rehearsal.py::test_st10d_advisory_scope_and_existing_holds	6	165
+ST-10D	tests/contract/test_release_rehearsal.py::test_st10d_advisory_without_reliable_time_cannot_reuse_review	6	195
 ST-10D	tests/contract/test_release_rehearsal.py::test_st10d_excluding_a_build_requires_its_original_artifact	2	182
 ST-10D	tests/contract/test_release_rehearsal.py::test_st10d_recovery_cannot_predate_missing_evidence	1	119
 ST-10D	tests/contract/test_release_rehearsal.py::test_st10d_review_cannot_clear_a_later_hold	1	99
 ST-10D	tests/contract/test_release_rehearsal.py::test_st10d_review_distinct_rollback_after_inventory_match	1	53
+ST-10D	tests/contract/test_release_rehearsal.py::test_st10d_untimed_hold_preserves_known_events_and_blocks_recovery	1	214
+ST-10D	tests/contract/test_release_rehearsal.py::test_st10d_untimed_review_cannot_clear_hold_or_claim_recovery	3	227
 ST-10D	tests/contract/test_release_rehearsal.py::test_st10d_unverified_inventory_cannot_exclude_a_build	4	132
 ST-10D	tests/contract/test_release_reports.py::test_st10d_compromise_requires_a_distinct_owner_identity	6	139
 ST-10D	tests/contract/test_release_reports.py::test_st10d_recovery_rechecks_reports_against_original_pin	2	86

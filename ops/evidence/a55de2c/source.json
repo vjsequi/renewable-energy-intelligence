@@ -1,0 +1,780 @@
+{
+  "bandit": {
+    "version": "1.9.4",
+    "metrics": {
+      "CONFIDENCE.HIGH": 7,
+      "CONFIDENCE.LOW": 1,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 7,
+      "SEVERITY.MEDIUM": 1,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 8276,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "files": [
+      "analytics/__init__.py",
+      "analytics/fixture.py",
+      "analytics/offline.py",
+      "clients/chat/questions.py",
+      "clients/dashboard/day.py",
+      "clients/dashboard/outlook.py",
+      "clients/dashboard/planning.py",
+      "clients/dashboard/playback.py",
+      "clients/dashboard/render.py",
+      "clients/dashboard/site_map.py",
+      "clients/mcp/tools.py",
+      "collectors/forecasts.py",
+      "collectors/provenance.py",
+      "collectors/stations.py",
+      "ops/evidence/recheck.py",
+      "ops/infrastructure-review/cost.py",
+      "ops/qualification.py",
+      "ops/security-review/reconcile.py",
+      "ops/verify_release.py",
+      "services/admin/grants.py",
+      "services/admin/workloads.py",
+      "services/calendar.py",
+      "services/config/publish.py",
+      "services/config/release.py",
+      "services/config/sites.py",
+      "services/evidence/integrity.py",
+      "services/evidence/journal.py",
+      "services/evidence/record.py",
+      "services/evidence/transitions.py",
+      "services/intake/accept.py",
+      "services/intake/delivery.py",
+      "services/intake/identity.py",
+      "services/intake/monitor.py",
+      "services/intake/progress.py",
+      "services/intake/replay.py",
+      "services/intake/staging.py",
+      "services/read/grants.py",
+      "services/read/maintenance.py",
+      "services/read/outlook.py",
+      "services/read/overview.py",
+      "services/read/pilot.py",
+      "services/read/query.py",
+      "services/read/requests.py",
+      "services/read/solar.py",
+      "services/read/versions.py",
+      "services/read/warehouse.py",
+      "services/read/windows.py",
+      "services/summary/deadlines.py",
+      "services/summary/freeze.py",
+      "services/summary/publish.py",
+      "simulator/assessment/report.py",
+      "simulator/assessment/review.py",
+      "simulator/delivery.py",
+      "simulator/demo.py",
+      "simulator/detector_review/solar.py",
+      "simulator/gateways.py",
+      "simulator/live.py",
+      "simulator/outlook.py",
+      "simulator/portfolio.py",
+      "simulator/portfolio_day.py",
+      "simulator/site_receiver.py",
+      "simulator/site_replay.py",
+      "simulator/site_screen.py",
+      "simulator/site_sender.py",
+      "simulator/wind.py"
+    ],
+    "findings": [
+      {
+        "file": "analytics/offline.py",
+        "line": 4,
+        "code": "B404",
+        "confidence": "HIGH",
+        "severity": "LOW"
+      },
+      {
+        "file": "analytics/offline.py",
+        "line": 28,
+        "code": "B603",
+        "confidence": "HIGH",
+        "severity": "LOW"
+      },
+      {
+        "file": "clients/dashboard/day.py",
+        "line": 126,
+        "code": "B608",
+        "confidence": "LOW",
+        "severity": "MEDIUM"
+      },
+      {
+        "file": "simulator/gateways.py",
+        "line": 32,
+        "code": "B311",
+        "confidence": "HIGH",
+        "severity": "LOW"
+      },
+      {
+        "file": "simulator/outlook.py",
+        "line": 56,
+        "code": "B311",
+        "confidence": "HIGH",
+        "severity": "LOW"
+      },
+      {
+        "file": "simulator/outlook.py",
+        "line": 57,
+        "code": "B311",
+        "confidence": "HIGH",
+        "severity": "LOW"
+      },
+      {
+        "file": "simulator/site_replay.py",
+        "line": 7,
+        "code": "B404",
+        "confidence": "HIGH",
+        "severity": "LOW"
+      },
+      {
+        "file": "simulator/site_replay.py",
+        "line": 133,
+        "code": "B603",
+        "confidence": "HIGH",
+        "severity": "LOW"
+      }
+    ]
+  },
+  "ruff": {
+    "version": "0.17.8",
+    "rules": "S",
+    "findings": [
+      {
+        "file": "clients/dashboard/day.py",
+        "line": 126,
+        "code": "S608"
+      },
+      {
+        "file": "simulator/gateways.py",
+        "line": 32,
+        "code": "S311"
+      },
+      {
+        "file": "simulator/outlook.py",
+        "line": 56,
+        "code": "S311"
+      },
+      {
+        "file": "simulator/outlook.py",
+        "line": 57,
+        "code": "S311"
+      },
+      {
+        "file": "simulator/site_replay.py",
+        "line": 133,
+        "code": "S603"
+      }
+    ]
+  },
+  "eslint": {
+    "version": "10.17.0",
+    "plugin": "eslint-plugin-security 4.2.1",
+    "rules": [
+      "security/recommended",
+      "no-eval",
+      "no-implied-eval",
+      "no-new-func",
+      "no-script-url"
+    ],
+    "files": {
+      "clients/dashboard/day.js": {
+        "errors": 0,
+        "warnings": 27,
+        "findings": [
+          {
+            "line": 5,
+            "column": 17,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 19,
+            "column": 34,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 19,
+            "column": 34,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 91,
+            "column": 36,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 91,
+            "column": 36,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 144,
+            "column": 54,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 148,
+            "column": 38,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 150,
+            "column": 17,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 150,
+            "column": 17,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 157,
+            "column": 22,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 163,
+            "column": 54,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 170,
+            "column": 32,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 187,
+            "column": 17,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 187,
+            "column": 17,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 188,
+            "column": 36,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 190,
+            "column": 38,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 191,
+            "column": 74,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 194,
+            "column": 49,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 197,
+            "column": 36,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 197,
+            "column": 53,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 258,
+            "column": 19,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 270,
+            "column": 80,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 276,
+            "column": 37,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 277,
+            "column": 33,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 277,
+            "column": 62,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 341,
+            "column": 48,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 353,
+            "column": 12,
+            "code": "security/detect-possible-timing-attacks"
+          }
+        ]
+      },
+      "clients/dashboard/layers.js": {
+        "errors": 0,
+        "warnings": 8,
+        "findings": [
+          {
+            "line": 3,
+            "column": 40,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 5,
+            "column": 18,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 5,
+            "column": 51,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 37,
+            "column": 18,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 37,
+            "column": 18,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 91,
+            "column": 28,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 100,
+            "column": 31,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 100,
+            "column": 77,
+            "code": "security/detect-object-injection"
+          }
+        ]
+      },
+      "clients/dashboard/outlook.js": {
+        "errors": 0,
+        "warnings": 36,
+        "findings": [
+          {
+            "line": 6,
+            "column": 55,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 6,
+            "column": 75,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 26,
+            "column": 26,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 62,
+            "column": 13,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 100,
+            "column": 16,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 100,
+            "column": 29,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 107,
+            "column": 35,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 109,
+            "column": 62,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 110,
+            "column": 41,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 111,
+            "column": 33,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 111,
+            "column": 49,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 111,
+            "column": 49,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 111,
+            "column": 79,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 111,
+            "column": 79,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 114,
+            "column": 28,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 116,
+            "column": 25,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 116,
+            "column": 58,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 121,
+            "column": 64,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 122,
+            "column": 40,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 122,
+            "column": 73,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 130,
+            "column": 60,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 133,
+            "column": 19,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 133,
+            "column": 47,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 133,
+            "column": 53,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 133,
+            "column": 53,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 141,
+            "column": 16,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 143,
+            "column": 34,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 150,
+            "column": 38,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 150,
+            "column": 96,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 150,
+            "column": 96,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 154,
+            "column": 15,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 155,
+            "column": 15,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 156,
+            "column": 15,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 156,
+            "column": 47,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 161,
+            "column": 17,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 172,
+            "column": 15,
+            "code": "security/detect-object-injection"
+          }
+        ]
+      },
+      "clients/dashboard/overview.js": {
+        "errors": 0,
+        "warnings": 4,
+        "findings": [
+          {
+            "line": 3,
+            "column": 10,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 146,
+            "column": 30,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 147,
+            "column": 54,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 163,
+            "column": 22,
+            "code": "security/detect-object-injection"
+          }
+        ]
+      },
+      "clients/dashboard/refresh.js": {
+        "errors": 0,
+        "warnings": 0,
+        "findings": []
+      },
+      "clients/dashboard/solar.js": {
+        "errors": 0,
+        "warnings": 7,
+        "findings": [
+          {
+            "line": 51,
+            "column": 15,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 59,
+            "column": 11,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 60,
+            "column": 37,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 145,
+            "column": 28,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 177,
+            "column": 15,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 198,
+            "column": 54,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 202,
+            "column": 19,
+            "code": "security/detect-object-injection"
+          }
+        ]
+      },
+      "clients/dashboard/windows.js": {
+        "errors": 0,
+        "warnings": 16,
+        "findings": [
+          {
+            "line": 53,
+            "column": 36,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 64,
+            "column": 39,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 64,
+            "column": 39,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 69,
+            "column": 27,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 73,
+            "column": 17,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 73,
+            "column": 17,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 91,
+            "column": 35,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 91,
+            "column": 35,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 92,
+            "column": 41,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 92,
+            "column": 72,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 93,
+            "column": 50,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 94,
+            "column": 32,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 118,
+            "column": 84,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 161,
+            "column": 37,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 161,
+            "column": 68,
+            "code": "security/detect-object-injection"
+          },
+          {
+            "line": 163,
+            "column": 24,
+            "code": "security/detect-object-injection"
+          }
+        ]
+      }
+    }
+  },
+  "ci": {
+    "files": [
+      "ci/candidate.py",
+      "ci/installed.py",
+      "ci/replay.py",
+      "ci/supplier_inventory.py"
+    ],
+    "metrics": {
+      "CONFIDENCE.HIGH": 3,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 3,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 727,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "bandit": [
+      {
+        "file": "ci/candidate.py",
+        "line": 7,
+        "code": "B404",
+        "confidence": "HIGH",
+        "severity": "LOW"
+      },
+      {
+        "file": "ci/replay.py",
+        "line": 10,
+        "code": "B404",
+        "confidence": "HIGH",
+        "severity": "LOW"
+      },
+      {
+        "file": "ci/replay.py",
+        "line": 70,
+        "code": "B603",
+        "confidence": "HIGH",
+        "severity": "LOW"
+      }
+    ],
+    "ruff": [
+      {
+        "file": "ci/replay.py",
+        "line": 70,
+        "code": "S603"
+      }
+    ]
+  },
+  "exits": {
+    "history": 1,
+    "ci-bandit": 1,
+    "ci-ruff": 1,
+    "secrets": 1,
+    "sbom": 0,
+    "bandit": 1,
+    "ruff": 1,
+    "eslint": 0,
+    "checkov": 1
+  }
+}

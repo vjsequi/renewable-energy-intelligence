@@ -18,7 +18,11 @@ Keep the earliest outstanding hold for the recovery clock. Record late holds imm
 
 The [synthetic retest](validation.md#recovery-order-and-identity-regression) covers one in-memory candidate. Use an independently authenticated event history and clock for actual decisions. This helper cannot establish report freshness, survive a restart on its own or authorize resumption.
 
-## Current candidate review
+## Selected Stage 5 source
+
+The [T045 developer packet](evidence/a55de2c/README.md) links [a55de2c](https://github.com/vjsequi/renewable-energy-intelligence/commit/a55de2cbc420debf0fc904c2bf3f1c7d90d3764e) to its held source archive, redacted checks and reproduction procedure. Use its exact revision and [separate verification record](#independent-verification-record-for-t045). The [retest](validation.md#journal-and-advisory-retest) blocks reuse of old reports for affected or unresolved advisories even if a clock value cannot be parsed. An untimed hold remains quarantined on that instance and timing is unknown. A malformed review time records a denial without advancing the event clock. Preserve authenticated incident state outside the process before operational use.
+
+## Earlier candidate reviews
 
 The [advisory retest](validation.md#advisory-quarantine-regression) covers [b5791fe](https://github.com/vjsequi/renewable-energy-intelligence/commit/b5791fe5b1489d655c844719aeae4627bf9576c6). The [prior developer retest](validation.md#recovery-order-and-identity-regression) covers [f9e5ee7](https://github.com/vjsequi/renewable-energy-intelligence/commit/f9e5ee780e412fc09ae4734dae166d7d1f608360). The merged packet below remains tied to its own revision. A deployable build still needs separate qualification.
 

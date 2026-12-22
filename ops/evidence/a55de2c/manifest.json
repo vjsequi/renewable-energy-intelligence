@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "repository": "vjsequi/renewable-energy-intelligence",
+  "target": "isolated-test",
+  "builder": "local developer export, Git 2.56.1, Linux amd64",
+  "authenticatedBuilder": false,
+  "artifact": "git archive --format=tar",
+  "paths": [
+    "analytics",
+    "clients",
+    "collectors",
+    "config",
+    "ops",
+    "services",
+    "simulator",
+    "terraform",
+    "pyproject.toml",
+    "uv.lock"
+  ],
+  "hashAlgorithm": "SHA-256",
+  "promotion": "HOLD",
+  "source": "a55de2cbc420debf0fc904c2bf3f1c7d90d3764e",
+  "digest": "7e077f1deae4b828b00b198d1a935275dcb08d8dfd413883a2737c5a4755f96c",
+  "lock": "10e4ef45e44e493b0be3a591e2be59a1211141d0c1a77485a182ddd2e4858d1b",
+  "inventory": "911419f687b52c156f32dbc331c44e3ccc0ffb40761dbe4408629821735fa5d3",
+  "terraformLock": "eed49f8986ec77bed909ea4f64304bb38e66168f62d259d316699d2dfc852390",
+  "fileCount": 166,
+  "branchProtected": null,
+  "commitSignature": "unsigned",
+  "inputs": {
+    "terraform-1.17.3": "1adb12a74e822f9e41db5716c1b07e361bd488aaf984d5bb6b315ec07b2b7525",
+    "terraform-provider-google-8.12.0": "97cc25d78bb8fc4c4cccc0672af0cc776b1175e0f0a5cd6a67ba55f0380189f0",
+    "tflint-0.66.0": "8f33a3e34dd83cd4bf43646f2e8492d4d5bb8941036a9ae517b611e56004e70d",
+    "google-ruleset-0.41.0": "68b66271788df630177e40c008f46f099c5a9124ce8ac795332b25bbeac23757",
+    "gitleaks-8.28.0": "5fd1b3b0073269484d40078662e921d07427340ab9e6ed526ccd215a565b3298"
+  },
+  "files": {
+    "advisories.json": "12b6ab6228bd0fd0583ef685c9a23fed4c494519c2509522c14a9d31a2ecd089",
+    "python.cdx.json": "1cb32e3a2279cfe4d9fbdc49095ff6f9ed885d723b76133d9ab7bfcfed1c4f1d",
+    "secrets.json": "75ad74814045fd0b906fafa4cd5cc58966383c3e3292ce63c004a99e60d6d226",
+    "source.json": "68cbe1126d95fc87a0d4b52463d05e3473e48f05c9915ab15031d40e39468619",
+    "terraform.json": "a0fb6a9e66f17ee526566367ca1a48080f9d37dc5faa4306a1a362650c2c5e2f",
+    "terraform-modules.tsv": "705d7b2b279cc1d5179562d451a6a9843a023cc6158b285d6a9ed91462198f34"
+  },
+  "measuredUTC": "2026-12-22",
+  "advisorySnapshotUTC": "2026-12-21",
+  "reuseFrom": "7b20d84",
+  "reusedReports": [
+    "advisories.json",
+    "terraform-modules.tsv"
+  ],
+  "reproducedReports": [
+    "python.cdx.json",
+    "terraform.json"
+  ],
+  "tree": "ee816712ce51bcf0104b715b4ee61396c56a47c6",
+  "profile": "pinned",
+  "recipe": {
+    ".github/workflows/rei-ci.yml": "55c7816724ed3b2eeabf4f22c58e5c88835fadda32b2a2d487f857f6f1130d4d",
+    "ci/candidate.py": "eba4b711e490d0fcbf68e62356415818adeef885c9a5d21a657cd5c95327fe21",
+    "ci/replay.py": "da19503500438619c68ad762057d7af4eb5e12f4cfa69f5be0648c54e70f3452"
+  },
+  "materials": {
+    "pyproject.toml": "00eea8c3d5f80b55d7768dc5ea638c6a8c64ab6476ea465d28f5d1b0b6ff49e9",
+    "terraform/.terraform.lock.hcl": "eed49f8986ec77bed909ea4f64304bb38e66168f62d259d316699d2dfc852390",
+    "uv.lock": "10e4ef45e44e493b0be3a591e2be59a1211141d0c1a77485a182ddd2e4858d1b"
+  },
+  "tests": "962ebbf97321666f9405e7e5981907ece629a276ca5152fee04eec740fc7bb3d",
+  "tools": {
+    "git": "64873200c15dcbcdfa54d9831b8b336bb57da7e661141b7f9ea04b6fe7f14515",
+    "node": "acbe4b8d9153b841ed0697cbfc4f93e767386620edb745ab9358306c0a6f31aa",
+    "python": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7",
+    "uv": "b73acdf73b96c3ac9e56d2fa933427b3ee6a901e3cce6ba1e3ecb3f91ca0d86a"
+  },
+  "pinnedRecord": "9f8b0ed5fbaf1f0f35d68995780dbc734fa55a293924a947090b308b2f956bb7",
+  "approved": false
+}
