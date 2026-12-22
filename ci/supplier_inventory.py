@@ -3,7 +3,10 @@
 import argparse
 import hashlib
 import json
+import posixpath
+import re
 import sys
+from collections import deque
 from pathlib import Path
 
 # Developer measurements for the six CycloneDX documents in this Linux install.
@@ -36,7 +39,108 @@ def summarize(document):
     }
 
 
-def collect(site):
+def cargo_identity(item, base, *, root):
+    """Cross-check Cargo's two identifiers as text. Never open a supplier URI."""
+    name, version = item["name"], item["version"]
+    if not re.fullmatch(r"[A-Za-z0-9_-]+", name) or not re.fullmatch(r"[A-Za-z0-9.+-]+", version):
+        raise ValueError("invalid Cargo identity")
+    label = f"{name}@{version}"
+    url, _, query = item["purl"].partition("?")
+    ref, _, suffix = item["bom-ref"].partition("#")
+    if url != f"pkg:cargo/{label}" or item["scope"] not in {"required", "excluded"}:
+        raise ValueError("inconsistent package identity or scope")
+
+    # The four pinned documents use a local workspace or the crates.io index.
+    hashes = item.get("hashes", [])
+    if ref == "registry+https://github.com/rust-lang/crates.io-index":
+        if (
+            suffix != label
+            or query
+            or len(hashes) != 1
+            or hashes[0]["alg"] != "SHA-256"
+            or not re.fullmatch("[a-f0-9]{64}", hashes[0]["content"])
+        ):
+            raise ValueError("registry identity or digest differs")
+        return label, False
+
+    prefix = "download_url=file://"
+    relative = query.removeprefix(prefix)
+    locations = {"."} if root else {name, f"../{name}"}
+    if (
+        not query.startswith(prefix)
+        or relative not in locations
+        or suffix not in {label, version}
+        or hashes
+        or ref != "path+file://" + posixpath.normpath(posixpath.join(base, relative))
+    ):
+        raise ValueError("local Cargo references disagree")
+    return label, True
+
+
+def cargo_graph(document):
+    """Report one reproducible, shortest dependency chain per missing component hash."""
+    metadata = document["metadata"]
+    root = metadata["component"]
+    first = root["bom-ref"]
+    base = first.partition("#")[0].removeprefix("path+file://")
+    targets = [
+        p["value"]
+        for p in metadata["properties"]
+        if p["name"] == "cdx:rustc:sbom:target:all_targets"
+    ]
+    if targets != ["true"] or not base.startswith("/") or root["scope"] != "required":
+        raise ValueError("unknown Cargo root or target coverage")
+
+    labels, scopes, local = {}, {}, set()
+    for item in [root, *document["components"]]:
+        ref = item["bom-ref"]
+        label, path_based = cargo_identity(item, base, root=item is root)
+        if ref in labels or label in labels.values():
+            raise ValueError("ambiguous Cargo node")
+        labels[ref] = label
+        scopes[ref] = item["scope"]
+        if path_based:
+            local.add(ref)
+
+    edges = {}
+    for row in document["dependencies"]:
+        ref, children = row["ref"], row.get("dependsOn", [])
+        if (
+            ref in edges
+            or len(set(children)) != len(children)
+            or not set(children) <= labels.keys()
+        ):
+            raise ValueError("duplicate or unknown Cargo reference")
+        edges[ref] = sorted(children, key=labels.get)
+    if edges.keys() != labels.keys():
+        raise ValueError("missing or extra Cargo dependency row")
+
+    # A required path must not rely on traversal through an excluded component.
+    paths = {first: [labels[first]]}
+    queue = deque([first])
+    while queue:
+        parent = queue.popleft()
+        for child in edges[parent]:
+            if scopes[parent] == "excluded" and scopes[child] == "required":
+                continue
+            if child not in paths:
+                paths[child] = [*paths[parent], labels[child]]
+                queue.append(child)
+    if paths.keys() != labels.keys():
+        raise ValueError("unreachable Cargo dependency")
+
+    return {
+        "root": labels[first],
+        "allTargets": True,
+        "edges": sum(map(len, edges.values())),
+        "registryRows": len(labels) - len(local),
+        "missingHashes": [
+            {"scope": scopes[r], "chain": paths[r]} for r in sorted(local - {first}, key=labels.get)
+        ],
+    }
+
+
+def collect(site, *, cargo_paths=False):
     """Read only a quiescent, separately checked site-packages tree."""
     site = site.absolute()
     if site.resolve(strict=True) != site:
@@ -57,18 +161,22 @@ def collect(site):
         raise ValueError("supplier document set differs")
 
     documents = []
+    report = cargo_graph if cargo_paths else summarize
     for rel, pin in sorted(PINS.items()):
         file = site / rel
         with file.open("rb") as stream:
             raw = stream.read(1024 * 1024)
         if hashlib.sha256(raw).hexdigest() != pin or file.stat().st_size != len(raw):
             raise ValueError("supplier document differs")
+        # Check every pin even when the requested report covers only the four Cargo graphs.
+        if cargo_paths and not file.name.endswith(".cyclonedx.json"):
+            continue
         documents.append(
             {
                 "owner": rel.split(".dist-info/", 1)[0],
                 "document": file.name,
                 "sha256": pin,
-                **summarize(json.loads(raw)),
+                **report(json.loads(raw)),
             }
         )
     return {"promotion": "HOLD", "advisoriesChecked": False, "documents": documents}
@@ -77,8 +185,12 @@ def collect(site):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("site", type=Path)
+    parser.add_argument(
+        "--cargo-paths", action="store_true", help="trace unchecksummed Cargo dependencies"
+    )
+    args = parser.parse_args()
     try:
-        report = collect(parser.parse_args().site)
-    except (OSError, ValueError, RuntimeError):
+        report = collect(args.site, cargo_paths=args.cargo_paths)
+    except (OSError, ValueError, RuntimeError, KeyError, TypeError):
         sys.exit("HOLD. Cannot reconcile the pinned supplier documents.")
     print(json.dumps(report, sort_keys=True, separators=(",", ":")))
