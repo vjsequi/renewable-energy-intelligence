@@ -2,8 +2,10 @@
 
 import re
 import tomllib
+from collections.abc import Mapping
 from hashlib import file_digest, sha256
 from pathlib import Path
+from types import MappingProxyType
 
 from services.calendar import utc
 
@@ -34,7 +36,28 @@ def inventory(path):
         yield package["name"], package["version"]
 
 
-def verify(binary, lock, pin, record, reviewers):
+def _reports_match(pin, record, reports):
+    """Compare opaque report bytes. The independent verifier assesses their findings."""
+    if not isinstance(reports, dict) or reports.keys() != CHECKS:
+        return False
+    if any(not isinstance(raw, bytes) or not raw.strip() for raw in reports.values()):
+        return False
+    measured = {check: sha256(raw).hexdigest() for check, raw in reports.items()}
+    return (
+        record["checks"] == dict.fromkeys(CHECKS, "passed")
+        and measured == pin["report_digests"] == record["report_digests"]
+    )
+
+
+def _roster(reviewers):
+    if not isinstance(reviewers, (set, frozenset, tuple, list)):
+        return frozenset()
+    if not all(isinstance(r, str) and r.strip() for r in reviewers):
+        return frozenset()
+    return frozenset(reviewers)
+
+
+def verify(binary, lock, pin, record, reviewers, *, reports=None):
     """Caller supplies an authenticated review and independently trusted candidate pin."""
     try:
         if not all(re.fullmatch(r"[a-f0-9]{64}", pin[k]) for k in ("digest", "inventory", "lock")):
@@ -48,10 +71,10 @@ def verify(binary, lock, pin, record, reviewers):
                 record[k] == pin[k]
                 for k in ("source", "lock", "digest", "inventory", "builder", "target")
             )
-            and record["reviewer"] in reviewers
+            and record["reviewer"] in _roster(reviewers)
             and record["reviewer"] != pin["builder"]
             and record["approved"] is True
-            and all(record["checks"][k] == "passed" for k in CHECKS)
+            and _reports_match(pin, record, reports)
             and sha(binary) == pin["digest"]
             and sha(lock) == pin["lock"]
             and inventory_digest(lock) == pin["inventory"]
@@ -72,8 +95,11 @@ class Candidate:
 
     def __init__(self, binary, lock, pin, reviewers, owner):
         self.binary, self.lock = binary, lock
-        self.pin = dict(pin)
-        self.reviewers = frozenset(reviewers)
+        snapshot = dict(pin)
+        if isinstance(snapshot.get("report_digests"), Mapping):
+            snapshot["report_digests"] = MappingProxyType(dict(snapshot["report_digests"]))
+        self.pin = MappingProxyType(snapshot)
+        self.reviewers = _roster(reviewers)
         self.owner = owner
         self.events = []
         self.since = None
@@ -86,7 +112,15 @@ class Candidate:
         self.events.append({"at": now, "outcome": "hold", "reason": reason})
 
     def verify(
-        self, record, at, *, current_grants, settings_verified, evidence_available, owner=None
+        self,
+        record,
+        at,
+        *,
+        current_grants,
+        settings_verified,
+        evidence_available,
+        reports=None,
+        owner=None,
     ):
         now = utc(at)
         elapsed = (now - self.since).total_seconds() if self.since else 0
@@ -106,7 +140,10 @@ class Candidate:
             )
         try:
             valid = bool(
-                allowed and verify(self.binary, self.lock, self.pin, record, self.reviewers)
+                allowed
+                and verify(
+                    self.binary, self.lock, self.pin, record, self.reviewers, reports=reports
+                )
             )
         except (ValueError, TypeError, OSError, KeyError):
             valid = False

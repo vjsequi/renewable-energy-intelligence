@@ -4,6 +4,12 @@ Run `python -m ops.verify_release` from the repository root for the exact locked
 
 An independent release authority must validate the evidence, its binding to this candidate and the reviewed target before using the comparison in `verify_release.verify`. It cannot grant permission or deploy. A failed, absent or unverifiable report blocks promotion. Quarantine affected digests on subsequent advisories. Record the original findings, affected inventory, reviewed replacement or prior known-good digest, independent retest and separate human decision. Verify current grants and holds again on restoration.
 
+## Comparing reports offline
+
+For each verification, including recovery, pass `reports=` to `verify` or `Candidate.verify`. Supply a dictionary of nonblank bytes keyed by `source`, `dependency`, `secrets`, `infrastructure` and `provenance`. Use the exact reviewed bytes. Reformatting a report changes its digest. The trusted candidate pin and the authenticated review must each contain a `report_digests` map with these five SHA-256 values in lowercase hexadecimal. The review's `checks` must cover exactly these keys, all marked `passed`. Supply eligible reviewer identities as a separate collection of complete strings. A single string is invalid.
+
+The independent verifier must confirm each report's origin, scope, time, findings and relationship to the same candidate before authenticating the record. Digest comparison alone cannot establish any of those facts. Keep report contents in the restricted evidence store. Retrieve them afresh when rechecking a held candidate. A missing comparison input denies verification and leaves the hold in place. The [synthetic exercises](../tests/contract/test_release_reports.py) use placeholder bytes only. The historical developer manifests remain on hold and cannot substitute for reviews.
+
 ## Current candidate review
 
 **22 December 2026 · T045 held.** The [merged source packet](evidence/ab4b5a2/README.md) binds [ab4b5a2](https://github.com/vjsequi/renewable-energy-intelligence/commit/ab4b5a2bcf64a5410db54641eb6cb2fea7193e61) to an exact 161-file export. Use its assembly and verification instructions. The historical pins in `ci/replay.py` and `ops/security-review/reconcile.py` apply to the older packet. The merged revision needs its own [independent verification record](#independent-verification-record-for-t045). No deployment artifact was published and no promotion was authorized.

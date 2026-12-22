@@ -18,6 +18,7 @@ from services.intake.staging import Reading, winners
 from services.read.grants import Grants, Session
 from services.read.query import Reader
 from services.summary.publish import Cache
+from tests.fixtures.release import scan_reports
 
 
 def generation(site, end, submission, power, major=1, delay=0):
@@ -175,7 +176,9 @@ def test_c33_st01e_retirement_preserves_archive_and_scoped_containment(start, cl
 def test_c84_review_included_in_recovery_clock(tmp_path, start, minutes):
     artifact = tmp_path / "fixture"
     artifact.write_bytes(b"isolated test candidate")
+    reports, digests = scan_reports(sha(artifact))
     pin = {
+        "report_digests": digests,
         "digest": sha(artifact),
         "source": "a" * 40,
         "lock": sha("uv.lock"),
@@ -191,6 +194,7 @@ def test_c84_review_included_in_recovery_clock(tmp_path, start, minutes):
         "current_grants": True,
         "settings_verified": True,
         "evidence_available": True,
+        "reports": reports,
         "owner": "owner",
     }
     for field in gates:
@@ -201,4 +205,4 @@ def test_c84_review_included_in_recovery_clock(tmp_path, start, minutes):
     assert candidate.verify(record, start + timedelta(minutes=minutes), **gates)
     assert candidate.events[-1]["elapsed_seconds"] == minutes * 60
     assert candidate.events[-1]["within_hour"] == (minutes <= 60)
-    assert [r["outcome"] for r in candidate.events] == ["hold"] * 2 + ["denied"] * 7 + ["verified"]
+    assert [r["outcome"] for r in candidate.events] == ["hold"] * 2 + ["denied"] * 8 + ["verified"]

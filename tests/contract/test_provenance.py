@@ -3,6 +3,8 @@ from pathlib import Path
 
 import pytest
 
+from tests.fixtures.release import scan_reports
+
 
 @pytest.mark.parametrize(
     "defect",
@@ -16,7 +18,9 @@ def test_st10_exact_candidate(tmp_path, defect):
     lock = tmp_path / "lock"
     lock.write_bytes(Path("uv.lock").read_bytes())
     digest = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+    reports, digests = scan_reports(digest(binary))
     pin = {
+        "report_digests": digests,
         "source": "a" * 40,
         "digest": digest(binary),
         "lock": digest(lock),
@@ -41,8 +45,8 @@ def test_st10_exact_candidate(tmp_path, defect):
         record["source"] = "f" * 40
     if defect == "lock":
         lock.write_bytes(b"changed")
-    assert verify(binary, lock, pin, record, {"independent"}) is (not defect)
-    assert not verify(binary, lock, {}, {}, set())
+    assert verify(binary, lock, pin, record, {"independent"}, reports=reports) is (not defect)
+    assert not verify(binary, lock, {}, {}, set(), reports=reports)
 
 
 def test_st10_verifier_binds_real_inventory_target_and_builder(tmp_path):
@@ -51,7 +55,9 @@ def test_st10_verifier_binds_real_inventory_target_and_builder(tmp_path):
     binary = tmp_path / "candidate"
     binary.write_bytes(b"fixture")
     lock = "uv.lock"
+    reports, digests = scan_reports(sha(binary))
     pin = {
+        "report_digests": digests,
         "source": "1" * 40,
         "lock": sha(lock),
         "inventory": inventory_digest(lock),
@@ -60,8 +66,10 @@ def test_st10_verifier_binds_real_inventory_target_and_builder(tmp_path):
         "target": "isolated-test",
     }
     record = dict(pin, reviewer="peer", approved=True, checks={k: "passed" for k in CHECKS})
-    assert verify(binary, lock, pin, record, {"peer"})
+    assert verify(binary, lock, pin, record, {"peer"}, reports=reports)
     changed = {"inventory": "0" * 64}
-    assert not verify(binary, lock, pin | changed, record | changed, {"peer"})
-    assert not verify(binary, lock, pin, record | {"target": "different"}, {"peer"})
-    assert not verify(binary, lock, pin, record | {"checks": None}, {"peer"})
+    assert not verify(binary, lock, pin | changed, record | changed, {"peer"}, reports=reports)
+    assert not verify(
+        binary, lock, pin, record | {"target": "different"}, {"peer"}, reports=reports
+    )
+    assert not verify(binary, lock, pin, record | {"checks": None}, {"peer"}, reports=reports)

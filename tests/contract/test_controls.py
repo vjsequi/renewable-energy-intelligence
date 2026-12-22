@@ -142,10 +142,13 @@ def test_st09_retention_append_only_and_restore(tmp_path, clock, start):
 
 def test_st10_deny_reports_and_recovery(tmp_path, start):
     from ops.verify_release import CHECKS, Candidate, inventory_digest, sha
+    from tests.fixtures.release import scan_reports
 
     artifact = tmp_path / "fixture"
     artifact.write_text("candidate")
+    reports, digests = scan_reports(sha(artifact))
     pin = {
+        "report_digests": digests,
         "source": "1" * 40,
         "lock": sha("uv.lock"),
         "builder": "builder",
@@ -161,6 +164,7 @@ def test_st10_deny_reports_and_recovery(tmp_path, start):
         return gate.verify(
             record,
             now,
+            reports=reports,
             **(
                 {"current_grants": True, "settings_verified": True, "evidence_available": True} | kw
             ),
