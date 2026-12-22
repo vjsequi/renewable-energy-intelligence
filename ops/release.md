@@ -6,6 +6,10 @@ An independent release authority must validate the evidence, its binding to this
 
 ## Current candidate review
 
+**22 December 2026 · T045 held.** The [merged source packet](evidence/ab4b5a2/README.md) binds [ab4b5a2](https://github.com/vjsequi/renewable-energy-intelligence/commit/ab4b5a2bcf64a5410db54641eb6cb2fea7193e61) to an exact 161-file export. Use its assembly and verification instructions. The historical pins in `ci/replay.py` and `ops/security-review/reconcile.py` apply to the older packet. The merged revision needs its own [independent verification record](#independent-verification-record-for-t045). No deployment artifact was published and no promotion was authorized.
+
+## Prior candidate review
+
 The [supplemental offline checks](toolchain-checks.md) reconcile the signed provider list and the build-helper wheel. Two installations with identical Linux pins yielded different dbt initializer bytes. The [fixed-order procedure](toolchain-checks.md#reproduce-both-full-installations) reproduced the installed tree locally while preserving the conflicting file claims. The [separate launcher fix](toolchain-checks.md#offline-dbt-process-isolation) limits inherited settings. Keep the source digest separate from any installed artifact. No release decision follows from local consistency.
 
 The [source archive at 7b20d84](evidence/7b20d84/README.md) has a [detached manifest](evidence/7b20d84/manifest.json), Python and Terraform inventories and sanitized scan reports. The earlier measurements below remain historical. Use the independent digest procedure in the packet to verify the exact archive. Checkov retained six failed controls. GitHub reported unprotected branches and an unsigned commit. Build authentication, independent review and the final authority decision are missing. The hold remains in force. The packet does not contain a release approval.

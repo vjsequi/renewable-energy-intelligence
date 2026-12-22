@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "repository": "vjsequi/renewable-energy-intelligence",
+  "target": "isolated-test",
+  "builder": "local developer export, Git 2.56.1, Linux amd64",
+  "authenticatedBuilder": false,
+  "artifact": "git archive --format=tar",
+  "paths": [
+    "analytics",
+    "clients",
+    "collectors",
+    "config",
+    "ops",
+    "services",
+    "simulator",
+    "terraform",
+    "pyproject.toml",
+    "uv.lock"
+  ],
+  "hashAlgorithm": "SHA-256",
+  "promotion": "HOLD",
+  "source": "ab4b5a2bcf64a5410db54641eb6cb2fea7193e61",
+  "digest": "ae2afbd532303d82e9d68482b00e9f9a21e5afff5d548ea62c13ae236637d415",
+  "lock": "10e4ef45e44e493b0be3a591e2be59a1211141d0c1a77485a182ddd2e4858d1b",
+  "inventory": "911419f687b52c156f32dbc331c44e3ccc0ffb40761dbe4408629821735fa5d3",
+  "terraformLock": "eed49f8986ec77bed909ea4f64304bb38e66168f62d259d316699d2dfc852390",
+  "fileCount": 161,
+  "branchProtected": null,
+  "commitSignature": "unsigned",
+  "inputs": {
+    "terraform-1.17.3": "1adb12a74e822f9e41db5716c1b07e361bd488aaf984d5bb6b315ec07b2b7525",
+    "terraform-provider-google-8.12.0": "97cc25d78bb8fc4c4cccc0672af0cc776b1175e0f0a5cd6a67ba55f0380189f0",
+    "tflint-0.66.0": "8f33a3e34dd83cd4bf43646f2e8492d4d5bb8941036a9ae517b611e56004e70d",
+    "google-ruleset-0.41.0": "68b66271788df630177e40c008f46f099c5a9124ce8ac795332b25bbeac23757",
+    "gitleaks-8.28.0": "5fd1b3b0073269484d40078662e921d07427340ab9e6ed526ccd215a565b3298"
+  },
+  "files": {
+    "advisories.json": "12b6ab6228bd0fd0583ef685c9a23fed4c494519c2509522c14a9d31a2ecd089",
+    "python.cdx.json": "1cb32e3a2279cfe4d9fbdc49095ff6f9ed885d723b76133d9ab7bfcfed1c4f1d",
+    "secrets.json": "a36518d870bc73874ae6f822c6aa49b227084e6c063e9542a4c15a5321b3a7c6",
+    "source.json": "494c0b5032875155e75e01ba725add23ee8a7afd4cec75205b003bc76dd3c7fc",
+    "terraform.json": "a0fb6a9e66f17ee526566367ca1a48080f9d37dc5faa4306a1a362650c2c5e2f",
+    "terraform-modules.tsv": "705d7b2b279cc1d5179562d451a6a9843a023cc6158b285d6a9ed91462198f34"
+  },
+  "measuredUTC": "2026-12-22",
+  "advisorySnapshotUTC": "2026-12-21",
+  "reuseFrom": "7b20d84",
+  "reusedReports": [
+    "advisories.json",
+    "terraform-modules.tsv"
+  ],
+  "reproducedReports": [
+    "python.cdx.json",
+    "terraform.json"
+  ]
+}

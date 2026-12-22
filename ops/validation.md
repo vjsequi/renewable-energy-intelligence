@@ -1,6 +1,25 @@
 # Pilot validation record
 
-**Stage 5 in progress · 21 December 2026 · [implementation 9c0a58652103130f167acd0f24d66c28fa30cb01](https://github.com/vjsequi/renewable-energy-intelligence/commit/9c0a58652103130f167acd0f24d66c28fa30cb01)**
+## Integrated source regression
+
+**Stage 5 in progress · 22 December 2026 · [ab4b5a2](https://github.com/vjsequi/renewable-energy-intelligence/commit/ab4b5a2bcf64a5410db54641eb6cb2fea7193e61)**. After the [six approved merges](../DELIVERY.md#approved-integration-on-22-december-2026), the delivery lead ran the full suite in a clean detached checkout of the merged source. Use Linux CPython 3.12.14 with the [fixed installation order](toolchain-checks.md#reproduce-both-full-installations) at the original install path, an isolated home, UTC, offline uv, disabled dbt telemetry and the project's socket guard. Use Node 24.22.3 for the dashboard.
+
+~~~bash
+python -m pytest -q -rs --junitxml=results.xml
+node --test tests/dashboard/*.mjs
+ruff check --no-cache analytics ci clients collectors ops services simulator tests
+ruff format --check --no-cache analytics ci clients collectors ops services simulator tests
+~~~
+
+All 362 Python tests passed in 244.74 seconds and all 26 dashboard tests passed with no skips. Standard lint and format checks passed across 145 Python files. The [developer index](../specs/001-portfolio-operations/security/stage-5-integrated.md) maps 81 executed instances to the 37 planned security cases. These counts include the merged workstreams. Do not add earlier runs.
+
+A separate focused rerun passed 75 build, security, evidence, provenance, launcher and recovery checks in 12.77 seconds while preparing this record. These overlap the full suite.
+
+The [source and installation checks](evidence/ab4b5a2/README.md) retain two incomplete Terraform test setups and the successful retest of all eight mock plans. Security-specific scans still flagged source findings, historical verification metadata and six infrastructure policy failures. T045 awaits independent evidence and T039 remains open. Any changed release input requires retesting. The [separate review records](#separate-review-records) remain pending.
+
+## Earlier developer runs
+
+**Historical baseline · 21 December 2026 · [implementation 9c0a58652103130f167acd0f24d66c28fa30cb01](https://github.com/vjsequi/renewable-energy-intelligence/commit/9c0a58652103130f167acd0f24d66c28fa30cb01)**
 
 Codex ran these developer checks on `codex/001-portfolio-lld` following [52735b3](https://github.com/vjsequi/renewable-energy-intelligence/commit/52735b37c0f2664c18dd86f28244e0b18a15d8e6). The owner is vjsequi. The work spans [shared controls](https://github.com/vjsequi/renewable-energy-intelligence/issues/1), [solar](https://github.com/vjsequi/renewable-energy-intelligence/issues/2), [wind](https://github.com/vjsequi/renewable-energy-intelligence/issues/3) and [outlook](https://github.com/vjsequi/renewable-energy-intelligence/issues/4). All inputs were synthetic or came from the locked repository. No deployed revision exists.
 
@@ -50,11 +69,11 @@ GitHub reported no combined status entries or workflow runs for either `7b20d84`
 
 ### Regression with the isolated launcher and installed tree check
 
-**21 December 2026 · T039 and T045 · Developer results.** The source candidate remains `7b20d84`. Its full 271-test Python run passed in 202.45 seconds using the [rebuilt environment](toolchain-checks.md#reproduce-both-full-installations).
+**21 December 2026 · T039 and T045 · Developer results.** The source candidate for that run was `7b20d84`. Its full 271-test Python run passed in 202.45 seconds using the [rebuilt environment](toolchain-checks.md#reproduce-both-full-installations).
 
 For the separate combined run, use a disposable worktree at [a44c975](https://github.com/vjsequi/renewable-energy-intelligence/commit/a44c975594fbed4ceaffd124e8e2fc824d829636). Its only changes against [7c6448d](https://github.com/vjsequi/renewable-energy-intelligence/commit/7c6448d073c4fc514ae3ff84f85724c8cadc8bfe) are the offline launcher and its contract test. Follow the [five-branch procedure](#combined-workstream-regression) above with the build branch advanced to [0f0da43](https://github.com/vjsequi/renewable-energy-intelligence/commit/0f0da4368bcf5cee1451986ecba7e198fca69593). The other four revisions stayed fixed. All 21 added files matched their Git blobs. Preserve the two measured trees and run against a copy restored at the installation path.
 
-Using Linux CPython 3.12.14 with the 118 checked packages, a private home and UTC, `python -m pytest -q -rs --junitxml=results.xml` passed **362 tests** in 223.74 seconds with no failures, errors or skips. The additional 20 cases cover the installed tree comparator and launcher isolation. All **26 dashboard tests** passed separately with `node --test tests/dashboard/*.mjs`. See the [original failure and non-author follow-up](toolchain-checks.md#offline-dbt-process-isolation). This temporary combination has no merge or release approval. Only a fresh verification of the intended candidate can support handoff.
+Using Linux CPython 3.12.14 with the 118 checked packages, a private home and UTC, `python -m pytest -q -rs --junitxml=results.xml` passed **362 tests** in 223.74 seconds with no failures, errors or skips. The additional 20 cases cover the installed tree comparator and launcher isolation. All **26 dashboard tests** passed separately with `node --test tests/dashboard/*.mjs`. See the [original failure and non-author follow-up](toolchain-checks.md#offline-dbt-process-isolation). That run preceded the working-branch merge decision and conferred no release authority. Only a fresh verification of the intended candidate can support handoff.
 
 ## Reproduce the local checks
 
