@@ -1,20 +1,23 @@
 # Replaying the Stage 5 security cases
 
-**22 December 2026 · Developer evidence for [b5791fe](https://github.com/vjsequi/renewable-energy-intelligence/commit/b5791fe5b1489d655c844719aeae4627bf9576c6) · HOLD.** The [test map](stage-5-b5791fe.tsv) lists functions, source lines and parameter counts for each [planned case](security-test-plan.md). The [security index](../../../ops/validation.md#security-case-index) lists outstanding checks. The delivery lead ran both selections separately in a clean worktree on the same machine as the full suite. Independent assurance is pending.
+**22 December 2026 · Developer evidence for [937b9ff](https://github.com/vjsequi/renewable-energy-intelligence/commit/937b9ffc2dc85bd961f1033fe5a4d442b181c08a) · HOLD.** The [test map](stage-5-handoff.tsv) lists functions, source lines and parameter counts for each [planned case](security-test-plan.md). The [security index](../../../ops/validation.md#security-case-index) lists outstanding checks. The delivery lead ran both selections separately in a clean worktree on the same machine as the full suite. Independent assurance is pending.
 
 | Selection | What it covers | Functions | Distinct passes | JUnit time |
 | --- | --- | ---: | ---: | ---: |
-| `release` | ST-10A through ST-10D for T045 | 43 | 134 | 66.409 s |
-| `all` | All 37 cases plus T039 evidence checks | 103 | 212 | 127.754 s |
+| `release` | ST-10A through ST-10D for T045 | 43 | 134 | 59.854 s |
+| `all` | All 37 cases plus T039 evidence checks | 107 | 216 | 146.078 s |
 
-Every release instance appears in the larger selection. All 212 names matched the [439-test regression](../../../ops/validation.md#advisory-quarantine-regression) exactly, with no skips, errors or failures. The selection covers 192 distinct instances across 37 security cases and 20 checks of evidence handling under T039. Shared functions appear on more than one row. Run each function once.
+Every release instance appears in the larger selection. All 216 names matched the [443-test regression](../../../ops/validation.md#warehouse-column-regression) exactly, with no skips, errors or failures. The selection covers 196 distinct instances across 37 security cases and 20 checks of evidence handling under T039. Shared functions appear on more than one row. Run each function once.
 
 ## What changed since integration
 
-The [merged index](stage-5-integrated.md) still describes its original revision. The new map includes all 81 original instances, 54 earlier checks outside that selection and all 77 later additions. The [previous handoff](https://github.com/vjsequi/renewable-energy-intelligence/blob/de664d52594543d143537745a1b6dca5132278bc/specs/001-portfolio-operations/security/stage-5-handoff.md) and [its map](stage-5-f9e5ee7.tsv) retain the 200 earlier results. The rollback drill changed and the current map adds 12 advisory checks. The [previous comparison](../../../ops/validation.md#offline-dbt-runtime-regression) identifies changes to 16 of the original 81 instances.
+The [previous handoff](https://github.com/vjsequi/renewable-energy-intelligence/blob/29ffd6040b2bc01fd92aa029c84dcb99c1ee6f1f/specs/001-portfolio-operations/security/stage-5-handoff.md) and [its map](https://github.com/vjsequi/renewable-energy-intelligence/blob/29ffd6040b2bc01fd92aa029c84dcb99c1ee6f1f/specs/001-portfolio-operations/security/stage-5-b5791fe.tsv) retain the 212 earlier results. All 212 instances remain in this selection. Four [warehouse checks](https://github.com/vjsequi/renewable-energy-intelligence/blob/937b9ffc2dc85bd961f1033fe5a4d442b181c08a/tests/integration/test_storage_contract.py) cover settings, snapshot refresh and hourly totals. The [merged index](stage-5-integrated.md) and [earlier comparison](../../../ops/validation.md#offline-dbt-runtime-regression) describe the original 81 instances and subsequent changes.
 
 | Focus | Instances in this case | What the reviewer should check |
 | --- | ---: | --- |
+| ST-04A | 2 | Check the reviewed rule version and counts after [reordering columns](https://github.com/vjsequi/renewable-energy-intelligence/blob/937b9ffc2dc85bd961f1033fe5a4d442b181c08a/tests/integration/test_storage_contract.py#L15). |
+| ST-06A | 4 | Compare site revisions and distinguish the two Madrid hours during the autumn clock change. |
+| ST-06C | 3 | Block an incompatible power type until refresh succeeds with the expected schema. |
 | ST-06D | 5 | Delivery gaps and unsettled intake cannot prove silence. Verify actual queue lag separately. |
 | ST-10A | 8 | Check installed ownership, isolated dbt execution and replay. The [file conflicts](../../../ops/dbt-ownership.md#finding) remain open. |
 | ST-10B | 52 | Reject changed inputs and self-review. Verify effective access and canonical identities independently. |
@@ -22,7 +25,7 @@ The [merged index](stage-5-integrated.md) still describes its original revision.
 | ST-10D | 26 | Verify [advisory quarantine](../../../ops/release.md#advisory-exercise-and-retest), then recheck the distinct fallback, owner and [incident clock](../../../ops/validation.md#recovery-order-and-identity-regression). |
 | T039 | 20 | Reconcile the evidence files, findings and control references. These checks assess the handoff, without adding security cases. |
 
-The first mapping attempt counted 41 rows because a later evidence table repeats four ST-10 IDs. Use the formal plan before the incident exercise. Check both the SEC and CTRL references for every ID. There are 37 distinct planned cases. The delivery lead verified all 122 map rows against their source lines and a fresh collection of the 439 tests.
+The first mapping attempt counted 41 rows because a later evidence table repeats four ST-10 IDs. Use the formal plan before the incident exercise. Check both the SEC and CTRL references for every ID. There are 37 distinct planned cases. The delivery lead verified all 126 map rows against their source lines and a fresh collection of the 443 tests.
 
 ## Repeat either selection
 
@@ -33,17 +36,17 @@ set -euo pipefail
 umask 077
 run=$(mktemp -d "${scratch:?}/rei-cases.XXXXXXXX")
 printf 'Local results in %s\n' "$run"
-test "$(git rev-parse HEAD)" = b5791fe5b1489d655c844719aeae4627bf9576c6
+test "$(git rev-parse HEAD)" = 937b9ffc2dc85bd961f1033fe5a4d442b181c08a
 test -z "$(git status --porcelain)"
-test "$(sha256sum < "$map" | cut -d' ' -f1)" = 80e7e30cfc37ed8453d00d3af13e730a7ad35588b0a3ee32b56e5caa8013ac04
+test "$(sha256sum < "$map" | cut -d' ' -f1)" = 5f0c6bf68decd958deb23dddc111a9dc90b45f9f424aa351e21641a6fa4f95de
 case "$scope" in
   release)
     count=134
     digest=83b00aab4cb259b12f5549338be4febc8a39e211114549003dbab80ee347704b
     filter='^ST-10[A-D]$' ;;
   all)
-    count=212
-    digest=bc6a71e884493b50bd090f37824733b41a84fa0490a62f26bd75a7c2d878383c
+    count=216
+    digest=494761786b9a6cd4f2530a39d68e77e34dbe2e871fa5fce7674f25f386961642
     filter='^(ST-|T039$)' ;;
   *) exit 2 ;;
 esac

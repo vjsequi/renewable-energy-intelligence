@@ -25,6 +25,7 @@ ST-03B	tests/contract/test_scoped_reads.py::test_c57_c83_page_binds_caller_scope
 ST-03C	tests/integration/test_clients.py::test_c83_revoke_during_disclosure	6	80
 ST-03C	tests/integration/test_clients.py::test_mixed_scope_revalidation	2	18
 ST-04A	tests/integration/test_control_release.py::test_st04_c43_c44_approved_factor_and_atomic_rollback	1	7
+ST-04A	tests/integration/test_storage_contract.py::test_st04a_named_settings_survive_reordered_counts	1	15
 ST-04B	tests/contract/test_controls.py::test_st04_reviewed_bundle_and_incident	1	22
 ST-04B	tests/unit/test_station_assignments.py::test_c29_check_complete_timeline	1	23
 ST-04C	tests/contract/test_settings.py::test_st04_review_and_rollback	1	6
@@ -38,10 +39,13 @@ ST-05C	tests/contract/test_evidence.py::test_st05_fail_closed_on_audit_loss	1	26
 ST-05C	tests/integration/test_clients.py::test_mixed_scope_revalidation	2	18
 ST-06A	tests/integration/test_refresh.py::test_c49_c50_c80_scheduled_replay	1	121
 ST-06A	tests/integration/test_refresh.py::test_c80_ordered_deadlines_burst_retry_and_race	1	87
+ST-06A	tests/integration/test_storage_contract.py::test_st06a_hourly_energy_keeps_both_madrid_hours	1	84
+ST-06A	tests/integration/test_storage_contract.py::test_st06a_slot_order_does_not_change_revision	1	45
 ST-06B	tests/integration/test_clients.py::test_mixed_scope_revalidation	2	18
 ST-06B	tests/integration/test_summary.py::test_c21_c80_no_stale_promotion	1	4
 ST-06C	tests/contract/test_scoped_reads.py::test_c21_corrupt_or_overlarge_page	1	134
 ST-06C	tests/contract/test_scoped_reads.py::test_c21_missing_part_never_serves_a_partial_result	1	102
+ST-06C	tests/integration/test_storage_contract.py::test_st06c_incompatible_power_type_blocks_refresh	1	64
 ST-06D	tests/contract/test_delivery.py::test_st06_gap_regression_cannot_prove_absence	1	70
 ST-06D	tests/contract/test_delivery.py::test_st06_unsettled_attempt_prevents_silence	1	84
 ST-06D	tests/contract/test_monitor.py::test_st06d_restart_preserves_lost_instance_and_cutoff	1	29
