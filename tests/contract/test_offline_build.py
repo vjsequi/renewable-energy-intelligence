@@ -20,8 +20,9 @@ def test_st10_build_pins_interpreter_and_target(tmp_path, monkeypatch):
     offline.build(db)
     ((args, opts),) = calls
     assert Path(args[0]).is_absolute() and args[0] == sys.executable
-    assert args[1:4] == ["-I", "-c", "from dbt.cli.main import cli\ncli()"]
-    assert args[4:7] == ["build", "--target", "offline"]
+    # The isolated child ignores PYTHONDONTWRITEBYTECODE and starts a fresh interpreter.
+    assert args[1:5] == ["-I", "-B", "-c", "from dbt.cli.main import cli\ncli()"]
+    assert args[5:8] == ["build", "--target", "offline"]
     assert opts["check"] and not opts.get("shell")
     assert opts["cwd"] == Path("analytics").resolve()
     env = opts["env"]

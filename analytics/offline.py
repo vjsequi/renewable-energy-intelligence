@@ -29,6 +29,7 @@ def build(database):
             [
                 sys.executable,
                 "-I",
+                "-B",
                 "-c",
                 "from dbt.cli.main import cli\ncli()",
                 "build",
