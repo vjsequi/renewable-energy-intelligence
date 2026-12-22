@@ -7,6 +7,27 @@ The [historical packet](../ops/evidence/7b20d84/README.md) was added in
 `3c185a920873b1d203d08df3018f22a26e420e86`. The replay recipe comes later.
 No image, installed runtime, later change or deployed service is covered.
 
+## Pull request build
+
+The [pr-build job](../.github/workflows/rei-pr.yml) checks GitHub's proposed
+merge commit for pull requests into `main` or `codex/001-portfolio-lld`. It
+uses a standard Ubuntu runner with an empty permissions map, fetches the
+public commit anonymously into bare Git and compares two full archive hashes.
+It compiles Python in memory and checks JavaScript module syntax on stdin.
+The job never checks out the tree, runs application code, loads dependencies
+or uploads files. Logs show counts and the PR archive digest on success.
+That digest covers a different export from the candidate build.
+
+Run `python -B -m pytest -p no:cacheprovider -q tests/build_review/test_pr_check.py`
+for file-only examples, including a moved tip and invalid source. Review workflow
+changes as executable code. A PR can change the very checks it proposes.
+
+After observing a successful run, use `pr-build` from GitHub Actions for a
+required PR check where the workflow is available. Verify the same check runs
+on PRs into each target before requiring it there. Keep `source` separate.
+It runs after a protected push or dispatch and still requires explicit opt-in.
+A PR build provides no runtime, provenance or release approval.
+
 ## Run locally
 
 Use a private, independently reviewed checkout containing the recipe, checker,
