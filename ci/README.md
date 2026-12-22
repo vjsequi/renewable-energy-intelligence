@@ -149,6 +149,31 @@ together. A clean comparison cannot authenticate the wheels, interpreter
 targets, tool origin, runtime behavior or release authority. Keep the installed
 tree fingerprint separate from the source tar digest.
 
+### Check the isolated dbt trial explicitly
+
+Keep the default checks on the original installations. For the [separate
+directories experiment](../ops/dbt-ownership.md#separate-directories-trial)
+use two private, inactive trees at the tested layout.
+
+~~~bash
+python -I -S ci/installed.py --check-records --split-dbt "$trial/first" "$trial/second"
+~~~
+
+This mode requires every Linux pin in its designated root. The ordinary
+site directory holds 115 packages, the adapters directory holds dbt-adapters
+and dbt-bigquery, and the DuckDB directory holds dbt-duckdb. The check reads
+the path file as bytes, validates both target locks, disallows extra path
+files and checks the known Google namespace file against its developer digest
+when present. It checks package directory names and file ownership in each
+root. Executable launchers can only be claimed from the main site directory.
+It never starts either target interpreter.
+
+A successful result reports `layout` as `split-dbt` with `promotion` still
+`HOLD`. The check compares installed records. It cannot authenticate the
+packages, verify dependency resolution at runtime, approve the path list or
+authorize a release. Preserve any failed dependency checks for independent
+review. Never retry a failed default check with a different layout to get a pass.
+
 ## Least-privilege CI proposal
 
 No hosted job, access grant, publication or signing identity is enabled here.

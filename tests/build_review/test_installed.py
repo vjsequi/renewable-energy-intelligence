@@ -238,3 +238,120 @@ def test_st10c_missing_record_does_not_disclose_local_paths(hashed_pair):
     result = compare(*hashed_pair, "--check-records")
     assert result.returncode != 0 and "HOLD" in result.stderr and not result.stdout
     assert "private-build-label" not in result.stderr
+
+
+LAYERS = "_rei_layers/adapters\n_rei_layers/duckdb\n"
+SPLIT = ("--check-records", "--split-dbt")
+
+
+@pytest.fixture
+def split_pair(pair):
+    for root in pair:
+        site = root / SITE
+        (site / "rei-adapters.pth").write_text(LAYERS)
+        (root / "pyvenv.cfg").write_text(
+            "version_info = 3.12.14\ninclude-system-site-packages = false\n"
+        )
+        for layer in ("adapters", "duckdb"):
+            base = site / "_rei_layers" / layer
+            base.mkdir(parents=True)
+            (base / ".lock").touch()
+        for folder in list(site.glob("*.dist-info")):
+            name = folder.name.split("-")[0]
+            if name in {"dbt_adapters", "dbt_bigquery", "dbt_duckdb"}:
+                layer = "duckdb" if name == "dbt_duckdb" else "adapters"
+                folder = folder.rename(site / "_rei_layers" / layer / folder.name)
+            entry = claim(f"{folder.name}/METADATA", (folder / "METADATA").read_bytes())
+            if name in {"dbt_core", "dbt_bigquery", "dbt_duckdb"}:
+                payload = folder.parent / "dbt/__init__.py"
+                payload.parent.mkdir()
+                payload.write_text(name)
+                entry += claim("dbt/__init__.py", name.encode())
+            (folder / "RECORD").write_text(entry + f"{folder.name}/RECORD,,\n")
+    return pair
+
+
+def test_st10a_explicit_split_preserves_each_owner_without_importing(split_pair):
+    result = compare(*split_pair, *SPLIT)
+    assert result.returncode == 0, result.stderr
+    record = json.loads(result.stdout)
+    assert record["recordHashesVerified"] and record["recordClaimsPerTree"] == 121
+    assert record["distributions"] == 118 and record["layout"] == "split-dbt"
+    assert record["promotion"] == "HOLD"
+    for options in [(), ("--check-records",), ("--split-dbt",)]:
+        denied = compare(*split_pair, *options)
+        assert denied.returncode and "HOLD" in denied.stderr
+
+
+@pytest.mark.parametrize(
+    "defect",
+    ["directive", "order", "extra", "wrong-root", "lock", "escape", "missing", "overlap", "system"],
+)
+def test_st10c_split_rejects_unreviewed_discovery_and_ownership(split_pair, defect):
+    for root in split_pair:
+        site = root / SITE
+        paths = site / "rei-adapters.pth"
+        layer = site / "_rei_layers/duckdb"
+        folder = next(layer.glob("*.dist-info"))
+        if defect == "directive":
+            paths.write_text(LAYERS + "import never_execute\n")
+        elif defect == "order":
+            paths.write_text("_rei_layers/duckdb\n_rei_layers/adapters\n")
+        elif defect == "extra":
+            (site / "extra.pth").write_text("extra\n")
+            owner = next(site.glob("agate-*.dist-info/RECORD"))
+            with owner.open("a") as stream:
+                stream.write(claim("extra.pth", b"extra\n"))
+        elif defect == "wrong-root":
+            other = next((site / "_rei_layers/adapters").glob("dbt_adapters-*.dist-info"))
+            other.rename(site / other.name)
+        elif defect == "lock":
+            (layer / ".lock").write_bytes(b"changed")
+        elif defect == "escape":
+            (root / "bin/tool").write_bytes(b"entry")
+            with (folder / "RECORD").open("a") as stream:
+                stream.write(claim("../../../bin/tool", b"entry"))
+        elif defect == "missing":
+            shutil.rmtree(folder)
+        elif defect == "overlap":
+            with next(site.glob("agate-*.dist-info/RECORD")).open("a") as stream:
+                stream.write(claim("_rei_layers/duckdb/dbt/__init__.py", b"dbt_duckdb"))
+        elif defect == "system":
+            with (root / "pyvenv.cfg").open("a") as stream:
+                stream.write("include-system-site-packages = true\n")
+    result = compare(*split_pair, *SPLIT)
+    assert result.returncode and "HOLD" in result.stderr and not result.stdout
+
+
+def test_st10b_split_rejects_the_same_payload_change_in_both_trees(split_pair):
+    for parent in split_pair:
+        (parent / SITE / "_rei_layers/adapters/dbt/__init__.py").write_text("altered")
+    result = compare(*split_pair, *SPLIT)
+    assert result.returncode and "HOLD" in result.stderr
+    assert json.loads(result.stdout)["mismatchedClaimsPerTree"] == 1
+
+
+@pytest.mark.parametrize("defect", ["renamed", "other-package", "duplicate-owner", "namespace"])
+def test_st10b_split_refuses_consistent_but_misplaced_claims(split_pair, defect):
+    for root in split_pair:
+        site = root / SITE
+        layer = site / "_rei_layers/adapters"
+        folder = next(layer.glob("dbt_adapters-*.dist-info"))
+        record = folder / "RECORD"
+        if defect == "renamed":
+            record.write_text(record.read_text().replace(folder.name, "other-1.dist-info"))
+            folder.rename(layer / "other-1.dist-info")
+        elif defect == "other-package":
+            (layer / "unrelated.py").write_bytes(b"data")
+            with record.open("a") as stream:
+                stream.write(claim("unrelated.py", b"data"))
+        elif defect == "duplicate-owner":
+            with record.open("a") as stream:
+                stream.write(claim("dbt/__init__.py", b"dbt_bigquery"))
+        else:
+            name = "google_cloud_aiplatform-2.13.0-py3.12-nspkg.pth"
+            (site / name).write_bytes(b"changed")
+            with next(site.glob("google_cloud_aiplatform-*.dist-info/RECORD")).open("a") as stream:
+                stream.write(claim(name, b"changed"))
+    result = compare(*split_pair, *SPLIT)
+    assert result.returncode and "HOLD" in result.stderr and not result.stdout

@@ -16,6 +16,11 @@ from email.parser import BytesHeaderParser
 from pathlib import Path
 
 SITE = "lib/python3.12/site-packages"
+ADAPTERS = f"{SITE}/_rei_layers/adapters"
+DUCKDB = f"{SITE}/_rei_layers/duckdb"
+LAYER_FOR = {"dbt-adapters": ADAPTERS, "dbt-bigquery": ADAPTERS, "dbt-duckdb": DUCKDB}
+LAYER_PATHS = f"{SITE}/rei-adapters.pth"
+NAMESPACE = f"{SITE}/google_cloud_aiplatform-2.13.0-py3.12-nspkg.pth"
 LOCK = Path(__file__).resolve().parents[1] / "uv.lock"
 PIN = "10e4ef45e44e493b0be3a591e2be59a1211141d0c1a77485a182ddd2e4858d1b"
 LINKS = {"bin/python", "bin/python3", "bin/python3.12", "lib64"}
@@ -91,7 +96,9 @@ def walk(fd, prefix, metadata, measurements):
             flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
             with os.fdopen(os.open(name, flags, dir_fd=fd), "rb") as stream:
                 if path == "pyvenv.cfg" or re.fullmatch(
-                    re.escape(SITE) + r"/[^/]+\.dist-info/(METADATA|RECORD)", path
+                    re.escape(SITE)
+                    + r"/(?:_rei_layers/(?:adapters|duckdb)/)?[^/]+\.dist-info/(METADATA|RECORD)",
+                    path,
                 ):
                     metadata[path] = stream.read()
                     digest = hashlib.sha256(metadata[path])
@@ -106,7 +113,33 @@ def walk(fd, prefix, metadata, measurements):
                 yield path, mode, digest.hexdigest()
 
 
-def snapshot(fd, pins, check_records):
+def split_scaffold(rows, config):
+    """Validate the exact trial search paths as data. Never evaluate a path file."""
+    settings = [
+        line.lower().strip()
+        for line in config.splitlines()
+        if line.strip().lower().split(b"=", 1)[0].strip() == b"include-system-site-packages"
+    ]
+    require(settings == [b"include-system-site-packages = false"], "unexpected site configuration")
+    expected = {
+        LAYER_PATHS: hashlib.sha256(b"_rei_layers/adapters\n_rei_layers/duckdb\n").hexdigest(),
+        f"{ADAPTERS}/.lock": hashlib.sha256(b"").hexdigest(),
+        f"{DUCKDB}/.lock": hashlib.sha256(b"").hexdigest(),
+    }
+    for path, _, digest in rows:
+        if path in expected:
+            require(digest == expected[path], "different trial layout")
+        elif path == NAMESPACE:
+            require(
+                digest == "0bded1b6ecfa60ab0904e857e7061834fb4662d935dfa0d565f916dcf1482f22",
+                "different namespace path file",
+            )
+        elif path.endswith(".pth"):
+            raise ComparisonError("unexpected path file")
+    return SCAFFOLD.union(expected)
+
+
+def snapshot(fd, pins, check_records, split_dbt):
     metadata = {}
     measurements = {} if check_records else None
     rows = sorted(walk(fd, "", metadata, measurements))
@@ -116,6 +149,7 @@ def snapshot(fd, pins, check_records):
     links = {path for path, mode, _ in rows if stat.S_ISLNK(mode)}
     require(links == LINKS, "unexpected link inventory")
     require(b"version_info = 3.12.14" in metadata["pyvenv.cfg"].splitlines(), "wrong Python")
+    scaffold = split_scaffold(rows, metadata["pyvenv.cfg"]) if split_dbt else SCAFFOLD
     packages, claims = [], set()
     for path, data in metadata.items():
         if not path.endswith("/METADATA"):
@@ -123,7 +157,14 @@ def snapshot(fd, pins, check_records):
         headers = BytesHeaderParser().parsebytes(data)
         (name,) = headers.get_all("Name", [])
         (version,) = headers.get_all("Version", [])
-        packages.append((re.sub(r"[-_.]+", "-", name).lower(), version))
+        package = re.sub(r"[-_.]+", "-", name).lower()
+        packages.append((package, version))
+        root = LAYER_FOR.get(package, SITE) if split_dbt else SITE
+        require(Path(path).parent.parent.as_posix() == root, "distribution in unexpected root")
+        folder = Path(path).parent.name
+        if split_dbt:
+            expected = f"{package.replace('-', '_')}-{version}.dist-info"
+            require(folder == expected, "distribution directory differs from metadata")
         record = path.removesuffix("METADATA") + "RECORD"
         require(record in metadata, "missing distribution RECORD")
         owned = set()
@@ -131,11 +172,19 @@ def snapshot(fd, pins, check_records):
         for item, checksum, size in reader:
             # A RECORD name is only ever a key. Never open a path supplied by a package.
             if re.fullmatch(r"\.\./\.\./\.\./bin/[^/]+", item):
+                require(root == SITE, "nested launcher claim")
                 target = item.removeprefix("../../../")
             else:
                 require(not {"", ".", ".."}.intersection(item.split("/")), "unsafe RECORD path")
-                target = f"{SITE}/{item}"
-            require(target in files and target not in SCAFFOLD, "unresolved RECORD path")
+                require(not split_dbt or not item.startswith("_rei_layers/"), "cross-root claim")
+                if root != SITE:
+                    require(item.startswith(("dbt/", f"{folder}/")), "unexpected nested package")
+                target = f"{root}/{item}"
+            require(target in files and target not in scaffold, "unresolved RECORD path")
+            if split_dbt:
+                require(target not in claims, "multiple physical owners")
+                if target == NAMESPACE:
+                    require(package == "google-cloud-aiplatform", "unexpected namespace owner")
             claims.add(target)
             if measurements is None:
                 continue
@@ -154,16 +203,17 @@ def snapshot(fd, pins, check_records):
         if check_records:
             require({path, record} <= owned, "missing distribution metadata or RECORD self row")
     require(sorted(packages) == sorted(pins), "installed distribution set differs")
-    require(files == claims | SCAFFOLD, "unclaimed or missing file")
+    require(files == claims | scaffold, "unclaimed or missing file")
     return rows, (checked, mismatches, len(disputed))
 
 
-def compare(first, second, *, check_records=False):
+def compare(first, second, *, check_records=False, split_dbt=False):
+    require(not split_dbt or check_records, "split layout requires --check-records")
     pins = linux_pins()
     with directory(first) as left, directory(second) as right:
         require(not os.path.samestat(os.fstat(left), os.fstat(right)), "same directory")
-        a, left_counts = snapshot(left, pins, check_records)
-        b, right_counts = snapshot(right, pins, check_records)
+        a, left_counts = snapshot(left, pins, check_records, split_dbt)
+        b, right_counts = snapshot(right, pins, check_records, split_dbt)
     require(a == b and left_counts == right_counts, "installed trees differ")
     checked, mismatches, disputed = left_counts
     encoded = json.dumps(a, separators=(",", ":"), ensure_ascii=True).encode()
@@ -176,6 +226,8 @@ def compare(first, second, *, check_records=False):
         "recordHashesVerified": check_records and mismatches == 0,
         "promotion": "HOLD",
     }
+    if split_dbt:
+        result["layout"] = "split-dbt"
     if check_records:
         result.update(
             recordClaimsPerTree=checked,
@@ -194,9 +246,16 @@ if __name__ == "__main__":
         action="store_true",
         help="Also require each distribution's file hashes and sizes to match both trees.",
     )
+    parser.add_argument(
+        "--split-dbt",
+        action="store_true",
+        help="Check the three fixed trial roots with --check-records. Never auto-detect.",
+    )
     args = parser.parse_args()
     try:
-        report = compare(args.first, args.second, check_records=args.check_records)
+        report = compare(
+            args.first, args.second, check_records=args.check_records, split_dbt=args.split_dbt
+        )
         print(json.dumps(report, sort_keys=True))
         if args.check_records and not report["recordHashesVerified"]:
             sys.exit("HOLD. Installed files disagree with distribution RECORD claims.")
