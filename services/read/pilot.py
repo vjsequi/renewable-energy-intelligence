@@ -30,16 +30,16 @@ def energy(db, sites, filters, now):
     first = filters.get("from_day", today)
     last = filters.get("to_day", first)
     grain = filters.get("grain", "day")
-    key = "date_trunc('hour',slot_start)" if grain == "hour" else "local_day"
     rows = db.execute(
-        f"""select {key},sum(power_mw),sum(reported),count(*)
+        """select local_day, case when ? then date_trunc('hour',slot_start) end,
+          sum(power_mw),sum(reported),count(*)
           from fct_slots where site in (select unnest(?)) and local_day between ? and ?
-          and slot_end<=? group by 1 order by 1""",
-        [list(sites), first, last, now.replace(tzinfo=None)],
+          and slot_end<=? group by 1,2 order by 1,2""",
+        [grain == "hour", list(sites), first, last, now.replace(tzinfo=None)],
     ).fetchall()
     return [
         {
-            "start": local(period) if grain == "hour" else period,
+            "start": local(hour) if grain == "hour" else day,
             "grain": grain,
             "status": "Complete" if n == count else "Partial" if n else "No data",
             "energy_mwh": mw / 12 if mw is not None else None,
@@ -48,7 +48,7 @@ def energy(db, sites, filters, now):
             "coverage_percent": Decimal(n * 100) / count,
             "missing": count - n,
         }
-        for period, mw, n, count in rows
+        for day, hour, mw, n, count in rows
     ]
 
 
@@ -103,8 +103,14 @@ class Pilot:
                 self.db.begin()
                 try:
                     rows = records(self.db, list(SITES))
-                    grid = self.db.execute("select * from fct_slots order by site,slot_end")
-                    columns = ", ".join(f'"{c[0]}" {c[1]}' for c in grid.description)
+                    # Site is the first revision key. Keep a fixed projection and exact decimals.
+                    grid = self.db.execute(
+                        """select site,slot_end,slot_start,local_day,rating_mw,factor,technology,
+                           sun_elevation,maintenance,assessed_at,absence_proven,processing,
+                           slot_id,power_mw,disputed,received_at,reported
+                           from fct_slots order by site,slot_end"""
+                    )
+                    schema = grid.description
                     slots = grid.fetchall()
                     attempts = self.db.sql(
                         "select site,slot_end,attempt_id,rejection from stg_receipts"
@@ -119,9 +125,20 @@ class Pilot:
                 )
                 if attempts:
                     candidate.executemany("insert into stg_receipts values (?,?,?,?)", attempts)
-                candidate.execute(f"create table fct_slots ({columns})")
+                candidate.execute(
+                    """create table fct_slots(
+                       site varchar,slot_end timestamp,slot_start timestamp,local_day date,
+                       rating_mw decimal(12,5),factor decimal(9,6),technology varchar,
+                       sun_elevation double,maintenance boolean,assessed_at timestamp,
+                       absence_proven boolean,processing boolean,slot_id varchar,
+                       power_mw decimal(28,12),disputed boolean,received_at timestamp,reported integer)"""
+                )
+                if schema != candidate.execute("select * from fct_slots limit 0").description:
+                    raise ConnectionError("incompatible slot schema")
+                if not slots:
+                    raise ConnectionError("empty slot grid")
                 candidate.executemany(
-                    "insert into fct_slots values (" + ",".join("?" for _ in slots[0]) + ")", slots
+                    "insert into fct_slots values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", slots
                 )
                 by_site = defaultdict(list)
                 for row in slots:

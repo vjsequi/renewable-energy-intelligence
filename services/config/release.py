@@ -91,11 +91,23 @@ class ReleaseGate:
             ).fetchone()
             if self.held or (head[0] if head else None) != event["previous"]:
                 raise PermissionError
-            values = [event[k] for k in ("scope", "release", "previous", "since", "until")] + [
-                settings[k] for k in FIELDS
-            ]
+            # Keep each reviewed setting bound to its name across warehouse layout changes.
+            values = {k: event[k] for k in ("scope", "release", "previous", "since", "until")}
+            values.update({k: settings[k] for k in FIELDS})
             db.execute(
-                "insert into raw.releases values (" + ",".join("?" for _ in values) + ")", values
+                """insert into raw.releases by name select
+                   $scope as site, $release as revision, $previous as parent,
+                   $since as since, $until as until_at, $station as station, $factor as factor,
+                   $opening_readings as opening_readings,
+                   $shortfall_recovery_readings as shortfall_recovery_readings,
+                   $consecutive_readings as consecutive_readings,
+                   $meter_recovery_readings as meter_recovery_readings,
+                   $min_expected_fraction as min_expected_fraction,
+                   $opening_shortfall_fraction as opening_shortfall_fraction,
+                   $recovery_shortfall_fraction as recovery_shortfall_fraction,
+                   $min_radiation_range_w_m2 as min_radiation_range_w_m2,
+                   $alert_w_m2 as alert_w_m2""",
+                values,
             )
             audit(event)
             db.commit()
