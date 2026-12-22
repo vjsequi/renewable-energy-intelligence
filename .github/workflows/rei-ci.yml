@@ -1,0 +1,38 @@
+name: REI isolated source checks
+
+on:
+  push:
+    branches: [main, codex/001-portfolio-lld]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source:
+    if: >-
+      github.repository == 'vjsequi/renewable-energy-intelligence' &&
+      github.ref_protected && github.ref_type == 'branch' &&
+      (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/codex/001-portfolio-lld')
+      && vars.REI_CI_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Fetch the event commit without persisting credentials
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]]
+          git init -q
+          git -c credential.helper= -c 'credential.helper=!gh auth git-credential' \
+            fetch --no-tags --no-recurse-submodules --depth=1 \
+            https://github.com/vjsequi/renewable-energy-intelligence.git "$GITHUB_SHA"
+      - name: Build twice and test the exported source
+        run: |
+          set -euo pipefail
+          umask 077
+          git checkout --detach "$GITHUB_SHA"
+          test -z "$(git status --porcelain)"
+          env -i PATH="$PATH" HOME="$RUNNER_TEMP" LC_ALL=C TZ=UTC \
+            python3 -I -S -B ci/candidate.py "$GITHUB_SHA"
