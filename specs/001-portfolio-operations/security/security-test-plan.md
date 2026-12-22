@@ -241,3 +241,7 @@ At [a55de2c](https://github.com/vjsequi/renewable-energy-intelligence/commit/a55
 ### ST-03A/C, ST-05B and ST-10A–C replay supplement
 
 Repeat the [source review regression](../../../ops/validation.md#source-review-regression) for the held a55de2c build. For the operator fixture, check that only assigned sites appear, labels and warning text stay literal and removing any required grant blocks the next read and export. This covers rendering only for ST-05B. Retain the separate delegated assistant scenarios. For the build, compare the original, replaced and restored Node inputs and require a hold without private diagnostics on failure. Preserve the [sender timing failure](../../../ops/security-review/README.md#sender-response-timing) separately from the child cleanup checks. Developer results supplement the original selection. Independent execution and dispositions remain outstanding.
+
+### ST-10A/C component origins
+
+Repeat the [31063bf comparison](../../../ops/validation.md#component-origin-regression) on the six pinned documents. Require a path from the correct supplier root to every declared workspace dependency, preserving scope. Reject conflicting locations, missing nodes, an unsupported digest and any altered pin before output. Compare the two Linux wheel expansions and installed files separately. Keep parent hashes, path declarations and missing source evidence distinct. Independent verification remains open.

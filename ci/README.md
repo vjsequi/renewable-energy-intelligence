@@ -263,6 +263,22 @@ The [retest record](../ops/validation.md#supplier-inventory-regression)
 describes graph checks, coverage limits and assigned follow-up. The reader
 performs no advisory lookup and cannot qualify a build.
 
+### Trace Cargo components without individual hashes
+
+The [path report](https://github.com/vjsequi/renewable-energy-intelligence/blob/31063bf48f69cd1d2a988fcc337673eeeef4fc7e/ci/supplier_inventory.py) supplements the original inventory. Use the same inactive environment and an external interpreter as above. Run from the evidence checkout. Keep the output private.
+
+~~~bash
+set -euo pipefail
+umask 077
+python -I -S -B ci/supplier_inventory.py --cargo-paths \
+  "$env_dir/lib/python3.12/site-packages" > "$scratch/cargo-paths.json"
+sha256sum "$scratch/cargo-paths.json"
+~~~
+
+The reader checks all six pins, then reports the four Cargo graphs. For each path dependency it reconciles the supplier's relative package location against its absolute component reference as text. It never opens those paths. Registry rows require a matching name, version and SHA-256 field. Each missing hash gets one shortest chain from its Cargo root. Equal-length paths use alphabetical order by name and version. Required dependencies must be reachable without passing through excluded nodes.
+
+The owner is the Python distribution. The root identifies the Cargo project inside its declaration. The document hash covers the supplier inventory only. All four suppliers declared all build targets, so a chain alone cannot establish Linux inclusion. For example, the Python distribution `cryptography` 51.0.1 has a Rust root named `cryptography-rust` 0.51.1. Use the right ecosystem and version for each advisory. Review the [frozen inputs and remaining gaps](../ops/evidence/a55de2c/README.md#component-origins-and-remaining-gaps) before relying on the result.
+
 ## Build and test a candidate
 
 The [source workflow](../.github/workflows/rei-ci.yml) checks a single commit for the simulated pilot. A local run needs neither an Actions runner nor a cloud account. Use a disposable, independently reviewed checkout with no credentials, no network, Git, Python 3.12 and Node 24. Take the expected full commit ID from a separate review record. Run from the checkout root.

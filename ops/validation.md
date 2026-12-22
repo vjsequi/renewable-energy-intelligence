@@ -1,5 +1,21 @@
 # Pilot validation record
 
+## Component origin regression
+
+**22 December 2026 · [31063bf](https://github.com/vjsequi/renewable-energy-intelligence/commit/31063bf48f69cd1d2a988fcc337673eeeef4fc7e) · ST-10A and ST-10C.** The [path reader](../ci/README.md#trace-cargo-components-without-individual-hashes) checked the two fixed-order installations, the offline regression environment and the working environment. The four reports were identical at 4,542 bytes with SHA-256 `f61ae41c8f390ed821bd42f3d277d23553751459f665ce7c70776e0198e3a2af`. Default output still matched the earlier 51,539 bytes. A second calculation checked each chain against the original 1,304 edges and found no shorter route. All 41 required entries and the one excluded entry matched the [supplier evidence](evidence/a55de2c/README.md#component-origins-and-remaining-gaps). Changing any individual pinned document, including either outside the Cargo report, caused a hold and empty stdout.
+
+The first 15 [new tests](../tests/build_review/test_supplier_paths.py) failed before the option existed. A further fixture showed that a child could claim the root directory. Only the root may now use `file://.` in these inventories. The expanded tests also check that filtering preserves the other pins. While repeating the Go comparison, the long scratch path prevented GnuPG from completing key import. A short private path worked with identical offline settings and no agent startup.
+
+The focused selection passed 270 Python tests and 26 dashboard tests with no skips. The earlier 268 Python cases are included. Bandit and Ruff S reported no findings in the changed reader. Repeat at 31063bf in the [offline test environment](#integrated-source-regression). The frozen T039 selection and its release hold are unchanged.
+
+~~~bash
+set -euo pipefail
+python -I -B -m pytest -q -p no:cacheprovider \
+  tests/build_review tests/security_review tests/forecast_review tests/detector_review tests/infrastructure_review \
+  tests/contract/{test_controls,test_offline_build,test_provenance,test_evidence_packet,test_release_reports,test_release_rehearsal,test_evidence_denial,test_source_inputs}.py
+node --test tests/dashboard/*.mjs
+~~~
+
 ## Sender deadline regression
 
 **22 December 2026 · [d5f50a9](https://github.com/vjsequi/renewable-energy-intelligence/commit/d5f50a955f87d482bae3cb32cb2d337ec68c2930) on `codex/rei-stage5-sender-deadline`.** The [original read failure](security-review/README.md#sender-response-timing) also occurred in the parent source at [85d6426](https://github.com/vjsequi/renewable-energy-intelligence/commit/85d6426b87354b342df6fdb8f822ee66845ffa0b). Its replay file matched a55de2c byte for byte. With sender doubles, a missing site, an extra report or a duplicate replacing another site each reached the original callback. A first check of the new guard expected different exception wording. We verified the guard rejected all three cases and corrected the test expectation.
