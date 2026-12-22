@@ -93,6 +93,42 @@ On both complete copies pip listed exactly the 118 locked names and versions and
 
 The control shows that interpreter discovery depends on the path file. Giving uv all three paths explains its inventory discrepancy but does not make its standard dependency check pass. These are two tools used by the same delivery lead. See the [regression results](validation.md#package-discovery-regression).
 
+## Metadata placement trial
+
+**22 December 2026 · [dd92a57](https://github.com/vjsequi/renewable-energy-intelligence/commit/dd92a57f8074439588721ea8a07800b77764af0f) · Offline developer evidence · HOLD.** Keeping the three adapter metadata directories in the standard site directory let uv and pip discover all 118 packages. The Python code remained in separate directories to avoid the original overwrites. The trial changed only disposable copies. No registry wheel, cache, source installation, lock, shared launcher or release configuration changed.
+
+### Reproduce the comparison
+
+1. Follow the [separate directories trial](#separate-directories-trial) with two distinct offline caches and the same absolute install path for both passes. Save the original trees separately. Both fresh installations reproduced the uv failure with 115 packages. Verify the original pair with `--check-records --split-dbt`. Stop if any claim fails. Keep these inputs inactive.
+2. Copy each private tree to a new destination with `shutil.copytree(source, destination, symlinks=True)`. Use fresh, private directories without hard links to the inputs. Within each copy only, move the three directories below from their indicated layer into the top-level site directory. Refuse any existing destination or unexpected path. Leave both layer directories and their code in place.
+3. For each moved installed `RECORD`, prefix each plain path beginning with `dbt/` with its old relative layer including the trailing slash. Preserve all remaining bytes, including every hash, size, line ending and row order. Other rows must name files inside the distribution's own metadata directory and stay byte-identical. Reject unexpected formats. Preserve the original records separately. Never regenerate a hash from the output to make a discrepancy disappear.
+
+| Moved directory | Prefix for the code paths | Paths prefixed | Rows unchanged |
+| --- | --- | ---: | ---: |
+| `dbt_adapters-1.25.0.dist-info` | `_rei_layers/adapters/` | 171 | 6 |
+| `dbt_bigquery-1.11.3.dist-info` | `_rei_layers/adapters/` | 94 | 6 |
+| `dbt_duckdb-1.12.0.dist-info` | `_rei_layers/duckdb/` | 65 | 6 |
+
+Run the [four-tree comparison](../ci/README.md#verify-a-metadata-relocation-against-its-inputs) from an external interpreter. It derives the expected output from the verified inputs. Both copies matched the prediction for all 13,626 regular files, 1,698 directories and four links. Swapping the two outputs returned the same result. The two digests below include absolute install paths in generated scripts. A rebuild in another location must repeat the comparison.
+
+| Pair | Tree SHA-256 |
+| --- | --- |
+| Fresh split inputs | `2be4edbc4d8de9401d977fb016a6de6e94b5331563ab671994a7d8dcc169aaf5` |
+| Copies with relocated metadata | `28dd7001399d55481e94a4748bd3f714930caa625c9cc2e6c8733e6ba6270914` |
+
+A second calculation used the [standard library procedure](#second-calculation-on-all-four-inactive-trees) with the top-level site directory alone. Each copy had exactly 118 pins, 13,491 matching hashed claims, 118 self rows and no repeated file path. The original flat pair still had its three disputed claims per tree. The flat checker rejects the copies' extra scaffolding. The earlier split checker expects metadata in the layers and also rejects the copies. Retain those outcomes. Only the four-tree check verifies this specific transformation.
+
+### Test discovery and imports separately
+
+Use separate functional copies after static comparison. Repeat the [offline pip and uv commands](#compare-the-inventories-offline) with each copy's interpreter. For `uv pip freeze --strict` pass only that interpreter and the offline, no-cache, no-config and no-download options. Omit all `--path` overrides. Repeat the Python checks with `-I -B` in a private home. Check that each module location belongs to the expected distribution. Use `importlib.util.find_spec` for BigQuery without starting the adapter.
+
+| Input | uv and pip inventories and dependency checks | Python check |
+| --- | --- | --- |
+| Both functional copies | Each tool reported all 118 pins and passed. The uv freeze produced no warnings. | All 245 active base requirements matched. Core loaded from the site directory, adapters from the second root and DuckDB from the third. BigQuery resolved to its own recorded path in the second root. |
+| First copy without `rei-adapters.pth` only | Both tools still passed with 118 pins. | All 245 metadata checks still passed, then Python could not import `dbt.adapters`. The four-tree comparator also rejected the copy. |
+
+A complete package list alone cannot demonstrate a working installation. The release maintainer must retain the static path check and functional import test together. Require an independent rebuild with authenticated inputs, protected import paths and the exact packaged runtime before adoption. Rebuild from clean inputs after dependency changes. In-place upgrade and uninstall behavior has not been qualified. See the [regression record](validation.md#metadata-placement-regression).
+
 ## Decision and next evidence
 
-Keep the original environment and its failed results available. The trial shows that separate roots can avoid overwriting files. The release maintainer must reconcile dependency discovery and agree on a verifiable installation layout with the independent verifier. Before adoption, independently verify the archive inputs, path resolution, inventory, actual builder and exact target artifact. A path file can change import precedence, so any additional path, executable line or unreviewed write access must block reliance. Keep [T045 and the T039 handoff](../DELIVERY.md#release-evidence-and-blockers) open.
+Keep the original environment and its failed results available. The trial shows that separate roots can avoid overwriting files. The delivery lead recommends evaluating the metadata placement trial with the independent verifier because it preserves the payloads and supports both package tools. Keep the current installation unchanged pending that review. Before adoption, independently verify the archive inputs, path resolution, inventory, actual builder and exact target artifact. A path file can change import precedence, so any additional path, executable line or unreviewed write access must block reliance. Keep [T045 and the T039 handoff](../DELIVERY.md#release-evidence-and-blockers) open.

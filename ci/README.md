@@ -188,7 +188,7 @@ python -I -S ci/installed.py --check-records --split-dbt \
 The comparator verifies the original pair first. It predicts the output by
 moving only the three adapter `.dist-info` directories to `site-packages`
 and prefixing their installed `dbt/` paths with the original relative layer.
-No hashes, sizes or code may change. Both copies must match the prediction
+No recorded payload hashes, sizes or code may change. Both copies must match the prediction
 by path, mode, bytes and link target. A matching change to both copies and
 their own records still fails if it differs from the originals.
 

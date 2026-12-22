@@ -177,3 +177,7 @@ At `3faa513` the delivery lead checked [the two original and two experimental in
 ### ST-10A through ST-10C package discovery retest
 
 Repeat the [static checks and omission control](../../../ops/dbt-ownership.md#package-discovery-retest) on the exact candidate. Verify every pin and owner, reject identical payload drift in both copies and check the effect of path order and missing directories. Retain warnings even when a tool exits zero. Compare the builder's dependency inventory with what the isolated interpreter sees. At [15be47b](../../../ops/validation.md#package-discovery-regression) the developer checks reproduced a difference of three packages. Require independent verification before closing CTRL-10.
+
+### ST-10A through ST-10C metadata placement
+
+At [dd92a57](../../../ops/validation.md#metadata-placement-regression) the delivery lead compared two input trees with two disposable outputs. Independently repeat the [four-tree check and omission control](../../../ops/dbt-ownership.md#metadata-placement-trial) against the intended build. Require the exact pin set, original file claims and expected module locations. Reject an identical payload and record substitution in both outputs. Omitting the path file must block reliance even if uv and pip both pass. The release maintainer owns remediation. Independent retesting, verified builder identity, real artifact checks and approval remain open.

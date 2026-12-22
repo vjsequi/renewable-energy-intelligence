@@ -59,6 +59,24 @@ The delivery lead added [15 ST-10A through ST-10C cases](https://github.com/vjse
 - A clean detached checkout used the [previous trial procedure](#separate-directories-trial) with the same isolated interpreter and network restrictions. The full run began at 08:31:18 UTC. Pytest passed **389 tests** in 219.75 seconds. Node 24.22.3 passed **26 dashboard tests**. There were no failures or skips. The checkout remained clean.
 - Matching JUnit class and test names confirmed all 374 prior instances and all 106 focused cases in the 389. The 15 additions bring the build tests to 58. The remaining counts were unchanged, including 21 security, 15 infrastructure, nine forecast and three detector tests. This run used the trial layout for developer testing only. Independent assurance and QA remain pending.
 
+## Metadata placement regression
+
+**22 December 2026 · [dd92a57](https://github.com/vjsequi/renewable-energy-intelligence/commit/dd92a57f8074439588721ea8a07800b77764af0f) · T045 and T039 · HOLD.** The [four-tree comparison and omission control](dbt-ownership.md#metadata-placement-trial) explain why successful package checks still need an import test. Standard uv and pip checks passed on both trial copies and on a broken copy without the path file. The comparator and interpreter rejected the broken copy.
+
+### Developer build evidence
+
+- For the local source comparison, run `git archive --format=tar dd92a57f8074439588721ea8a07800b77764af0f analytics clients collectors config ops services simulator terraform pyproject.toml uv.lock`. Two local worktrees sharing the Git store produced identical 166-file archives with SHA-256 `26717fb1dc1842ed659f317f4a5d2ee44c0fa41063ef040d54067f1cb34ccf86`. All regular files matched the detached checkout. Seven paths under `ops` differed from the integrated source, all documentation or evidence. The archive excludes `ci` and tests. Keep the earlier manifest bound to its own source.
+- The project file and Python and Terraform locks matched the prior inputs. Two offline [CycloneDX exports](https://github.com/vjsequi/renewable-energy-intelligence/blob/dd92a57f8074439588721ea8a07800b77764af0f/ci/replay.py#L78) in separate temporary homes reproduced the [recorded SBOM digest](evidence/ab4b5a2/manifest.json). All 534 distribution URLs and hashes matched the lock across 11 direct and 108 transitive components. Excluding conditional `tzdata` left the same 118 names and versions as both Linux inventories. This comparison cannot authenticate downloads.
+- Bandit with suppressions ignored and Ruff security checks reported no findings in `ci/installed.py`. Gitleaks found no matches in `ci` or `tests/build_review`. No fresh advisory assessment, independent scan disposition, authenticated builder or deployable artifact is claimed. The [open findings](../DELIVERY.md#release-evidence-and-blockers) still apply.
+
+### Developer tests
+
+Eleven [ST-10A and ST-10B fixtures](https://github.com/vjsequi/renewable-energy-intelligence/blob/dd92a57f8074439588721ea8a07800b77764af0f/tests/build_review/test_installed.py#L378) failed before the checker recognized the relocation option. All passed afterward. The checker rejected two copies with the same altered file even when both installed records supplied a matching new hash. The [focused command](#package-discovery-regression) passed 117 tests in 42.11 seconds in the ordinary Linux test environment. The initial pip list wrapper invocation lacked a required argument. It produced no inventory. The corrected invocation supplied `list` and repeated all three controls.
+
+With the first functional copy at the original install path, repeat the [isolated regression](#separate-directories-trial) on a clean detached checkout of `dd92a57`. The run started at 08:45:46 UTC. **400 Python tests passed** in 249.38 seconds per pytest and **26 dashboard tests passed** under Node 24.22.3. No failures or skips. The checkout stayed clean.
+
+The JUnit results included all 389 previous instances and all 117 focused instances. The 11 additions brought the build count to 69. The remaining counts were 132 integration, 105 contract, 42 unit, 21 security, 15 infrastructure, nine forecast, four load and three detector tests. Matching case IDs, source files and parameterized names against the [merged security index](../specs/001-portfolio-operations/security/stage-5-integrated.md) confirmed all 81 indexed instances across all 37 cases. Their linked test files were byte-identical. This is developer coverage. The [separate reviews](#separate-review-records) remain pending.
+
 ## Earlier developer runs
 
 **Historical baseline · 21 December 2026 · [implementation 9c0a58652103130f167acd0f24d66c28fa30cb01](https://github.com/vjsequi/renewable-energy-intelligence/commit/9c0a58652103130f167acd0f24d66c28fa30cb01)**
@@ -190,6 +208,8 @@ This index maps all 37 [security test definitions](../specs/001-portfolio-operat
 | ST-10B | [Changed digest and self-review](../tests/contract/test_provenance.py) | Actual builder and release permissions |
 | ST-10C | [Missing reports and mismatched inventory](../tests/contract/test_provenance.py) | Independent evidence verification service |
 | ST-10D | [Advisory, compromise and review clock](../tests/integration/test_recovery.py) | Real advisory process and independent replacement retest |
+
+For ST-10A through ST-10C, the [metadata placement regression](#metadata-placement-regression) supplements these historical file links with the inventory, substitution and [missing path file](dbt-ownership.md#test-discovery-and-imports-separately) checks at `dd92a57`. The first documentation retest failed because the file index treated a section anchor as a file name. After restoring the original file links and moving the additional references outside the table, all 40 security review, evidence packet and provenance tests passed.
 
 ## Separate review records
 
