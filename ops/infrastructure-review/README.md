@@ -161,7 +161,7 @@ terraform -chdir=terraform test
 checkov -d terraform --framework terraform --skip-download --download-external-modules false -o json
 ```
 
-Terraform 1.17.3 formatting and validation, TFLint 0.66.0 and all eight
+In the original run, Terraform 1.17.3 formatting and validation, TFLint 0.66.0 and all eight
 [mock plans](../../terraform/tests/foundation.tftest.hcl) passed. Checkov exited
 1 with the six failures above. Mirror initialization reported an unauthenticated
 package. SHA-256 values of Terraform, the installed provider, TFLint, the Google
@@ -173,3 +173,45 @@ All 11 initial model checks failed before the CLI existed. Follow-up tests
 exposed missing trace provenance in the output and allowed zero job count or
 size. After correcting both, all 15 [focused tests](../../tests/infrastructure_review/test_cost.py)
 passed offline. T045 and the dependent T039 handoff remain open.
+
+## Export and retention retest
+
+**22 December 2026 · [9903650](https://github.com/vjsequi/renewable-energy-intelligence/commit/99036501c7b0a39b2fa9c9b54531a5b794688430) · T045 and T039 · Developer evidence · HOLD.** The previous tests checked the archive writer's permissions and the destination binding separately. An export could read the progress topic instead of the receipts topic while every assertion still passed. A seven-day deletion rule could also match an unrelated prefix and leave all receipt objects outside the rule.
+
+The delivery lead changed only the [mock tests](https://github.com/vjsequi/renewable-energy-intelligence/blob/99036501c7b0a39b2fa9c9b54531a5b794688430/terraform/tests/foundation.tftest.hcl) and their instructions. All nine runs passed on the unchanged resource configuration. The six valid mock plans proposed 31 additions each except the cache experiment with 34. No changes to existing objects or deletions appeared. The three invalid cases passed by rejecting their inputs. A failed variable check can still produce partial plan data. Use each test's verdict, never a resource count alone.
+
+### Reproduce the eleven counterexamples
+
+Use private copies of [cc4e5f7](https://github.com/vjsequi/renewable-energy-intelligence/commit/cc4e5f723b2aa1bf04723aba9ded4a5b8ba6fbb6) containing the tracked `terraform` directory, `ops/delivery.yaml`, `ops/identity.yaml` and `config/sites.yaml`. Follow the [offline procedure](#developer-checks) above. Use a fresh copy for each individual change below, retaining the mock provider, plan mode and original lock. Run `terraform -chdir=terraform test -no-color`. Repeat with only `terraform/tests/foundation.tftest.hcl` replaced by the file at `9903650`. Never apply these fixtures.
+
+| Single change in a disposable input | Expected failing run |
+| --- | --- |
+| Point the archive subscription to the progress topic. | `restricted_destinations` |
+| Use the warehouse account as the archive subscription writer. | `restricted_destinations` |
+| Set the archive subscription destination to `rei-synthetic-test-unused`. | `restricted_destinations` |
+| Replace the archive binding's role reference with `projects/rei-synthetic-test/roles/unassigned`. | `restricted_destinations` |
+| Repeat the previous substitution on the receipt table binding alone. | `restricted_destinations` |
+| Set `retention_seconds` to 259200 in the delivery settings. | `pilot_storage_contract` |
+| Set dataset `max_time_travel_hours` to 72. | `pilot_storage_contract` |
+| Add `matches_prefix = ["unrelated/"]` to the archive lifecycle condition. | `pilot_storage_contract` |
+| Set the condition's `with_state` to `ARCHIVED`. | `pilot_storage_contract` |
+| Enable versioning on the archive bucket. | `pilot_storage_contract` |
+| Set the topics' `kms_key_name` to `projects/rei-synthetic-test/locations/europe-southwest1/keyRings/fixture/cryptoKeys/unused`. | `pilot_storage_contract` |
+
+All eleven inputs passed the old suite. Each produced one assertion failure in the expected run with the revised tests. The first revision still missed `ARCHIVED` because the provider leaves an omitted selector unknown during planning. A test-only default of `ANY` supplies that missing value. The explicit selector took precedence on retest. This demonstrates how the mock evaluates the rule. Verify the deployed selector and actual object expiry separately.
+
+### Compare the scanner and plan results
+
+Terraform 1.17.3 format and validation, TFLint 0.66.0 with Google 0.41.0 and the nine mock runs passed. Checkov 3.4.15 still exited 1 on this revision. The [comparison](../security-review/reconcile.py) matched the [retained report](../evidence/7b20d84/terraform.json) by check, resource, rule, source location and multiplicity. There were eight passes, six failures, no skips and no parse errors across 25 resources. No rules were suppressed.
+
+Repeating the same static scan on five of the eleven fixtures showed why both kinds of checks matter. Compare rule and resource pairs on these modified files because the line numbers can change.
+
+| Fixture | Checkov result | Implication |
+| --- | --- | --- |
+| Progress topic sent to the archive, unrelated prefix, or archived objects only, tested separately | Each retained the same eight passes and six failures. | A stable scan can miss lost receipts or delayed deletion. Retain routing tests and [membership reconciliation](../recovery.md). |
+| Bucket versioning enabled | Nine passes, five failures. CKV_GCP_78 passed. | Any noncurrent copies would also need expiry, recovery and source-rights verification. |
+| Synthetic topic key reference | Nine passes, five failures. CKV_GCP_83 passed. | The rule checks for a key name. The fixture supplied a string and no actual key. A change in custody requires review against [CTRL-08](../../specs/001-portfolio-operations/contracts/operations.md#identity-and-evidence). |
+
+CKV_GCP_80, CKV_GCP_81 and CKV_GCP_83 in this local scanner inspect KMS key references. The platform owner must demonstrate actual encryption separately. CKV_GCP_62 checks a bucket logging destination. The code declares none. Before reliance, require protected read, write, deletion and denial records, separate reviewer access, appropriate expiry and proof of delivery. The independent security reviewer owns applicability and retest. Keep every finding open. The release maintainer must supply evidence for the exact build.
+
+The [cost model](cost.py) reproduced the 32-hour pilot subtotals of €5.66 direct and €0.88 for a hypothetical cache. No resource settings or cost assumptions changed. Additional logging, key management or retained versions would require revised estimates. Weather charges and the total remain unknown.
