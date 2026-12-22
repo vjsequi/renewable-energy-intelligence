@@ -1,4 +1,4 @@
-"""Compare a checkout before execution or reconcile the original Stage 5 scan packet."""
+"""Compare a checkout, a pinned build or the original Stage 5 scan packet."""
 
 import hashlib
 import io
@@ -60,6 +60,91 @@ def checked_bytes(path, expected):
     return data
 
 
+def _unique_object(pairs):
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise ValueError("ambiguous manifest")
+    return result
+
+
+def _pinned_file(path, pin):
+    if path.is_symlink() or not path.is_file() or not re.fullmatch("[0-9a-f]{64}", pin):
+        raise ValueError("expected a regular file and a complete digest")
+    return checked_bytes(path, pin)
+
+
+def check_build(manifest, manifest_pin, report, report_pin, revision):
+    """Cross-check the isolated pilot's exact pinned report without running its producer."""
+    packet = json.loads(_pinned_file(manifest, manifest_pin), object_pairs_hook=_unique_object)
+    if not (
+        type(packet["schema"]) is int
+        and packet["schema"] == 1
+        and packet["hashAlgorithm"] == "SHA-256"
+        and packet["repository"] == "vjsequi/renewable-energy-intelligence"
+        and packet["profile"] == "pinned"
+        and packet["target"] == "isolated-test"
+        and packet["promotion"] == "HOLD"
+        and packet["authenticatedBuilder"] is False
+        and packet["approved"] is False
+        and re.fullmatch("[0-9a-f]{40}", revision)
+        and packet["source"] == revision
+        and packet["pinnedRecord"] == report_pin
+    ):
+        raise ValueError("different pilot or build pin")
+
+    inputs = {
+        "materials": {"pyproject.toml", "uv.lock", "terraform/.terraform.lock.hcl"},
+        "recipe": {"ci/candidate.py", "ci/replay.py", ".github/workflows/rei-ci.yml"},
+        "tools": {"git", "node", "python", "uv"},
+    }
+    pins = [
+        packet["digest"],
+        packet["inventory"],
+        packet["tests"],
+        packet["files"]["python.cdx.json"],
+    ]
+    for group, names in inputs.items():
+        if not isinstance(packet[group], dict) or packet[group].keys() != names:
+            raise ValueError("unexpected build inputs")
+        pins.extend(packet[group].values())
+    if not all(re.fullmatch("[0-9a-f]{64}", pin) for pin in pins):
+        raise ValueError("incomplete build input")
+    if (
+        packet["lock"] != packet["materials"]["uv.lock"]
+        or packet["terraformLock"] != packet["materials"]["terraform/.terraform.lock.hcl"]
+    ):
+        raise ValueError("inconsistent locks")
+
+    # The current pilot pins the exact sorted JSON line, including types and coverage.
+    # Changes to the producer's format or coverage require review before comparison.
+    shared = (
+        "source",
+        "digest",
+        "inventory",
+        "profile",
+        "target",
+        "approved",
+        "authenticatedBuilder",
+        "promotion",
+        *inputs,
+    )
+    expected = {
+        **{name: packet[name] for name in shared},
+        "testInputs": packet["tests"],
+        "sbom": packet["files"]["python.cdx.json"],
+        "checks": {"dashboard": 26, "releaseSmoke": 4},
+        "python": {"direct": 11, "distributions": 534, "transitive": 108},
+    }
+    if _pinned_file(report, report_pin) != (json.dumps(expected, sort_keys=True) + "\n").encode():
+        raise ValueError("build differs from manifest")
+    return {
+        "source": revision,
+        "manifestSha256": manifest_pin,
+        "buildSha256": report_pin,
+        "promotion": "HOLD",
+    }
+
+
 def check_candidate(candidate, data):
     """Compare the live tree to already digest-checked tar bytes without following links."""
     _compare_tree(candidate, data, revision=None)
@@ -73,9 +158,7 @@ def check_checkout(candidate, archive, pin, revision):
     """
     if not re.fullmatch("[0-9a-f]{40}", revision):
         raise ValueError("expected a complete revision")
-    if archive.is_symlink() or not archive.is_file() or not re.fullmatch("[0-9a-f]{64}", pin):
-        raise ValueError("expected a regular archive and a complete digest")
-    files = _compare_tree(candidate, checked_bytes(archive, pin), revision)
+    files = _compare_tree(candidate, _pinned_file(archive, pin), revision)
     return {"source": revision, "checkoutSha256": pin, "files": files, "promotion": "HOLD"}
 
 
@@ -260,10 +343,25 @@ if __name__ == "__main__":
         match sys.argv[1:]:
             case ["--checkout", folder, archive, pin, revision]:
                 result = check_checkout(Path(folder), Path(archive), pin, revision)
-            case [folder] if folder != "--checkout":
+            case ["--build", manifest, manifest_pin, report, report_pin, revision]:
+                result = check_build(
+                    Path(manifest), manifest_pin, Path(report), report_pin, revision
+                )
+            case [folder] if folder not in ("--checkout", "--build"):
                 result = reconcile(Path(folder).resolve())
             case _:
-                sys.exit("usage: reconcile.py RERUN_DIR | --checkout CLONE FULL_TAR SHA256 COMMIT")
-    except (ValueError, KeyError, TypeError, OSError, AttributeError, tarfile.TarError):
+                sys.exit(
+                    "usage: reconcile.py RERUN_DIR | --checkout CLONE FULL_TAR SHA256 COMMIT "
+                    "| --build MANIFEST SHA256 REPORT SHA256 COMMIT"
+                )
+    except (
+        ValueError,
+        KeyError,
+        TypeError,
+        OSError,
+        AttributeError,
+        RecursionError,
+        tarfile.TarError,
+    ):
         sys.exit("Developer comparison failed. Check archives and reports locally. HOLD.")
     print(json.dumps(result, indent=2))
