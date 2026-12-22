@@ -164,3 +164,7 @@ The [advisory inventory](../../../ops/evidence/a55de2c/README.md#advisory-invent
 ### RISK-10 and RISK-07 developer results on 22 December 2026
 
 The [scanner comparison at 81c9929](../../../ops/evidence/a55de2c/README.md#scanner-and-terraform-comparison) found agreement on shared checksums. A stale or modified version still requires individual review. The security reviewer retains the [13 alert decisions](../../../ops/evidence/a55de2c/README.md#reconciliation-of-the-thirteen-redacted-locations). The held workflow can start when the Git status check fails. [572d137](../../../ops/validation.md#checkout-status-regression) stops on that failure. The [d5f50a9 pipe trial](../../../ops/validation.md#sender-pipe-ownership) checked sender teardown on one Linux host. Both corrections remain separate from a55de2c. The release maintainer must retest any revised selection and obtain independent verification. Neither risk is accepted.
+
+### RISK-10 · Checkout integrity on 22 December 2026
+
+A [clean Git status](../../../ops/validation.md#full-checkout-regression) and an identical build report missed an ignored Python cache in the control run. The release maintainer should compare all files before and after the build in an isolated workspace. The [fetch correction](../../../ops/validation.md#fetch-isolation-regression) addresses commit identity and token inheritance on a separate branch. The platform reviewer still needs to verify protected source, real runner boundaries and credential handling. RISK-10 remains open.

@@ -1,5 +1,27 @@
 # Pilot validation record
 
+## Fetch isolation regression
+
+**22 December 2026 · ST-10B · [7befb48](https://github.com/vjsequi/renewable-energy-intelligence/commit/7befb488ad3cc0b28161441520f27b6d5c593ccc) on `codex/rei-stage5-checkout-status`.** At 572d137 the [local fixture](https://github.com/vjsequi/renewable-energy-intelligence/blob/7befb488ad3cc0b28161441520f27b6d5c593ccc/tests/build_review/test_workflow_fetch.py) let a readable repository finish the fetch step with no token, an empty token, a tag object or a tree. Git initialisation inherited the synthetic marker. An interim fix exposed the marker in a shell trace. The [revised step](https://github.com/vjsequi/renewable-energy-intelligence/blob/7befb488ad3cc0b28161441520f27b6d5c593ccc/.github/workflows/rei-ci.yml#L21) checks token presence and length, exports it only for fetch and compares the resolved commit with the event ID before checkout. The activation guard and read permission are unchanged.
+
+Repeat the [focused selection](#component-origin-regression) at 7befb48. All 299 Python tests including 15 new fetch cases passed in 85.34 seconds. All 26 dashboard tests passed. No skips. In two further local rehearsals the build worker ran the workflow shell against a disposable Git repository with file transport only. Of the observed Git invocations only fetch inherited the marker. It was absent from the builder, saved files and logs. The launcher added `TMPDIR` under the temporary home. Eleven failure trials stopped before the builder. File transport cannot test GitHub HTTPS authentication, the credential helper or hosted runner isolation.
+
+Both rehearsals reproduced the delivery lead's portable report SHA-256 `28240c32a53a062c3186cb706e844f4b9bd2184e6d31cb4991abcd0366e0f6fb`. The pinned report SHA-256 was `c1bf5ccdba178877e240cd47e6017a1c7b9ca7ebc3860934ab95e51a1c2be98e`. Both profiles reported 26 dashboard and four synthetic release checks, the same source tar `b59fff6998dd9eebd97d906581a371e68f973e639dbccf3e09c713d370aa8d36` and workflow `6567536aad93bfe760a1d4e558e63e7d0d425ec5940dfe4fb3c86f977358f5f8`. Both retained the hold.
+
+## Full checkout regression
+
+**22 December 2026 · ST-10B · [c9b0102](https://github.com/vjsequi/renewable-energy-intelligence/commit/c9b01022bcc474de7626be6c0e79b5f08f23a50a) on `codex/001-portfolio-lld`.** Repeat the [focused selection](#component-origin-regression) here separately. All 320 earlier Python cases and 15 new [checkout cases](../tests/security_review/test_reconcile.py) passed in 90.64 seconds. All 26 dashboard tests passed. No skips. Bandit and Ruff S reported no findings in the comparator. The two branch selections overlap.
+
+The [review procedure](security-review/README.md#verify-a-clean-reviewer-checkout) matched all 445 files in a disposable local clone of a55de2c. The source and test exports matched the [manifest](evidence/a55de2c/manifest.json). Flip the first bit of each of the six recipe and material files, then `tests/dashboard/day.test.mjs`, `tests/fixtures/release.py`, `services/calendar.py` and `config/sites.yaml`, restoring after each trial. Add a synthetic ignored `ci/__pycache__/replay.cpython-312.pyc` separately. All eleven comparisons exited 1 with empty stdout and a hold message. The restored checkout matched.
+
+In three more disposable clones at a55de2c, compare before and after each command below. Set `revision` to the full commit and keep outputs outside the clone. The [pinned build](evidence/a55de2c/README.md#compare-offline) reproduced the saved report. Each report matched the recipe, materials and test inputs, with 26 dashboard tests and four synthetic release checks. All three reported a hold and Git reported clean status. Only the control left ignored bytecode, which the external comparison rejected. This reproduces a way the file can arise. Its origin in the earlier checkout is unknown.
+
+| Developer trial | Command | Report SHA-256 | Checkout after build |
+| --- | --- | --- | --- |
+| Pinned | `python -I -B ci/candidate.py "$revision" --pinned` | `9f8b0ed5fbaf1f0f35d68995780dbc734fa55a293924a947090b308b2f956bb7` | Matched |
+| Portable | `python -I -S -B ci/candidate.py "$revision"` | `c35e8fe712a97dfa84fe54eccb595b2004eb1391528936cb71a5d4a28c3eb603` | Matched |
+| Disposable control | `python -I -S ci/candidate.py "$revision"` | Same as portable | Rejected |
+
 ## Scanner and handoff regression
 
 **22 December 2026 · ST-10A/B/C · Developer checks.** At [81c9929](https://github.com/vjsequi/renewable-energy-intelligence/commit/81c992981b0945817ef6d5b58d44fd6557891836) the [scanner procedure](../ci/README.md#check-the-dependencies-of-the-scanning-tools) produced 36,124 bytes with SHA-256 `29e8efc119a641f2e806bd59878098a178af45d33f8d731d1547526a4643d9b0`. Regular non-executable copies from the saved archives gave identical output before and after the following trials. For each tool and the manifest, change one byte, remove the file and replace it with a symlink to the correct bytes, restoring after each trial. Swap each pair of tools. All 15 trials exited 1 with empty stdout and the same hold message.

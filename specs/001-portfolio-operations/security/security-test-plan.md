@@ -253,3 +253,7 @@ Repeat the [offline comparison](../../../ops/validation.md#advisory-inventory-re
 ### ST-10 and sender follow-up on 22 December 2026
 
 Repeat the [81c9929 scanner checks](../../../ops/validation.md#scanner-and-handoff-regression) against a separately established binary inventory. Reject a missing extracted row even with unchanged binary hashes. Verify all 13 metadata locations against their originating commits and the held tar. At [572d137](../../../ops/validation.md#checkout-status-regression), require only a confirmed clean checkout to launch the builder. At [d5f50a9](../../../ops/validation.md#sender-pipe-ownership), inspect the actual children before confirming shutdown. Keep these branch results separate. The platform reviewer must verify the intended host and the security reviewer must assess residual exposure independently.
+
+### ST-10B · SEC-10 · CTRL-10 · 22 December 2026
+
+Repeat the [local fetch checks](../../../ops/validation.md#fetch-isolation-regression) on 7befb48. Require a substituted commit, a tree or a tag to stop before checkout. Trace only synthetic markers. Separately, use [c9b0102](../../../ops/security-review/README.md#verify-a-clean-reviewer-checkout) to compare a private clone of a55de2c against independently established pins. Require rejection of changed recipe bytes or extra ignored files even with a clean Git status. A match remains on hold. Independent verification of the protected builder, identity and evidence is pending.

@@ -330,6 +330,8 @@ For the reproducibility exercise add `--pinned`. This requires the [recorded Git
 
 ### Hosted execution and independent review
 
+Before executing the candidate, a reviewer can [compare the complete checkout](../ops/security-review/README.md#verify-a-clean-reviewer-checkout) against a separately pinned full export. Keep `-B` in the Python command and repeat the comparison afterwards. A [local control](../ops/validation.md#full-checkout-regression) left ignored bytecode while producing the same report. The [fetch correction](../ops/validation.md#fetch-isolation-regression) at 7befb48 is on a separate branch. Neither this workflow nor a55de2c contains that correction.
+
 The workflow recognises pushes to `main` and `codex/001-portfolio-lld`. Manual dispatch requires the workflow on the default branch. The job requires this repository, an allowed protected branch and the explicit repository variable `REI_CI_ENABLED=true`. No variable or permission was changed. A skipped job supplies no test evidence, even if a status display appears green.
 
 - Before activation the owner must authorise runner use within the cost limit. A platform reviewer must verify the actual protection, required independent review of source, workflow and locks, restrictions on bypass and control of the opt-in variable. Check that the job has no pilot credentials, deployment rights or write access. A protected flag alone cannot establish those controls.

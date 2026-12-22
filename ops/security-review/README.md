@@ -1,5 +1,26 @@
 # Stage 5 security reconciliation
 
+## Verify a clean reviewer checkout
+
+Use a fresh, private Linux clone for each comparison. An ignored file can affect imports and still leave `git status` clean. Before running any project code, the reviewer must establish the Git tools, repository origin, Git metadata and configuration, and control of the workspace. Prevent other writers throughout. Run the [comparison tool at c9b0102](https://github.com/vjsequi/renewable-energy-intelligence/blob/c9b01022bcc474de7626be6c0e79b5f08f23a50a/ops/security-review/reconcile.py) from a separate, trusted checkout after reviewing it. It uses the Python standard library and does not import the candidate.
+
+Supply `clone` as an absolute path to the private clone and `scratch` as a new private directory outside it. Obtain `revision`, `reviewed_tree` and `full_sha` through independent review. Computing the expected digest from the export being tested would allow a changed export to validate itself. The developer measurements below are for reproduction only.
+
+~~~bash
+set -euo pipefail
+umask 077
+actual=$(git -C "$clone" --no-replace-objects rev-parse --verify HEAD)
+test "$actual" = "$revision"
+tree=$(git -C "$clone" --no-replace-objects rev-parse --verify 'HEAD^{tree}')
+test "$tree" = "$reviewed_tree"
+git -C "$clone" --no-replace-objects -c tar.umask=0002 archive --format=tar HEAD > "$scratch/full.tar"
+python -I -S -B ops/security-review/reconcile.py --checkout "$clone" "$scratch/full.tar" "$full_sha" "$revision"
+~~~
+
+Repeat after the isolated build using the same protected pins and a new scratch directory. Stop on any mismatch. The tool compares paths, bytes and Git executable flags against the pinned tar and checks the commit in its header. It excludes only the root `.git` directory, whose contents the reviewer must secure separately. A linked worktree is unsuitable. The existing scanner comparison continues to reject Git metadata in the extracted source. Neither comparison proves what ran between observations.
+
+For [a55de2c](https://github.com/vjsequi/renewable-energy-intelligence/commit/a55de2cbc420debf0fc904c2bf3f1c7d90d3764e) with Git 2.56.1, tree `ee816712ce51bcf0104b715b4ee61396c56a47c6`, the full export held 445 files with SHA-256 `82708eadbec085600b6b494ebb863cbfd80ad1a02fe57b71cff42c7981df4a55`. The [pilot manifest](../evidence/a55de2c/manifest.json) separately pins the 166-file source selection and the dashboard and release test inputs. Retain those checks. A successful [developer comparison](../validation.md#full-checkout-regression) still returns `HOLD`.
+
 ## Frozen source retest
 
 **22 December 2026 · Developer review of [a55de2c](https://github.com/vjsequi/renewable-energy-intelligence/commit/a55de2cbc420debf0fc904c2bf3f1c7d90d3764e).** T039 now has a [developer handoff](../../specs/001-portfolio-operations/security/stage-5-handoff.md). T045 remains on hold. Use the [source report](../evidence/a55de2c/source.json) for this revision. The older results below describe different builds.
