@@ -269,3 +269,7 @@ Before a new manifest is pinned, repeat the [172 substitutions](../../../ops/val
 ### ST-01B, ST-08B and ST-10A/B · 22 December 2026
 
 For SEC-01, SEC-08 and SEC-10, repeat the [nine pilot changes](../../../ops/infrastructure-review/README.md#pilot-identity-retest) and [launch comparison](../../../ops/validation.md#pilot-plan-and-launch-regression) against CTRL-01, CTRL-08 and CTRL-10. The platform lead must show that a separate account fails inventory review and a wrong-site binding fails even when the addresses match. Require a failed status read to stop before building. The developer retest passed. Independent reviewers still own effective rights, source protection and builder authentication.
+
+### ST-10A/B/C · Workflow identity on 22 December 2026
+
+For SEC-10 and CTRL-10, repeat the [workflow branch tests](../../../ops/validation.md#workflow-identity-regression). Require a matching commit and workflow reference before Git starts. Reject missing or inconsistent values and require a failed status read to prevent building. Compare the full checkout after denial and success, including ignored files. Both build profiles must agree on shared inputs and retain `HOLD`. Developer tests passed after correcting the child interpreter flags. A skipped job cannot establish execution. Independent source and builder review remain pending.

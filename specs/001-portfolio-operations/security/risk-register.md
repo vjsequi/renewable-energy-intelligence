@@ -180,3 +180,7 @@ The [handoff comparison](../../../ops/validation.md#scanner-coverage-regression)
 ### RISK-01, RISK-08 and RISK-10 · Pilot scope on 22 December 2026
 
 [87c0468](../../../ops/infrastructure-review/README.md#pilot-identity-retest) detected nine previously accepted changes to simulated identities and subscription access. The platform owner must check both the planned addresses and the individual bindings. Effective access still requires independent assessment. The [local launch comparison](../../../ops/validation.md#pilot-plan-and-launch-regression) also showed that identical build reports can accompany different launch procedures. The independent verifier needs separately protected evidence of the actual workflow and builder. These risks remain open for implementation review.
+
+### RISK-10 · Workflow identity on 22 December 2026
+
+The [workflow branch retest](../../../ops/validation.md#workflow-identity-regression) rejected a later workflow commit and inconsistent references. A runner can still supply internally consistent values without proving which code ran. The platform reviewer must verify the protected source, workflow and lock review, credential boundaries and actual execution. The independent verifier must bind the builder and artifact to those records. The selected source remains on hold.
