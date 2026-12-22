@@ -215,3 +215,45 @@ Repeating the same static scan on five of the eleven fixtures showed why both ki
 CKV_GCP_80, CKV_GCP_81 and CKV_GCP_83 in this local scanner inspect KMS key references. The platform owner must demonstrate actual encryption separately. CKV_GCP_62 checks a bucket logging destination. The code declares none. Before reliance, require protected read, write, deletion and denial records, separate reviewer access, appropriate expiry and proof of delivery. The independent security reviewer owns applicability and retest. Keep every finding open. The release maintainer must supply evidence for the exact build.
 
 The [cost model](cost.py) reproduced the 32-hour pilot subtotals of €5.66 direct and €0.88 for a hypothetical cache. No resource settings or cost assumptions changed. Additional logging, key management or retained versions would require revised estimates. Weather charges and the total remain unknown.
+
+## Pilot access and recovery supplement
+
+**22 December 2026 · ST-07D, ST-08A/B, ST-09D and ST-10A/C · Developer retest at [a55de2c](https://github.com/vjsequi/renewable-energy-intelligence/commit/a55de2cbc420debf0fc904c2bf3f1c7d90d3764e).** The nine original mock tests accepted 16 isolated configuration errors. Several checks exercised only the test environment. A pilot archive writer could gain object deletion rights in a modified plan without a test failure. The frozen configuration itself grants only bucket metadata access and object creation.
+
+The infrastructure lead added a [pilot plan](../../tests/infrastructure_review/pilot_review.tftest.hcl) outside the frozen export. Each modified copy now fails exactly one intended assertion. The unchanged configuration passes all ten mock runs including the supplement. The mock supplies distinct computed identities and a zero placeholder for omitted whole-table expiry. Explicit expiry still failed. No resource, IAM or retention changes were made.
+
+| Change one input at a time in an isolated copy | Expected pilot failure |
+| --- | --- |
+| Add object delete to the pilot archive writer, substitute the object admin role or change the service agent to project number 987654321000. | Writer permissions or delegated binding |
+| Switch daily partitions to monthly, shorten the pilot backstop to 30 days, add a one-day raw dataset default or set table expiry to 1830297600000 ms. | Raw receipt retention |
+| Set the default event-based hold, change bucket deletion policy to DELETE or enable force destroy in the pilot. | Bucket protection |
+| Set pilot archive subscription TTL to 2678400s, send progress to the archive, send receipts to the monitor, disable archive metadata, use the warehouse writer on the archive or send receipts to the replay dataset. | Subscription lifetime, route, metadata or export identity |
+
+The delivery lead also [replayed a lost original](../../tests/infrastructure_review/test_pilot_recovery.py) with a duplicate retry keeping the count constant. Archive-only loss and loss across all three exports both failed reconciliation against independently confirmed IDs. After restoring the original fixture bytes, the first source limit withheld both attempts at exactly four hours. The unaffected generation reading remained eligible. Three isolated changes reproduced the failure modes. Trusting warehouse membership missed common loss. Using the later deadline or accepting an attempt at expiry broke both examples. The caller still has to establish complete membership before calling the [eligibility filter](../../services/intake/replay.py).
+
+### Repeat the supplement
+
+Use a private scratch directory in `scratch`, an isolated offline Python environment and the [offline mirror](#developer-checks) with a previously initialized, backend-disabled Terraform data directory in `TF_DATA_DIR`. Run from the evidence checkout with no cloud credentials. The extra plan is only present in the temporary copy. The original nine-run result and the frozen T039 selection remain unchanged.
+
+~~~bash
+set -euo pipefail
+umask 077
+revision=a55de2cbc420debf0fc904c2bf3f1c7d90d3764e
+trial=$(mktemp -d "${scratch:?}/pilot-review.XXXXXXXX")
+git archive "$revision" | tar -x -C "$trial"
+cp tests/infrastructure_review/pilot_review.tftest.hcl "$trial/terraform/tests/"
+cp tests/infrastructure_review/test_pilot_recovery.py "$trial/tests/infrastructure_review/"
+cd "$trial"
+export CHECKPOINT_DISABLE=1 TF_INPUT=0
+terraform -chdir=terraform fmt -check -recursive
+terraform -chdir=terraform test -no-color
+python -I -B -m pytest -q -p no:cacheprovider tests/infrastructure_review/test_pilot_recovery.py \
+    tests/contract/test_replay.py tests/integration/test_recovery.py
+~~~
+
+Terraform 1.17.3 formatting passed. The repeat produced ten passing Terraform runs and ten passing Python cases. The first scratch archive comparison included local owner and umask metadata. Checking the 51 files under `terraform`, `ops` and `config` by relative path, content and executable bit confirmed the same inputs. Check the original tar digest separately with the [frozen manifest](../evidence/a55de2c/README.md#compare-offline).
+
+### Outstanding storage evidence
+
+- **CKV_GCP_62** remains open. The module has no bucket logging destination. The platform owner should first establish whether existing restricted audit collection can capture successful and denied object operations. Test create, read, overwrite and delete against unique synthetic objects, correlate identity, outcome, time and object generation, verify reviewer-only access and check expiry without copying payloads. If coverage is absent, design a separate restricted destination and retest. The local application journal cannot supply those records.
+- **CKV_GCP_78** remains open. The platform owner should prove effective create-only access including inherited grants, denied overwrite and deletion, loss detection, and repair from authorized receipts inside the replay window. A seven-day lifecycle rule cannot prove physical deletion or compliance with shorter source limits. Verify all copies and restored data against the expiry manifest before considering additional versions. Enabling versioning without a verified expiry path could extend retention. Cloud tests require separate authorization. The independent security reviewer owns both dispositions.

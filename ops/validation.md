@@ -361,3 +361,18 @@ Use a fresh record against the [business test plan](../specs/001-portfolio-opera
 ### Stage 8 operator validation
 
 Use a separate owner record for each [business outcome](../specs/001-portfolio-operations/spec.md). Have the solar operator choose an investigation and explain recovery, the wind planner compare windows and recognize missing safety inputs, and the portfolio manager compare frozen and latest estimates and explain the historical score. Record the decision actually made, evidence visible, usability, uncertainties, operational and business risks, owner and decision date. The owner has yet to validate those decisions. Release requires its own authorization.
+
+## Pilot and supplier regression
+
+**22 December 2026 · Stage 5 developer checks.** The [dependency comparison](evidence/a55de2c/README.md#dependency-coverage-at-the-frozen-revision) and [storage exercises](infrastructure-review/README.md#pilot-access-and-recovery-supplement) supplement the [frozen handoff](../specs/001-portfolio-operations/security/stage-5-handoff.md). The two new Python examples and single additional mock plan are outside the original 492-test and nine-run counts.
+
+With the locked Python environment, UTC, sockets disabled and no cloud credentials, the delivery lead ran these two selections on the evidence branch. All 237 distinct cases passed without skips. The first selection covered 94 build, 21 security, 17 infrastructure, 28 contract and integration, three detector and nine forecast cases. The second added 65 cases covering release reports, incident rehearsals and evidence denials. This is a focused regression. It does not update the historical six-month assessment or issue independent assurance.
+
+```bash
+python -I -B -m pytest -q -rs -p no:cacheprovider tests/build_review tests/security_review \
+    tests/contract/test_evidence_packet.py tests/infrastructure_review \
+    tests/contract/{test_delivery,test_replay}.py tests/integration/{test_delivery,test_recovery}.py \
+    tests/detector_review tests/forecast_review
+python -I -B -m pytest -q -rs -p no:cacheprovider \
+    tests/contract/{test_release_reports,test_release_rehearsal,test_evidence_denial}.py
+```
