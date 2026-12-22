@@ -80,9 +80,24 @@ run "pilot_access_and_replay" {
 
   assert {
     condition = (
+      toset(keys(google_service_account.sender)) == toset(["S01", "S02", "S03", "W01", "W02", "W03"]) &&
+      alltrue([for site, account in google_service_account.sender :
+        account.project == var.project_id && account.account_id == "rei-pilot-sender-${lower(site)}"
+      ])
+    )
+    error_message = "Keep one pilot sender per site with its own site-specific account ID."
+  }
+  assert {
+    condition = (
+      toset(keys(google_service_account.workload)) == toset(["intake", "warehouse", "archive", "monitor", "changes"]) &&
       alltrue([for k, account in google_service_account.workload :
         account.project == var.project_id && account.account_id == "rei-pilot-${k}"
-      ]) &&
+      ])
+    )
+    error_message = "Use only the five pilot workloads with their own project and account IDs."
+  }
+  assert {
+    condition = (
       google_project_iam_custom_role.archive.project == var.project_id &&
       google_project_iam_custom_role.warehouse.project == var.project_id &&
       google_project_iam_custom_role.archive.role_id == "rei_pilot_archive_writer" &&
@@ -168,6 +183,8 @@ run "pilot_access_and_replay" {
         grant.topic == google_pubsub_topic.events[k].name &&
         grant.member == "serviceAccount:${google_service_account.workload["intake"].email}"
       ]) &&
+      toset(keys(google_pubsub_subscription.consumer)) == toset(["progress", "changes"]) &&
+      toset(keys(google_pubsub_subscription_iam_member.consume)) == toset(["progress", "changes"]) &&
       google_pubsub_subscription.consumer["progress"].topic == google_pubsub_topic.events["progress"].id &&
       google_pubsub_subscription.consumer["changes"].topic == google_pubsub_topic.events["receipts"].id &&
       google_pubsub_subscription_iam_member.consume["progress"].member == "serviceAccount:${google_service_account.workload["monitor"].email}" &&
