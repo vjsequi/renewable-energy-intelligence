@@ -1,5 +1,23 @@
 # Pilot validation record
 
+## Sender deadline regression
+
+**22 December 2026 · [d5f50a9](https://github.com/vjsequi/renewable-energy-intelligence/commit/d5f50a955f87d482bae3cb32cb2d337ec68c2930) on `codex/rei-stage5-sender-deadline`.** The [original read failure](security-review/README.md#sender-response-timing) also occurred in the parent source at [85d6426](https://github.com/vjsequi/renewable-energy-intelligence/commit/85d6426b87354b342df6fdb8f822ee66845ffa0b). Its replay file matched a55de2c byte for byte. With sender doubles, a missing site, an extra report or a duplicate replacing another site each reached the original callback. A first check of the new guard expected different exception wording. We verified the guard rejected all three cases and corrected the test expectation.
+
+The [separate correction](https://github.com/vjsequi/renewable-energy-intelligence/blob/d5f50a955f87d482bae3cb32cb2d337ec68c2930/simulator/site_replay.py) checks membership before issuing tokens and requires a complete acknowledgement per site. The sites share 30 seconds per frame because one sender can need three attempts and two pauses. Killing the fixed children releases their pipe ends before the coordinator joins the threads. This assumes the children own those ends exclusively. Shutdown, callbacks and service latency outside the lab require separate measurements. Earlier reports may already be accepted at the receiver when a batch stops.
+
+The [15 new tests](https://github.com/vjsequi/renewable-energy-intelligence/blob/d5f50a955f87d482bae3cb32cb2d337ec68c2930/tests/security_review/test_sender_deadline.py) cover seven malformed replies, four stalls, one shared deadline and three membership failures. Four additional local trials used six disposable Python children and a 0.65-second test deadline. Silence, a partial reply with the pipe open and a blocked write timed out. A truncated reply at EOF raised a connection error. In every trial all six exited, no worker thread remained, the receipt file stayed empty and the callback count was zero.
+
+The implementation and test files committed at d5f50a9 passed 76 tests in 87.46 seconds without skips. Repeat in a clean checkout using the offline test environment. This includes the lost acknowledgement retry and all 288 intervals of the six-site day. Bandit B404 stayed at line 7. B603 and Ruff S603 moved from line 133 to 136 with the fixed process launch. Their review remains open.
+
+~~~bash
+test "$(git rev-parse HEAD)" = d5f50a955f87d482bae3cb32cb2d337ec68c2930 || exit 1
+python -I -B -m pytest -q -p no:cacheprovider tests/security_review \
+  tests/contract/test_site_replay.py tests/integration/test_portfolio_replay.py tests/unit/test_site_map.py
+~~~
+
+This branch has no release status. Keep its results separate from a55de2c. Repeat the build, scans and handoff for any replacement candidate.
+
 ## Source review regression
 
 **22 December 2026 · Developer checks.** The [source review](security-review/README.md#frozen-source-retest) covers the [held candidate](evidence/a55de2c/README.md) and the separate CI scripts at the same revision. The application, test selector, build inputs and recorded packet stayed fixed.
