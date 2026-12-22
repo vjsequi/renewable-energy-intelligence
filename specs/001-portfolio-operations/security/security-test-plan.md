@@ -222,6 +222,10 @@ For [937b9ff](https://github.com/vjsequi/renewable-energy-intelligence/commit/93
 
 At [3b5fa5e](https://github.com/vjsequi/renewable-energy-intelligence/commit/3b5fa5e57bddd9e99cda5c6885f81254c7a4062a) repeat the [supplier checks](../../../ci/README.md#check-supplier-inventories-in-the-linux-wheels) with the [fixtures](https://github.com/vjsequi/renewable-energy-intelligence/blob/3b5fa5e57bddd9e99cda5c6885f81254c7a4062a/tests/build_review/test_supplier_inventory.py). Preserve parent, scope, missing hashes and tool roles. Reject incomplete or substituted inputs without partial results. The independent verifier must reconcile the actual build and [advisory coverage](../../../ops/validation.md#supplier-inventory-regression). A successful comparison retains the hold.
 
+### ST-10A through ST-10C candidate automation
+
+On [fffec0e](https://github.com/vjsequi/renewable-energy-intelligence/commit/fffec0e9eb4872ad2f46016e628a084b82fa4037) the delivery lead [tested the gated workflow](../../../ops/validation.md#candidate-automation-regression) locally. Repeat in isolation with exact source and recipe IDs. Require the lock, dashboard totals and two source exports to match. Reject altered recipe inputs, a different revision, incomplete results, self-review and missing reports. Inspect actual job permissions and provenance independently. A skipped job cannot supply a passing check.
+
 ### Repeating the developer evidence for T039
 
 At [f9e5ee7](https://github.com/vjsequi/renewable-energy-intelligence/commit/f9e5ee780e412fc09ae4734dae166d7d1f608360) the delivery lead [repeated both selections](https://github.com/vjsequi/renewable-energy-intelligence/blob/de664d52594543d143537745a1b6dca5132278bc/specs/001-portfolio-operations/security/stage-5-handoff.md). Use the [map](stage-5-f9e5ee7.tsv) to trace test instances and retain each [outstanding verification](../../../ops/validation.md#security-case-index). Check the full identity set because totals alone can hide changed or missing cases. The map cannot close T045 or establish independent assurance.

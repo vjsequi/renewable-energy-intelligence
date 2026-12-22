@@ -24,6 +24,10 @@ The [advisory retest](validation.md#advisory-quarantine-regression) covers [b579
 
 **22 December 2026 · T045 held.** The [merged source packet](evidence/ab4b5a2/README.md) binds [ab4b5a2](https://github.com/vjsequi/renewable-energy-intelligence/commit/ab4b5a2bcf64a5410db54641eb6cb2fea7193e61) to an exact 161-file export. Use its assembly and verification instructions. The historical pins in `ci/replay.py` and `ops/security-review/reconcile.py` apply to the older packet. The merged revision needs its own [independent verification record](#independent-verification-record-for-t045). No deployment artifact was published and no promotion was authorized.
 
+### Candidate automation
+
+**22 December 2026 · T045 · HOLD.** Use the [source build instructions](../ci/README.md#build-and-test-a-candidate) to repeat the [developer measurements](validation.md#candidate-automation-regression) for [fffec0e](https://github.com/vjsequi/renewable-energy-intelligence/commit/fffec0e9eb4872ad2f46016e628a084b82fa4037). [GitHub run 51085565320](https://github.com/vjsequi/renewable-energy-intelligence/actions/runs/51085565320) skipped the job. Keep raw findings and complete current reports for the independent verifier. The job cannot approve a release, authenticate its own host or grant a stage transition. A later source or evidence edit requires new measurements for that revision.
+
 ### Supplier inventory retest
 
 Use the [six supplier documents](../ci/README.md#check-supplier-inventories-in-the-linux-wheels) from the Linux comparison at [3b5fa5e](https://github.com/vjsequi/renewable-energy-intelligence/commit/3b5fa5e57bddd9e99cda5c6885f81254c7a4062a) to scope further dependency review. The [retest](validation.md#supplier-inventory-regression) matches the supplier documents to their installed RECORD entries. Keep the underlying source, release artifact, tool inventory and current advisory evidence separately verified.

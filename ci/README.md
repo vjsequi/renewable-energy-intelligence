@@ -263,9 +263,31 @@ The [retest record](../ops/validation.md#supplier-inventory-regression)
 describes graph checks, coverage limits and assigned follow-up. The reader
 performs no advisory lookup and cannot qualify a build.
 
+## Build and test a candidate
+
+The [source workflow](../.github/workflows/rei-ci.yml) checks a single commit for the simulated pilot. A local run needs neither an Actions runner nor a cloud account. Use a disposable, independently reviewed checkout with no credentials, no network, Git, Python 3.12 and Node 24. Take the expected full commit ID from a separate review record. Run from the checkout root.
+
+~~~bash
+set -euo pipefail
+umask 077
+python3 -I -S -B ci/candidate.py "${REVIEWED_SHA:?full reviewed commit required}"
+~~~
+
+The [builder](candidate.py) compares HEAD and the three recipe files with the commit. It exports the same source paths as the [merged packet](../ops/evidence/ab4b5a2/README.md) twice, requires identical bytes, checks the project and both locks, then runs the dashboard suite and four release comparisons on the exported files. The release comparisons use synthetic reports for a matching fixture, self-review, a changed digest and absent reports. The target stays `isolated-test`. A successful command emits one measurement record with `promotion=HOLD`, `authenticatedBuilder=false` and `approved=false`. Temporary archives are discarded. Keep the record private.
+
+For the reproducibility exercise add `--pinned`. This requires the [recorded Git, Python and uv tools](replay.py) and the [Node executable](candidate.py) measured on the development machine. It also checks the normalized CycloneDX output against the lock. Compare two runs in separate clean checkouts. Local tool hashes document the bytes used. The reviewer must establish their origin and the host's integrity separately. The portable check omits the CycloneDX step. Neither profile installs dependencies, runs the full regression, signs a claim or publishes an artifact.
+
+### Hosted execution and independent review
+
+The workflow recognises pushes to `main` and `codex/001-portfolio-lld`. Manual dispatch requires the workflow on the default branch. The job requires this repository, an allowed protected branch and the explicit repository variable `REI_CI_ENABLED=true`. No variable or permission was changed. A skipped job supplies no test evidence, even if a status display appears green.
+
+- Before activation the owner must authorise runner use within the cost limit. A platform reviewer must verify the actual protection, required independent review of source, workflow and locks, restrictions on bypass and control of the opt-in variable. Check that the job has no pilot credentials, deployment rights or write access. A protected flag alone cannot establish those controls.
+- Only the fetch step receives the built-in read token. It retrieves the event SHA from the fixed repository without running project code or saving the token. The next step checks out the commit and uses a minimal environment. No external actions, package installs, shared caches or publication steps are used. The hosted runner label and its preinstalled tools can change. Environment filtering cannot establish network isolation. Treat all output as preliminary developer evidence.
+- If protected branches are unavailable, leave the job disabled. An independent reviewer can retain the reviewed source ID, tree, workflow and lock hashes in a separately controlled record, then repeat the pinned build in isolation and compare all material and output digests. The reviewer must confirm whether this meets CTRL-10. Preserve unresolved findings and complete the [independent verification record](../ops/release.md#independent-verification-record-for-t045). Do not promote a candidate based on this check.
+
 ## Least-privilege CI proposal
 
-No hosted job, access grant, publication or signing identity is enabled here.
+The source workflow above is gated. Full build isolation, trusted provenance and release authority remain unverified.
 Apply [CTRL-10](../specs/001-portfolio-operations/contracts/operations.md#build-and-release-evidence)
 and [ST-10A through ST-10D](../specs/001-portfolio-operations/security/security-test-plan.md)
 before considering any promotion.

@@ -1,17 +1,17 @@
 # Replaying the Stage 5 security cases
 
-**22 December 2026 · Developer evidence for [3b5fa5e](https://github.com/vjsequi/renewable-energy-intelligence/commit/3b5fa5e57bddd9e99cda5c6885f81254c7a4062a) · HOLD.** The [test map](stage-5-handoff.tsv) lists functions, source lines and parameter counts for each [planned case](security-test-plan.md). The [security index](../../../ops/validation.md#security-case-index) lists outstanding checks. The delivery lead ran both selections separately in a clean worktree on the same machine as the full suite. Independent assurance is pending.
+**22 December 2026 · Developer evidence for [fffec0e](https://github.com/vjsequi/renewable-energy-intelligence/commit/fffec0e9eb4872ad2f46016e628a084b82fa4037) · HOLD.** The [test map](stage-5-handoff.tsv) lists functions, source lines and parameter counts for each [planned case](security-test-plan.md). The [security index](../../../ops/validation.md#security-case-index) lists outstanding checks. The delivery lead ran both selections separately in a clean worktree on the same machine as the full suite. Independent assurance is pending.
 
 | Selection | What it covers | Functions | Distinct passes | JUnit time |
 | --- | --- | ---: | ---: | ---: |
-| `release` | ST-10A through ST-10D for T045 | 47 | 143 | 48.547 s |
-| `all` | All 37 cases plus T039 evidence checks | 111 | 225 | 142.700 s |
+| `release` | ST-10A through ST-10D for T045 | 53 | 159 | 57.541 s |
+| `all` | All 37 cases plus T039 evidence checks | 117 | 241 | 123.809 s |
 
-Every release instance appears in the larger selection. All 225 names matched the [452-test regression](../../../ops/validation.md#supplier-inventory-regression) exactly, with no skips, errors or failures. The selection covers 205 distinct instances across 37 security cases and 20 checks of evidence handling under T039. Shared functions appear on more than one row. Run each function once.
+Every release instance appears in the larger selection. All 241 names matched the [468-test regression](../../../ops/validation.md#candidate-automation-regression) exactly, with no skips, errors or failures. The selection covers 221 distinct instances across 37 security cases and 20 checks of evidence handling under T039. Shared functions appear on more than one row. Run each function once.
 
 ## What changed since integration
 
-The [previous handoff](https://github.com/vjsequi/renewable-energy-intelligence/blob/f877b64bad1feb4cfd072b398ee72a2def356e56/specs/001-portfolio-operations/security/stage-5-handoff.md) and [map](https://github.com/vjsequi/renewable-energy-intelligence/blob/f877b64bad1feb4cfd072b398ee72a2def356e56/specs/001-portfolio-operations/security/stage-5-handoff.tsv) retain the warehouse retest for [937b9ff](https://github.com/vjsequi/renewable-energy-intelligence/commit/937b9ffc2dc85bd961f1033fe5a4d442b181c08a). The new selection preserves its 216 instances and adds nine [supplier inventory checks](https://github.com/vjsequi/renewable-energy-intelligence/blob/3b5fa5e57bddd9e99cda5c6885f81254c7a4062a/tests/build_review/test_supplier_inventory.py). The [merged index](stage-5-integrated.md) retains the original 81 instances. Compare results within a revision.
+The [previous handoff](https://github.com/vjsequi/renewable-energy-intelligence/blob/f698ed2a11b046c2637f926e1952746d3606cc2c/specs/001-portfolio-operations/security/stage-5-handoff.md) and [map](https://github.com/vjsequi/renewable-energy-intelligence/blob/f698ed2a11b046c2637f926e1952746d3606cc2c/specs/001-portfolio-operations/security/stage-5-handoff.tsv) retain the 225 checks for the supplier review. The new selection adds 16 [candidate automation checks](https://github.com/vjsequi/renewable-energy-intelligence/blob/fffec0e9eb4872ad2f46016e628a084b82fa4037/tests/build_review/test_candidate.py). All 37 original case IDs remain in scope. Compare results within a revision.
 
 | Focus | Instances in this case | What the reviewer should check |
 | --- | ---: | --- |
@@ -19,13 +19,13 @@ The [previous handoff](https://github.com/vjsequi/renewable-energy-intelligence/
 | ST-06A | 4 | Compare site revisions and distinguish the two Madrid hours during the autumn clock change. |
 | ST-06C | 3 | Block an incompatible power type until refresh succeeds with the expected schema. |
 | ST-06D | 5 | Delivery gaps and unsettled intake cannot prove silence. Verify actual queue lag separately. |
-| ST-10A | 10 | Check [supplier scopes](../../../ci/README.md#check-supplier-inventories-in-the-linux-wheels), installed ownership, isolated dbt execution and replay. The [file conflicts](../../../ops/dbt-ownership.md#finding) remain open. |
-| ST-10B | 52 | Reject changed inputs and self-review. Verify effective access and canonical identities independently. |
-| ST-10C | 65 | Check supplier document changes, incomplete records, missing reports and service outages. Authenticate reports and resolve [outstanding findings](../../../DELIVERY.md#release-evidence-and-blockers). |
+| ST-10A | 11 | Check [supplier scopes](../../../ci/README.md#check-supplier-inventories-in-the-linux-wheels), installed ownership, isolated dbt execution and replay. The [file conflicts](../../../ops/dbt-ownership.md#finding) remain open. |
+| ST-10B | 60 | Reject changed inputs and self-review. Verify effective access and canonical identities independently. |
+| ST-10C | 72 | Check supplier document changes, incomplete records, missing reports and service outages. Authenticate reports and resolve [outstanding findings](../../../DELIVERY.md#release-evidence-and-blockers). |
 | ST-10D | 26 | Verify [advisory quarantine](../../../ops/release.md#advisory-exercise-and-retest), then recheck the distinct fallback, owner and [incident clock](../../../ops/validation.md#recovery-order-and-identity-regression). |
 | T039 | 20 | Reconcile the evidence files, findings and control references. These checks assess the handoff, without adding security cases. |
 
-The first mapping attempt counted 41 rows because a later evidence table repeats four ST-10 IDs. Use the formal plan before the incident exercise. Check both the SEC and CTRL references for every ID. There are 37 distinct planned cases. The delivery lead verified all 130 map rows against their source lines and a fresh collection of the 452 tests.
+The first mapping attempt counted 41 rows because a later evidence table repeats four ST-10 IDs. Use the formal plan before the incident exercise. Check both the SEC and CTRL references for every ID. There are 37 distinct planned cases. The delivery lead verified all 136 map rows against their source lines and a fresh collection of the 468 tests.
 
 ## Repeat either selection
 
@@ -36,17 +36,17 @@ set -euo pipefail
 umask 077
 run=$(mktemp -d "${scratch:?}/rei-cases.XXXXXXXX")
 printf 'Local results in %s\n' "$run"
-test "$(git rev-parse HEAD)" = 3b5fa5e57bddd9e99cda5c6885f81254c7a4062a
+test "$(git rev-parse HEAD)" = fffec0e9eb4872ad2f46016e628a084b82fa4037
 test -z "$(git status --porcelain)"
-test "$(sha256sum < "$map" | cut -d' ' -f1)" = 8e2f57b2a05de7f6e9e2a95e12974be7655fa31aab9939d589365f77b185ca4b
+test "$(sha256sum < "$map" | cut -d' ' -f1)" = 85beac2e9482255eb0523e66530de52b50510b12ca78d1f8259110c6ebb25e24
 case "$scope" in
   release)
-    count=143
-    digest=c6be715cffe033fdaa46e801bd4848b7ab0484a42904139e61cd4e53175b221d
+    count=159
+    digest=50985258d247ead62da6b36f91c4fe4168f1ef0f33b7415eb111ea2b359849e8
     filter='^ST-10[A-D]$' ;;
   all)
-    count=225
-    digest=5e61eccb9ee9782e2b0337738f99aa71707f667b3d6902a61a92a0fc8ff59e3b
+    count=241
+    digest=a52c9c1ef794ea5ab8050068372e936a1626f610a303cd44c9c6981dd5fbb88c
     filter='^(ST-|T039$)' ;;
   *) exit 2 ;;
 esac

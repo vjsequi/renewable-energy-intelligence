@@ -71,6 +71,7 @@ ST-09C	tests/contract/test_evidence.py::test_st05_fail_closed_on_audit_loss	1	26
 ST-09C	tests/integration/test_clients.py::test_c79_deny_if_evidence_fails_and_no_page_on_expiry	1	124
 ST-09D	tests/contract/test_replay.py::test_st09d_recovery_respects_calendar_and_original_receipt	1	39
 ST-09D	tests/integration/test_retention.py::test_c79_st09d_restore_obeys_earliest_expiry	1	83
+ST-10A	tests/build_review/test_candidate.py::test_st10a_rebuild_compares_source_and_holds	1	44
 ST-10A	tests/build_review/test_installed.py::test_equal_trees_include_root_and_dangling_link	1	66
 ST-10A	tests/build_review/test_installed.py::test_st10a_explicit_split_preserves_each_owner_without_importing	1	274
 ST-10A	tests/build_review/test_installed.py::test_st10a_record_hashes_preserve_tree_measurement_and_hold	1	175
@@ -81,6 +82,9 @@ ST-10A	tests/build_review/test_supplier_inventory.py::test_st10a_unscoped_librar
 ST-10A	tests/contract/test_offline_build.py::test_st10_build_pins_interpreter_and_target	1	6
 ST-10A	tests/contract/test_offline_build.py::test_st10_dbt_child_excludes_parent_environment_and_cleans_up_on_failure	1	49
 ST-10A	tests/contract/test_provenance.py::test_st10_verifier_binds_real_inventory_target_and_builder	1	52
+ST-10B	tests/build_review/test_candidate.py::test_st10b_no_floating_or_different_commit	4	70
+ST-10B	tests/build_review/test_candidate.py::test_st10b_only_protected_opt_in_builds_with_read_access	1	17
+ST-10B	tests/build_review/test_candidate.py::test_st10b_recipe_must_match_reviewed_bytes	3	98
 ST-10B	tests/build_review/test_installed.py::test_differences_and_unsafe_inputs_are_refused	9	81
 ST-10B	tests/build_review/test_installed.py::test_st10b_identical_installs_can_disagree_with_records	4	189
 ST-10B	tests/build_review/test_installed.py::test_st10b_relocation_requires_only_exact_metadata_move	10	394
@@ -96,6 +100,8 @@ ST-10B	tests/contract/test_release_rehearsal.py::test_st10b_builder_cannot_revie
 ST-10B	tests/contract/test_release_reports.py::test_st10b_padded_identities_cannot_establish_separation	3	156
 ST-10B	tests/contract/test_release_reports.py::test_st10b_report_must_match_both_trusted_pin_and_review	1	55
 ST-10B	tests/contract/test_release_reports.py::test_st10b_reviewer_roster_must_contain_complete_identities	1	67
+ST-10C	tests/build_review/test_candidate.py::test_st10c_missing_node_tool_never_reports_success	1	105
+ST-10C	tests/build_review/test_candidate.py::test_st10c_partial_or_repeated_results_are_not_success	6	83
 ST-10C	tests/build_review/test_installed.py::test_matching_but_invalid_trees_fail_closed	9	124
 ST-10C	tests/build_review/test_installed.py::test_st10c_incomplete_or_ambiguous_records_are_refused	6	214
 ST-10C	tests/build_review/test_installed.py::test_st10c_missing_record_does_not_disclose_local_paths	1	233
