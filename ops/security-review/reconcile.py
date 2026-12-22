@@ -1,4 +1,4 @@
-"""Reconcile local Stage 5 reruns with the unapproved 7b20d84 developer packet."""
+"""Compare a checkout before execution or reconcile the original Stage 5 scan packet."""
 
 import hashlib
 import io
@@ -62,14 +62,44 @@ def checked_bytes(path, expected):
 
 def check_candidate(candidate, data):
     """Compare the live tree to already digest-checked tar bytes without following links."""
+    _compare_tree(candidate, data, revision=None)
+
+
+def check_checkout(candidate, archive, pin, revision):
+    """Compare a reviewer's private clone to a separately pinned full Git archive.
+
+    The reviewer controls the root Git directory. No candidate code or Git
+    commands run here. The reviewer must verify the commit and tree separately.
+    """
+    if not re.fullmatch("[0-9a-f]{40}", revision):
+        raise ValueError("expected a complete revision")
+    if archive.is_symlink() or not archive.is_file() or not re.fullmatch("[0-9a-f]{64}", pin):
+        raise ValueError("expected a regular archive and a complete digest")
+    files = _compare_tree(candidate, checked_bytes(archive, pin), revision)
+    return {"source": revision, "checkoutSha256": pin, "files": files, "promotion": "HOLD"}
+
+
+def _compare_tree(candidate, data, revision):
     flags = os.O_RDONLY | os.O_NOFOLLOW
     with tarfile.open(fileobj=io.BytesIO(data), mode="r:") as archive:
         remaining = {member.name: member for member in archive}
+        if len(remaining) != len(archive.getmembers()):
+            raise ValueError("duplicate candidate entry")
+        files = sum(member.isfile() for member in remaining.values())
+        if revision is not None and (not files or archive.pax_headers.get("comment") != revision):
+            raise ValueError("candidate revision differs")
 
         def visit(name, parent=None, prefix=""):
             directory = os.open(name, flags | os.O_DIRECTORY, dir_fd=parent)
             try:
-                for child in os.listdir(directory):
+                children = os.listdir(directory)
+                if revision is not None and parent is None:
+                    # Only a standalone reviewer clone may have root Git metadata.
+                    info = os.stat(".git", dir_fd=directory, follow_symlinks=False)
+                    if not stat.S_ISDIR(info.st_mode):
+                        raise ValueError("expected a private candidate clone")
+                    children.remove(".git")
+                for child in children:
                     path = prefix + child
                     member = remaining.pop(path, None)
                     if member is None:
@@ -80,6 +110,8 @@ def check_candidate(candidate, data):
                     info = os.stat(child, dir_fd=directory, follow_symlinks=False)
                     if not member.isfile() or not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
                         raise ValueError("invalid candidate file")
+                    if revision is not None and (info.st_mode ^ member.mode) & stat.S_IXUSR:
+                        raise ValueError("candidate executable flag differs")
                     fd = os.open(child, flags | os.O_NONBLOCK, dir_fd=directory)
                     with os.fdopen(fd, "rb") as actual, archive.extractfile(member) as expected:
                         if actual.read(member.size + 1) != expected.read():
@@ -93,6 +125,7 @@ def check_candidate(candidate, data):
             raise ValueError("candidate directory or file unavailable") from None
         if remaining:
             raise ValueError("missing candidate entry")
+        return files
 
 
 def ruff_rows(items, candidate):
@@ -223,10 +256,14 @@ def reconcile(folder):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        sys.exit("usage: python -I reconcile.py LOCAL_RERUN_DIRECTORY")
     try:
-        result = reconcile(Path(sys.argv[1]).resolve())
+        match sys.argv[1:]:
+            case ["--checkout", folder, archive, pin, revision]:
+                result = check_checkout(Path(folder), Path(archive), pin, revision)
+            case [folder] if folder != "--checkout":
+                result = reconcile(Path(folder).resolve())
+            case _:
+                sys.exit("usage: reconcile.py RERUN_DIR | --checkout CLONE FULL_TAR SHA256 COMMIT")
     except (ValueError, KeyError, TypeError, OSError, AttributeError, tarfile.TarError):
         sys.exit("Developer comparison failed. Check archives and reports locally. HOLD.")
     print(json.dumps(result, indent=2))
