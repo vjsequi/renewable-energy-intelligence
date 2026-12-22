@@ -203,3 +203,7 @@ At [031fdcb](https://github.com/vjsequi/renewable-energy-intelligence/commit/031
 ### ST-10B and ST-10D recovery order and identities
 
 The delivery lead repeated the [C84 counterexamples](../../../ops/validation.md#recovery-order-and-identity-regression) at [f9e5ee7](https://github.com/vjsequi/renewable-energy-intelligence/commit/f9e5ee780e412fc09ae4734dae166d7d1f608360). For independent review, supply invalid identities in each role, repeat a denial with an earlier review time and deliver a late incident notice. Verify that all holds and denials remain visible. Require a complete review that covers the latest event. Check the 60-minute boundary against the earliest interruption. Authenticate the distinct owner decision and the clock separately.
+
+### Repeating the developer evidence for T039
+
+At [f9e5ee7](https://github.com/vjsequi/renewable-energy-intelligence/commit/f9e5ee780e412fc09ae4734dae166d7d1f608360) the delivery lead [repeated both selections](stage-5-handoff.md). Use the [map](stage-5-f9e5ee7.tsv) to trace test instances and retain each [outstanding verification](../../../ops/validation.md#security-case-index). Check the full identity set because totals alone can hide changed or missing cases. The map cannot close T045 or establish independent assurance.

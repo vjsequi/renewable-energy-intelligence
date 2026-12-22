@@ -237,6 +237,8 @@ The prior [Stage 5 record](../specs/001-portfolio-operations/security/stage-5.md
 
 ## Security case index
 
+**22 December 2026 · T039 developer handoff.** At [f9e5ee7](https://github.com/vjsequi/renewable-energy-intelligence/commit/f9e5ee780e412fc09ae4734dae166d7d1f608360) the [test map](../specs/001-portfolio-operations/security/stage-5-f9e5ee7.tsv) ties every planned case to exact test functions, source lines and instance counts. The [repeatable selections](../specs/001-portfolio-operations/security/stage-5-handoff.md) passed 122 release checks and 200 checks in the larger run, which includes those 122. Both matched their subsets of the [427-test result](#recovery-order-and-identity-regression). Use the map for that revision and the table below for open checks. Retain the [earlier merged mapping](../specs/001-portfolio-operations/security/stage-5-integrated.md) with its original results. Refresh the evidence on the T045 candidate before the [separate reviews](#separate-review-records).
+
 This index maps all 37 [security test definitions](../specs/001-portfolio-operations/security/security-test-plan.md) to developer evidence. Each row inherits the implementation revision above and links to the corresponding control and risk by number. An exercise can cover only part of a case. Every row still needs independent assessment. The [risk register](../specs/001-portfolio-operations/security/risk-register.md) assigns responsibility.
 
 | Case | Local evidence | Outstanding verification |
