@@ -198,6 +198,71 @@ files and always retains `HOLD`. A complete inventory can coexist with broken
 imports. Check dependencies and imports separately on isolated functional
 copies. This test cannot authenticate the input archives or approve a layout.
 
+## Check supplier inventories in the Linux wheels
+
+**T045 · Developer comparison at [3b5fa5e](https://github.com/vjsequi/renewable-energy-intelligence/commit/3b5fa5e57bddd9e99cda5c6885f81254c7a4062a) · HOLD.** Use the
+[offline reader](https://github.com/vjsequi/renewable-energy-intelligence/blob/3b5fa5e57bddd9e99cda5c6885f81254c7a4062a/ci/supplier_inventory.py) to see which components
+the wheel suppliers declared. Keep the application lock, supplier declarations
+and [build helper inventory](../specs/001-portfolio-operations/security/stage-5-halo.md)
+separate. A declaration cannot establish which code a build linked or ran.
+
+Use a trusted external CPython 3.12.14 interpreter. Point `env_dir` at an
+absolute path to an inactive Linux installation in a private, read-only
+workspace. Set `scratch` to a fresh private directory outside that tree.
+First check the [locked inputs and installed records](#check-the-installed-package-records).
+Retain any discrepancies. The supplier comparison can still help investigate a held tree.
+
+~~~bash
+set -euo pipefail
+umask 077
+python -I -S ci/supplier_inventory.py "${env_dir:?}/lib/python3.12/site-packages" \
+  > "${scratch:?}/suppliers.json"
+sha256sum "$scratch/suppliers.json"
+~~~
+
+Only six reviewed documents under top-level `*.dist-info/sboms/` are in scope.
+The reader checks the file set and SHA-256 values before reporting results.
+It never imports packages from that installation. Failure returns a nonzero
+status and leaves stdout empty. The two [fixed-order installs](../ops/toolchain-checks.md#reproduce-both-full-installations)
+and the regression environment each produced 51,539 bytes with SHA-256
+`17e4bae1280ffb1aff5125b93cd4985909eeb2505ccaab05121010e1ea322ab0`.
+Keep the local output private.
+
+Each document identifies the parent distribution, filename and digest.
+Component rows give the ecosystem, name, version, supplier scope and
+supplier SHA-256 in order. Null means unspecified. The separate tool rows
+give names and versions. File paths, URLs and author metadata are omitted.
+
+| Wheel reporting Rust dependencies | Required | Excluded | Required without SHA-256 | Dependency edges |
+| --- | ---: | ---: | ---: | ---: |
+| cryptography 51.0.1 | 33 | 7 | 7 | 86 |
+| pydantic-core 2.50.5 | 97 | 4 | 0 | 225 |
+| rpds-py 2026.9.1 | 15 | 2 | 0 | 27 |
+| Ruff 0.17.8 | 302 | 16 | 34 | 966 |
+
+**Review order.** The first three parents occur in the base or analytics
+groups. Their 145 required rows cover 136 distinct Cargo name and version
+pairs. Ruff appears only in development. Its 302 required pairs share 23
+with the first three. Review the resulting 415 distinct required pairs by
+parent. Retain all 29 excluded rows separately. All 42 missing hashes
+across both scopes were path references, including one excluded Ruff row.
+
+The other two documents need different interpretations.
+
+- The second cryptography document lists OpenSSL 4.1.1 with a hash and no
+  scope. Verify the actual linked library separately.
+- The platformdirs 4.16.0 document marks its composition incomplete and
+  lists 17 supplier build tools. All 323 file hashes it reports for
+  setuptools 84.2.1 match the retained helper, including the nested wheel
+  RECORD that names the absent launcher. Its list omits the outer RECORD
+  and 24 INSTALLER or REQUESTED files. This corroborates the file claims.
+  The [launcher discrepancy](../specs/001-portfolio-operations/security/stage-5-halo.md#build-tool-inventory)
+  still needs a supplier explanation.
+
+The [retest record](../ops/validation.md#supplier-inventory-regression)
+describes graph checks, coverage limits and assigned follow-up. The reader
+performs no advisory lookup and cannot qualify a build.
+
 ## Least-privilege CI proposal
 
 No hosted job, access grant, publication or signing identity is enabled here.

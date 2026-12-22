@@ -76,6 +76,8 @@ ST-10A	tests/build_review/test_installed.py::test_st10a_explicit_split_preserves
 ST-10A	tests/build_review/test_installed.py::test_st10a_record_hashes_preserve_tree_measurement_and_hold	1	175
 ST-10A	tests/build_review/test_installed.py::test_st10a_relocated_records_bound_to_both_originals	1	378
 ST-10A	tests/build_review/test_replay.py::test_st10a_reproduces_historical_source_and_sbom_twice	1	46
+ST-10A	tests/build_review/test_supplier_inventory.py::test_st10a_separates_owners_scopes_and_build_tools	1	49
+ST-10A	tests/build_review/test_supplier_inventory.py::test_st10a_unscoped_library_keeps_digest	1	63
 ST-10A	tests/contract/test_offline_build.py::test_st10_build_pins_interpreter_and_target	1	6
 ST-10A	tests/contract/test_offline_build.py::test_st10_dbt_child_excludes_parent_environment_and_cleans_up_on_failure	1	49
 ST-10A	tests/contract/test_provenance.py::test_st10_verifier_binds_real_inventory_target_and_builder	1	52
@@ -99,6 +101,8 @@ ST-10C	tests/build_review/test_installed.py::test_st10c_incomplete_or_ambiguous_
 ST-10C	tests/build_review/test_installed.py::test_st10c_missing_record_does_not_disclose_local_paths	1	233
 ST-10C	tests/build_review/test_installed.py::test_st10c_split_rejects_unreviewed_discovery_and_ownership	9	290
 ST-10C	tests/build_review/test_replay.py::test_st10c_missing_or_altered_evidence_is_fatal	3	132
+ST-10C	tests/build_review/test_supplier_inventory.py::test_st10c_failure_withholds_partial_results_and_paths	1	98
+ST-10C	tests/build_review/test_supplier_inventory.py::test_st10c_rejects_incomplete_or_changed_inventory	6	78
 ST-10C	tests/contract/test_evidence_packet.py::test_detached_integrity_checks	8	56
 ST-10C	tests/contract/test_provenance.py::test_st10_exact_candidate	9	13
 ST-10C	tests/contract/test_provenance.py::test_st10_verifier_binds_real_inventory_target_and_builder	1	52

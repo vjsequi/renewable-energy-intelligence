@@ -218,6 +218,10 @@ The [developer tests](https://github.com/vjsequi/renewable-energy-intelligence/b
 
 For [937b9ff](https://github.com/vjsequi/renewable-energy-intelligence/commit/937b9ffc2dc85bd961f1033fe5a4d442b181c08a) repeat the [offline wheel comparison](stage-5-halo.md#reproduce-the-comparison). Vary input file times and confirm identical raw wheels with the fixed source time. Advance it by two seconds and require the changed digest to be flagged. Reconcile the [12 embedded distributions](stage-5-halo.md#build-tool-inventory) separately from the application lock. The independent verifier must keep incomplete coverage and the missing launcher open pending evidence. These developer checks supplement the existing cases.
 
+### ST-10A and ST-10C supplier inventories
+
+At [3b5fa5e](https://github.com/vjsequi/renewable-energy-intelligence/commit/3b5fa5e57bddd9e99cda5c6885f81254c7a4062a) repeat the [supplier checks](../../../ci/README.md#check-supplier-inventories-in-the-linux-wheels) with the [fixtures](https://github.com/vjsequi/renewable-energy-intelligence/blob/3b5fa5e57bddd9e99cda5c6885f81254c7a4062a/tests/build_review/test_supplier_inventory.py). Preserve parent, scope, missing hashes and tool roles. Reject incomplete or substituted inputs without partial results. The independent verifier must reconcile the actual build and [advisory coverage](../../../ops/validation.md#supplier-inventory-regression). A successful comparison retains the hold.
+
 ### Repeating the developer evidence for T039
 
 At [f9e5ee7](https://github.com/vjsequi/renewable-energy-intelligence/commit/f9e5ee780e412fc09ae4734dae166d7d1f608360) the delivery lead [repeated both selections](https://github.com/vjsequi/renewable-energy-intelligence/blob/de664d52594543d143537745a1b6dca5132278bc/specs/001-portfolio-operations/security/stage-5-handoff.md). Use the [map](stage-5-f9e5ee7.tsv) to trace test instances and retain each [outstanding verification](../../../ops/validation.md#security-case-index). Check the full identity set because totals alone can hide changed or missing cases. The map cannot close T045 or establish independent assurance.

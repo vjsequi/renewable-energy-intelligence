@@ -24,6 +24,10 @@ The [advisory retest](validation.md#advisory-quarantine-regression) covers [b579
 
 **22 December 2026 · T045 held.** The [merged source packet](evidence/ab4b5a2/README.md) binds [ab4b5a2](https://github.com/vjsequi/renewable-energy-intelligence/commit/ab4b5a2bcf64a5410db54641eb6cb2fea7193e61) to an exact 161-file export. Use its assembly and verification instructions. The historical pins in `ci/replay.py` and `ops/security-review/reconcile.py` apply to the older packet. The merged revision needs its own [independent verification record](#independent-verification-record-for-t045). No deployment artifact was published and no promotion was authorized.
 
+### Supplier inventory retest
+
+Use the [six supplier documents](../ci/README.md#check-supplier-inventories-in-the-linux-wheels) from the Linux comparison at [3b5fa5e](https://github.com/vjsequi/renewable-energy-intelligence/commit/3b5fa5e57bddd9e99cda5c6885f81254c7a4062a) to scope further dependency review. The [retest](validation.md#supplier-inventory-regression) matches the supplier documents to their installed RECORD entries. Keep the underlying source, release artifact, tool inventory and current advisory evidence separately verified.
+
 ### Warehouse query retest
 
 At [937b9ff](https://github.com/vjsequi/renewable-energy-intelligence/commit/937b9ffc2dc85bd961f1033fe5a4d442b181c08a) the delivery lead repeated the [offline source comparison](validation.md#warehouse-column-regression) against the [prior measurement](validation.md#advisory-quarantine-regression). The original settings write and snapshot refresh bound values but relied on physical column order. The [release write](https://github.com/vjsequi/renewable-energy-intelligence/blob/937b9ffc2dc85bd961f1033fe5a4d442b181c08a/services/config/release.py) now binds named settings to named columns. The [snapshot and energy reads](https://github.com/vjsequi/renewable-energy-intelligence/blob/937b9ffc2dc85bd961f1033fe5a4d442b181c08a/services/read/pilot.py) use a fixed projection, check types before copying and select hourly grouping through a bound flag. No scanner rules were suppressed.
