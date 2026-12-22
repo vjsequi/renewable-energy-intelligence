@@ -355,3 +355,73 @@ def test_st10b_split_refuses_consistent_but_misplaced_claims(split_pair, defect)
                 stream.write(claim(name, b"changed"))
     result = compare(*split_pair, *SPLIT)
     assert result.returncode and "HOLD" in result.stderr and not result.stdout
+
+
+@pytest.fixture
+def relocated(split_pair, tmp_path):
+    targets = (tmp_path / "output1", tmp_path / "output2")
+    for source, target in zip(split_pair, targets, strict=True):
+        shutil.copytree(source, target, symlinks=True)
+        site = target / SITE
+        for folder in list(site.glob("_rei_layers/*/*.dist-info")):
+            layer = folder.parent.name
+            record = folder / "RECORD"
+            record.write_text(
+                record.read_text().replace(
+                    "dbt/__init__.py,", f"_rei_layers/{layer}/dbt/__init__.py,"
+                )
+            )
+            folder.rename(site / folder.name)
+    return targets
+
+
+def test_st10a_relocated_records_bound_to_both_originals(split_pair, relocated):
+    baseline = json.loads(compare(*split_pair, *SPLIT).stdout)
+    result = compare(*split_pair, *SPLIT, "--relocated", *relocated)
+    assert result.returncode == 0, result.stderr
+    report = json.loads(result.stdout)
+    target = report.pop("relocated")
+    assert report == baseline and report["promotion"] == "HOLD"
+    assert target["prefixedPaths"] == 2
+    assert len(target["sha256"]) == 64 and target["sha256"] != report["sha256"]
+    assert compare(*split_pair, *SPLIT, "--relocated", *reversed(relocated)).stdout == result.stdout
+
+
+@pytest.mark.parametrize(
+    "defect",
+    ["one", "both", "owner", "hash", "extra", "search", "mode", "original", "same", "flags"],
+)
+def test_st10b_relocation_requires_only_exact_metadata_move(split_pair, relocated, defect):
+    options = SPLIT
+    if defect == "same":
+        relocated = (relocated[0], relocated[0])
+    elif defect == "flags":
+        options = ("--check-records",)
+    elif defect == "original":
+        for source in split_pair:
+            (source / SITE / "_rei_layers/duckdb/dbt/__init__.py").write_bytes(b"changed")
+    else:
+        for root in relocated[:1] if defect == "one" else relocated:
+            site = root / SITE
+            record = next(site.glob("dbt_duckdb-*.dist-info/RECORD"))
+            relative = "_rei_layers/duckdb/dbt/__init__.py"
+            if defect in ("one", "both"):
+                (site / relative).write_bytes(b"changed")
+                record.write_text(
+                    record.read_text().replace(
+                        claim(relative, b"dbt_duckdb"), claim(relative, b"changed")
+                    )
+                )
+            elif defect == "owner":
+                record.write_text(record.read_text().replace(relative, "dbt/__init__.py"))
+            elif defect == "hash":
+                record.write_text(record.read_text().replace("sha256=", "sha256=X"))
+            elif defect == "extra":
+                (site / "private-build-label").touch()
+            elif defect == "search":
+                (site / "rei-adapters.pth").unlink()
+            elif defect == "mode":
+                record.chmod(0o711)
+    result = compare(*split_pair, *options, "--relocated", *relocated)
+    assert result.returncode and "HOLD" in result.stderr and not result.stdout
+    assert "private-build-label" not in result.stderr

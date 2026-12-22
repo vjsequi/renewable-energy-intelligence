@@ -174,6 +174,30 @@ packages, verify dependency resolution at runtime, approve the path list or
 authorize a release. Preserve any failed dependency checks for independent
 review. Never retry a failed default check with a different layout to get a pass.
 
+### Verify a metadata relocation against its inputs
+
+For the [metadata placement trial](../ops/dbt-ownership.md), keep both original
+three-root installations and both output copies offline and inactive. The
+command below requires all four trees. Use an external Python interpreter.
+
+~~~bash
+python -I -S ci/installed.py --check-records --split-dbt \
+  "$source/first" "$source/second" --relocated "$copies/first" "$copies/second"
+~~~
+
+The comparator verifies the original pair first. It predicts the output by
+moving only the three adapter `.dist-info` directories to `site-packages`
+and prefixing their installed `dbt/` paths with the original relative layer.
+No hashes, sizes or code may change. Both copies must match the prediction
+by path, mode, bytes and link target. A matching change to both copies and
+their own records still fails if it differs from the originals.
+
+The top-level digest describes the inputs. The `relocated` object contains
+the output digest and the number of prefixed paths. The command only reads
+files and always retains `HOLD`. A complete inventory can coexist with broken
+imports. Check dependencies and imports separately on isolated functional
+copies. This test cannot authenticate the input archives or approve a layout.
+
 ## Least-privilege CI proposal
 
 No hosted job, access grant, publication or signing identity is enabled here.

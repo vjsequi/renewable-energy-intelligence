@@ -139,8 +139,9 @@ def split_scaffold(rows, config):
     return SCAFFOLD.union(expected)
 
 
-def snapshot(fd, pins, check_records, split_dbt):
-    metadata = {}
+def snapshot(fd, pins, check_records, split_dbt, *, metadata=None):
+    if metadata is None:
+        metadata = {}
     measurements = {} if check_records else None
     rows = sorted(walk(fd, "", metadata, measurements))
     checked = mismatches = 0
@@ -207,18 +208,63 @@ def snapshot(fd, pins, check_records, split_dbt):
     return rows, (checked, mismatches, len(disputed))
 
 
-def compare(first, second, *, check_records=False, split_dbt=False):
+def fingerprint(rows):
+    encoded = json.dumps(rows, separators=(",", ":"), ensure_ascii=True).encode()
+    return hashlib.sha256(encoded).hexdigest()
+
+
+def verify_relocation(rows, metadata, pins, targets):
+    """Derive the only allowed output from verified inputs, never from the output RECORDs."""
+    moves = {}
+    for package, version in pins:
+        if package in LAYER_FOR:
+            folder = f"{package.replace('-', '_')}-{version}.dist-info"
+            layer = LAYER_FOR[package]
+            moves[f"{layer}/{folder}"] = (layer, folder)
+    expected = []
+    prefixed = 0
+    for path, mode, value in rows:
+        # Include the metadata directories themselves, their modes and all descendants.
+        for old, (layer, folder) in moves.items():
+            if path != old and not path.startswith(old + "/"):
+                continue
+            if path == old + "/RECORD":
+                prefix = layer.removeprefix(SITE + "/").encode() + b"/"
+                digest = hashlib.sha256()
+                for line in metadata[path].splitlines(keepends=True):
+                    # These three pinned records use plain, unquoted paths exclusively.
+                    require(b'"' not in line, "unexpected relocation record")
+                    if line.startswith(b"dbt/"):
+                        digest.update(prefix)
+                        prefixed += 1
+                    else:
+                        require(line.startswith(folder.encode() + b"/"), "unexpected recorded path")
+                    digest.update(line)
+                value = digest.hexdigest()
+            path = SITE + path.removeprefix(layer)
+            break
+        expected.append((path, mode, value))
+    expected.sort()
+    with directory(targets[0]) as left, directory(targets[1]) as right:
+        require(not os.path.samestat(os.fstat(left), os.fstat(right)), "same output directory")
+        for fd in (left, right):
+            require(sorted(walk(fd, "", {}, None)) == expected, "unexpected relocation output")
+    return {"sha256": fingerprint(expected), "prefixedPaths": prefixed}
+
+
+def compare(first, second, *, check_records=False, split_dbt=False, relocated=None):
+    require(not relocated or split_dbt, "relocation requires --split-dbt")
     require(not split_dbt or check_records, "split layout requires --check-records")
     pins = linux_pins()
+    metadata = {}
     with directory(first) as left, directory(second) as right:
         require(not os.path.samestat(os.fstat(left), os.fstat(right)), "same directory")
-        a, left_counts = snapshot(left, pins, check_records, split_dbt)
+        a, left_counts = snapshot(left, pins, check_records, split_dbt, metadata=metadata)
         b, right_counts = snapshot(right, pins, check_records, split_dbt)
     require(a == b and left_counts == right_counts, "installed trees differ")
     checked, mismatches, disputed = left_counts
-    encoded = json.dumps(a, separators=(",", ":"), ensure_ascii=True).encode()
     result = {
-        "sha256": hashlib.sha256(encoded).hexdigest(),
+        "sha256": fingerprint(a),
         "files": sum(stat.S_ISREG(mode) for _, mode, _ in a),
         "directories": sum(stat.S_ISDIR(mode) for _, mode, _ in a),
         "symlinks": len(LINKS),
@@ -234,6 +280,9 @@ def compare(first, second, *, check_records=False, split_dbt=False):
             mismatchedClaimsPerTree=mismatches,
             mismatchedPathsPerTree=disputed,
         )
+    if relocated:
+        require(not mismatches, "original record mismatch")
+        result["relocated"] = verify_relocation(a, metadata, pins, relocated)
     return result
 
 
@@ -251,10 +300,20 @@ if __name__ == "__main__":
         action="store_true",
         help="Check the three fixed trial roots with --check-records. Never auto-detect.",
     )
+    parser.add_argument(
+        "--relocated",
+        nargs=2,
+        metavar=("OUTPUT1", "OUTPUT2"),
+        help="Also compare two copies with only the three dbt metadata directories relocated.",
+    )
     args = parser.parse_args()
     try:
         report = compare(
-            args.first, args.second, check_records=args.check_records, split_dbt=args.split_dbt
+            args.first,
+            args.second,
+            check_records=args.check_records,
+            split_dbt=args.split_dbt,
+            relocated=args.relocated,
         )
         print(json.dumps(report, sort_keys=True))
         if args.check_records and not report["recordHashesVerified"]:
