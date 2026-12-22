@@ -1,8 +1,16 @@
-# Renewable Energy Intelligence delivery
+# Renewable Energy Intelligence delivery evidence and decisions
+
+[GitHub Project 3](https://github.com/users/vjsequi/projects/3) is the primary delivery dashboard. Track owners, next actions, blockers and pending decisions there. Use this file to trace a decision to the exact revision, test results and outstanding risks.
 
 **Stage 5 · Implementation and tests · 43 of 45 selected tasks have local deliverables.** The simulated pilot remains on hold for release. [T045](specs/001-portfolio-operations/tasks.md#shared-security-work-for-the-foundation) is the priority. Its evidence is a prerequisite for the final [T039 handoff](ops/validation.md#separate-review-records).
 
-**21 December 2026 · Coordination started at 21:54 UTC.** The delivery manager owns integration, technical decisions, the regression record and this dashboard on `codex/001-portfolio-lld`. The project owner, vjsequi, retains stage decisions and risk acceptance. The main conversation is scheduled to check progress every 15 minutes. Only meaningful milestones and new decisions warrant a notification.
+**21 December 2026 · Coordination started at 21:54 UTC.** The delivery manager owns integration, technical decisions, the regression record and this evidence log on `codex/001-portfolio-lld`. The project owner, vjsequi, retains stage decisions and risk acceptance. The main conversation is scheduled to check progress every 15 minutes. Only meaningful milestones and new decisions warrant a notification.
+
+## Project coordination
+
+On 22 December 2026 the owner selected Project 3 for day-to-day planning. At each heartbeat, compare the four workstreams with Project 3 and update existing items when verified results change. Link the relevant issue and evidence revision so reviewers can reproduce a result. Keep stage approvals, risk decisions and release authorization in their separate human review records.
+
+**First reconciliation pending.** Start with [T045 and its blockers](DELIVERY.md#release-evidence-and-blockers), then [T039 and its separate reviews](ops/validation.md#separate-review-records). Match existing project items and views before adding work. The initial project read was denied, so the results below have not yet been checked against the board.
 
 ## Workstream results and next actions
 
