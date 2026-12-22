@@ -58,6 +58,41 @@ Record each dependency check exit and preserve each directory separately even on
 
 Use `importlib.metadata.distributions(path=roots)` from an external Python 3.12 interpreter with `-I -S`. Supply the standard site directory alone for each original installation and the three explicit directories for each trial. Match the normalized names and versions to the 118 Linux pins exactly once. Read the file entries from the installed metadata. Verify that each resolved path is a regular file under the same environment without symlink traversal. Check every entry's size and URL-safe SHA-256, counting self rows separately. This second developer calculation found 13,491 hashed entries and 118 self rows per environment. It reproduced the same three original conflicts per environment and zero conflicts in either trial. This was a local calculation by the same delivery lead.
 
+## Package discovery retest
+
+**22 December 2026 · [15be47b](https://github.com/vjsequi/renewable-energy-intelligence/commit/15be47bbc261f25e9f711f98e07043d0ace1bffb) · Developer evidence · HOLD.** On the same inactive pair, the [explicit three-root check](../ci/README.md#check-the-isolated-dbt-trial-explicitly) matched all 118 pins and 13,491 hashed file claims per tree. Both reproduced the trial digest above. The default single-root check still rejects the trial. On the original pair it still reports three mismatches on two paths per tree. Neither installation became the release candidate.
+
+### Compare the inventories offline
+
+1. Keep the inactive pair for file checks only. From an external Linux CPython 3.12.14 installation, run the comparator below. For each trial use its site directory as `site`. Run uv 0.13.9 once with all three paths, then once per individual path. Capture stdout, stderr and exit status separately.
+
+~~~bash
+python -I -S ci/installed.py --check-records --split-dbt "$trial/first" "$trial/second"
+uv pip freeze --strict --offline --no-python-downloads --no-config --no-cache \
+  --python "$(command -v python)" --path "$site" \
+  --path "$site/_rei_layers/adapters" --path "$site/_rei_layers/duckdb"
+~~~
+
+2. Compare normalized names and versions against the Linux pins. On each trial the three lists had 115, two and one entry respectively. Combined output matched all 118 pins. Every freeze command exited zero. The 21 warnings in each combined run exactly matched the warnings from the individual runs, including multiplicity. One dependency went from the base to adapters, 16 from adapters to the base, three from DuckDB to the base and one from DuckDB to adapters. Parsing each reported requirement with `packaging.requirements.Requirement` showed a matching distribution version in another directory. This checks versions only. Retain the warnings even on exit zero.
+3. After static inspection, make disposable copies of both environments preserving symlinks. Make a third copy of the first that omits only `rei-adapters.pth`. Keep all copies offline with a private home and no credentials. Run `uv pip check --offline --no-config --no-cache --no-python-downloads --python "$copy/bin/python"` on each. All three checks exited one, saw 115 packages and reported Core's missing dbt-adapters dependency.
+4. For a second tool, use the external interpreter's bundled `ensurepip/_bundled/pip-25.0.1-py3-none-any.whl` as `wheel`. The local SHA-256 was `777083f2a18ee8a892a0e23f768ad78205d2e3425b6223b0c3ba8a49b2d80f30`. All 437 hashed entries matched the wheel's own RECORD. This checks internal consistency only. Run pip directly from that wheel on each disposable copy. Set `scratch` to an empty private directory and capture each command's status separately.
+
+~~~bash
+trial_pip() {
+  env -i PATH=/usr/bin:/bin HOME="$scratch" TMPDIR="$scratch" \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_NO_INDEX=1 PIP_CONFIG_FILE=/dev/null \
+    "$copy/bin/python" -I -B -c \
+    'import sys,runpy;sys.path.insert(0, sys.argv.pop(1));runpy.run_module("pip",run_name="__main__")' \
+    "$wheel" --disable-pip-version-check --isolated --no-cache-dir "$@"
+}
+trial_pip list --format=json --no-index
+trial_pip check
+~~~
+
+On both complete copies pip listed exactly the 118 locked names and versions and returned zero for `check`. Without the path file, pip lost exactly dbt-adapters, dbt-bigquery and dbt-duckdb. Its check exited one with the same missing dependency as uv. The interpreter at the original trial path also reproduced 118 packages and 245 active base requirements. Optional extras, publisher identity and advisories need separate evidence.
+
+The control shows that interpreter discovery depends on the path file. Giving uv all three paths explains its inventory discrepancy but does not make its standard dependency check pass. These are two tools used by the same delivery lead. See the [regression results](validation.md#package-discovery-regression).
+
 ## Decision and next evidence
 
 Keep the original environment and its failed results available. The trial shows that separate roots can avoid overwriting files. The release maintainer must reconcile dependency discovery and agree on a verifiable installation layout with the independent verifier. Before adoption, independently verify the archive inputs, path resolution, inventory, actual builder and exact target artifact. A path file can change import precedence, so any additional path, executable line or unreviewed write access must block reliance. Keep [T045 and the T039 handoff](../DELIVERY.md#release-evidence-and-blockers) open.

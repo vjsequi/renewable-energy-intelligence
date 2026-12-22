@@ -173,3 +173,7 @@ The [ab4b5a2 index](stage-5-integrated.md) maps 81 passing instances in 58 funct
 ### ST-10A and ST-10C package discovery trial
 
 At `3faa513` the delivery lead checked [the two original and two experimental installations](../../../ops/dbt-ownership.md). The trial matched package file hashes while two inventory checks failed. Preserve the failures separately from the [functional results](../../../ops/validation.md#separate-directories-trial). Require a complete, independently verified inventory and review of import precedence before relying on any proposed layout. The release maintainer owns remediation. Independent assessment remains pending.
+
+### ST-10A through ST-10C package discovery retest
+
+Repeat the [static checks and omission control](../../../ops/dbt-ownership.md#package-discovery-retest) on the exact candidate. Verify every pin and owner, reject identical payload drift in both copies and check the effect of path order and missing directories. Retain warnings even when a tool exits zero. Compare the builder's dependency inventory with what the isolated interpreter sees. At [15be47b](../../../ops/validation.md#package-discovery-regression) the developer checks reproduced a difference of three packages. Require independent verification before closing CTRL-10.

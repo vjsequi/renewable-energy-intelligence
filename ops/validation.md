@@ -49,6 +49,16 @@ The delivery lead ran a clean detached checkout with the trial interpreter resto
 
 The Python counts were 132 integration, 105 contract, 42 unit, four load, 43 build, 21 security, 15 infrastructure, nine forecast and three detector tests. Matching JUnit module and parameterized test names against the merged regression confirmed all 362 earlier instances, including the 81 in the [security case index](../specs/001-portfolio-operations/security/stage-5-integrated.md). The 12 additional instances cover [ST-10A through ST-10C](https://github.com/vjsequi/renewable-energy-intelligence/blob/017fc93387de530d04e16a22f1b898ded3f22902/tests/build_review/test_installed.py#L175). Their fixtures test the comparator. The real installation failures are separate from the fixture outcomes. No measured archive, deployed behavior or independent assessment is superseded by the trial.
 
+## Package discovery regression
+
+**22 December 2026 · [15be47b](https://github.com/vjsequi/renewable-energy-intelligence/commit/15be47bbc261f25e9f711f98e07043d0ace1bffb) · T045 and T039 · HOLD.** The [discovery retest](dbt-ownership.md#package-discovery-retest) accounts for all 118 packages on the trial pair. The ordinary uv check still misses three. The original installations still fail the file check. Keep these results separate from the passing regression tests.
+
+The delivery lead added [15 ST-10A through ST-10C cases](https://github.com/vjsequi/renewable-energy-intelligence/blob/15be47bbc261f25e9f711f98e07043d0ace1bffb/tests/build_review/test_installed.py#L274). Eleven initially failed because the checker lacked the explicit trial option. Two of four further cases exposed acceptance of a renamed metadata directory and an unrelated file in a nested root. The checker now validates the directory name and limits nested ownership to dbt and the package's own metadata.
+
+- The ordinary Linux CPython 3.12.14 environment passed 106 focused tests in 34.81 seconds. Run `python -m pytest -q -rs tests/build_review tests/security_review tests/contract/test_{evidence_packet,release_rehearsal,offline_build,provenance}.py tests/integration/test_recovery.py` under Bash.
+- A clean detached checkout used the [previous trial procedure](#separate-directories-trial) with the same isolated interpreter and network restrictions. The full run began at 08:31:18 UTC. Pytest passed **389 tests** in 219.75 seconds. Node 24.22.3 passed **26 dashboard tests**. There were no failures or skips. The checkout remained clean.
+- Matching JUnit class and test names confirmed all 374 prior instances and all 106 focused cases in the 389. The 15 additions bring the build tests to 58. The remaining counts were unchanged, including 21 security, 15 infrastructure, nine forecast and three detector tests. This run used the trial layout for developer testing only. Independent assurance and QA remain pending.
+
 ## Earlier developer runs
 
 **Historical baseline · 21 December 2026 · [implementation 9c0a58652103130f167acd0f24d66c28fa30cb01](https://github.com/vjsequi/renewable-energy-intelligence/commit/9c0a58652103130f167acd0f24d66c28fa30cb01)**
