@@ -165,3 +165,7 @@ For [candidate 7b20d84](../../../ops/evidence/7b20d84/README.md), the non-author
 ### Merged developer retest on 22 December 2026
 
 The [ab4b5a2 index](stage-5-integrated.md) maps 81 passing instances in 58 functions to all 37 planned cases. It includes the expanded ST-01C suspension test, launcher isolation, self-review denial, altered packets and a distinct rollback artifact. The [merged measurements](../../../ops/evidence/ab4b5a2/README.md) retain the failed scans and retested setup failures. Preserve the independent criteria above and repeat the applicable checks against the final verified candidate. All independent outcomes are pending.
+
+### ST-10A through ST-10C installed package records
+
+**22 December 2026 · Developer retest at `017fc93`.** The [targeted run](../../../ops/validation.md#installed-package-records) includes a valid multi-owner file, matching changes in both trees, conflicting ownership, altered launchers, malformed or missing claims and redacted errors. The [strict check](../../../ci/README.md#check-the-installed-package-records) retained the failure on the two actual development installations. Require separate verification of the original package inputs, any remediation and the exact packaged runtime. The release maintainer owns follow-up. Independent outcomes remain pending.

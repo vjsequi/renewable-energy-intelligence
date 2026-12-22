@@ -11,11 +11,35 @@ ruff check --no-cache analytics ci clients collectors ops services simulator tes
 ruff format --check --no-cache analytics ci clients collectors ops services simulator tests
 ~~~
 
-All 362 Python tests passed in 244.74 seconds and all 26 dashboard tests passed with no skips. Standard lint and format checks passed across 145 Python files. The [developer index](../specs/001-portfolio-operations/security/stage-5-integrated.md) maps 81 executed instances to the 37 planned security cases. These counts include the merged workstreams. Do not add earlier runs.
+All 362 Python tests passed in 244.74 seconds and all 26 dashboard tests passed with no skips. A repeat count corrected the earlier description of the 145 files. Lint covered 129 Python files. Formatting covered those files and 16 Markdown files. Both checks passed. The [developer index](../specs/001-portfolio-operations/security/stage-5-integrated.md) maps 81 executed instances to the 37 planned security cases. These counts include the merged workstreams. Do not add earlier runs.
 
 A separate focused rerun passed 75 build, security, evidence, provenance, launcher and recovery checks in 12.77 seconds while preparing this record. These overlap the full suite.
 
 The [source and installation checks](evidence/ab4b5a2/README.md) retain two incomplete Terraform test setups and the successful retest of all eight mock plans. Security-specific scans still flagged source findings, historical verification metadata and six infrastructure policy failures. T045 awaits independent evidence and T039 remains open. Any changed release input requires retesting. The [separate review records](#separate-review-records) remain pending.
+
+## Installed package records
+
+**22 December 2026 · [017fc93](https://github.com/vjsequi/renewable-energy-intelligence/commit/017fc93387de530d04e16a22f1b898ded3f22902) · T045 and T039.** The delivery lead applied the [strict comparator](../ci/README.md#check-the-installed-package-records) to the two inactive Linux installations built for [ab4b5a2](evidence/ab4b5a2/README.md). The comparator and tests are outside the source archive. Their results supplement the [37-case index](../specs/001-portfolio-operations/security/stage-5-integrated.md). They do not change the measured revision or count as independent assurance.
+
+The ordinary comparison exited 0 and preserved the prior tree fingerprint. The strict check exited 1 with `recordHashesVerified=false` and `promotion=HOLD`. Each tree contained 118 installed distributions, 118 self rows and 13,491 hashed file claims. A separate developer calculation also found three mismatches over the same two paths per tree. Every other hashed row matched its recorded size and SHA-256.
+
+| Installed file | Installed owner and bytes | Conflicting claims per installation |
+| --- | --- | --- |
+| `dbt/__init__.py` | dbt-core 1.11.17, 341 bytes | dbt-bigquery 1.11.3 and dbt-duckdb 1.12.0 each expect 76 bytes |
+| `dbt/adapters/__init__.py` | dbt-adapters 1.25.0, 252 bytes | dbt-duckdb 1.12.0 expects 76 bytes |
+
+The third shared file, `dbt/include/__init__.py`, agreed across owners. See the [installation-order comparison](toolchain-checks.md#reproduce-the-installation-order-difference). Matching local RECORDs alone cannot authenticate packages. Keep these discrepancies open for independent review.
+
+Eleven new checks initially failed because the strict mode was absent. A twelfth showed that a missing RECORD exposed a synthetic local directory name in diagnostics. The corrected helper reports a generic failure for unreadable inputs and omits package paths. The [positive case](https://github.com/vjsequi/renewable-energy-intelligence/blob/017fc93387de530d04e16a22f1b898ded3f22902/tests/build_review/test_installed.py#L175), [identical but inconsistent trees](https://github.com/vjsequi/renewable-energy-intelligence/blob/017fc93387de530d04e16a22f1b898ded3f22902/tests/build_review/test_installed.py#L189), [invalid rows](https://github.com/vjsequi/renewable-energy-intelligence/blob/017fc93387de530d04e16a22f1b898ded3f22902/tests/build_review/test_installed.py#L214) and [missing record](https://github.com/vjsequi/renewable-energy-intelligence/blob/017fc93387de530d04e16a22f1b898ded3f22902/tests/build_review/test_installed.py#L233) all passed on retest. Standard lint and formatting passed. Bandit and Ruff S reported no findings on the changed comparator. Gitleaks found no matches under `ci` or `tests/build_review`. These checks do not clear other source or infrastructure findings.
+
+Using the same offline environment as the integrated regression, this targeted run passed **118 checks** in 51.21 seconds with no skips. The run covered 43 build, 21 security, 23 contract, four recovery, 15 cost, nine forecast and three detector checks. Do not add these results to the earlier full regression.
+
+~~~bash
+python -m pytest -q -rs tests/build_review tests/security_review \
+  tests/contract/test_{release_rehearsal,evidence_packet,provenance,offline_build}.py \
+  tests/integration/test_recovery.py tests/infrastructure_review tests/forecast_review \
+  tests/detector_review
+~~~
 
 ## Earlier developer runs
 
