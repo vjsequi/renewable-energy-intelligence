@@ -12,6 +12,8 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 FLOW = ROOT / ".github/workflows/rei-ci.yml"
+# The parent's -B does not propagate. Even rejected builds import ci.replay.
+CANDIDATE = (sys.executable, "-I", "-S", "-B", ROOT / "ci/candidate.py")
 
 
 def test_st10b_only_protected_opt_in_builds_with_read_access():
@@ -44,7 +46,7 @@ def test_st10b_only_protected_opt_in_builds_with_read_access():
 def test_st10a_rebuild_compares_source_and_holds(tmp_path):
     sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     result = subprocess.run(
-        [sys.executable, "-I", "-S", "-B", ROOT / "ci/candidate.py", sha],
+        [*CANDIDATE, sha],
         cwd=tmp_path,
         capture_output=True,
         timeout=60,
@@ -69,7 +71,7 @@ def test_st10a_rebuild_compares_source_and_holds(tmp_path):
 @pytest.mark.parametrize("value", ["HEAD", "0" * 40, "a" * 39, "--help"])
 def test_st10b_no_floating_or_different_commit(value, tmp_path):
     result = subprocess.run(
-        [sys.executable, "-I", "-S", ROOT / "ci/candidate.py", value],
+        [*CANDIDATE, value],
         cwd=tmp_path,
         capture_output=True,
         timeout=15,
@@ -105,7 +107,7 @@ def test_st10b_recipe_must_match_reviewed_bytes(tmp_path, file):
 def test_st10c_missing_node_tool_never_reports_success(tmp_path):
     sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     result = subprocess.run(
-        [sys.executable, "-I", "-S", ROOT / "ci/candidate.py", sha],
+        [*CANDIDATE, sha],
         cwd=tmp_path,
         env={"PATH": str(tmp_path)},
         capture_output=True,
