@@ -2,7 +2,9 @@
 
 from datetime import timedelta
 
-from ops.verify_release import CHECKS, Candidate, inventory, inventory_digest, sha, verify
+import pytest
+
+from ops.verify_release import CHECKS, Candidate, inventory_digest, sha, verify
 from tests.fixtures.release import scan_reports
 
 REVIEWERS = {"builder", "other-reviewer"}
@@ -59,9 +61,11 @@ def test_st10d_review_distinct_rollback_after_inventory_match(tmp_path, start):
     advisory = ("rei-synthetic-dependency", "2.0")
     affected = []
     for candidate, review, reports in (previous, first, second):
-        if advisory in inventory(candidate.lock):
+        outcome = candidate.check_advisory(*advisory, event)
+        assert outcome == ("no_match" if candidate is baseline else "affected")
+        if outcome == "affected":
             affected.append(candidate.pin["digest"])
-            candidate.hold("synthetic advisory", event, compromised=True)
+            assert not candidate.verify(review, event, owner="owner", reports=reports, **GATES)
             failed = review | {"checks": review["checks"] | {"dependency": "failed"}}
             assert not candidate.verify(failed, event, owner="owner", reports=reports, **GATES)
             assert not candidate.verify(
@@ -80,10 +84,16 @@ def test_st10d_review_distinct_rollback_after_inventory_match(tmp_path, start):
     )
     assert baseline.verify(prior_review, review_time, owner="owner", **gates)
     assert baseline.events[-1]["elapsed_seconds"] == 23 * 60
+    assert baseline.events[-1]["quarantined"] is False
     assert baseline.events[-1]["digest"] == sha(baseline.binary)
     for candidate, _, _ in (first, second):
         assert candidate.compromised and candidate.since == event
-        assert [row["outcome"] for row in candidate.events] == ["hold", "denied", "denied"]
+        assert [row["outcome"] for row in candidate.events] == [
+            "hold",
+            "denied",
+            "denied",
+            "denied",
+        ]
 
 
 def test_st10d_review_cannot_clear_a_later_hold(tmp_path, start):
@@ -116,3 +126,65 @@ def test_st10d_recovery_cannot_predate_missing_evidence(tmp_path, start):
     assert candidate.verify(record, latest, reports=reports, **GATES)
     assert candidate.events[-1]["elapsed_seconds"] == 3600
     assert candidate.events[-1]["within_hour"] and not candidate.events[-1]["out_of_order"]
+
+
+@pytest.mark.parametrize("defect", ["replacement", "missing", "changed", "inventory"])
+def test_st10d_unverified_inventory_cannot_exclude_a_build(tmp_path, start, defect):
+    candidate, record, reports = fixture(tmp_path, "b", "2.0")
+    previous, _, _ = fixture(tmp_path, "a", "1.0")
+    original = candidate.lock.read_bytes()
+    if defect == "replacement":
+        candidate.lock.write_bytes(previous.lock.read_bytes())
+    elif defect == "missing":
+        candidate.lock.unlink()
+    elif defect == "changed":
+        candidate.lock.write_bytes(original + b"\n")
+    else:
+        pin = dict(candidate.pin, inventory=previous.pin["inventory"])
+        candidate = Candidate(candidate.binary, candidate.lock, pin, REVIEWERS, "owner")
+    assert candidate.check_advisory("rei-synthetic-dependency", "2.0", start) == "unknown"
+    assert candidate.compromised and candidate.since == start
+    assert candidate.events[-1]["digest"] == record["digest"]
+    candidate.lock.write_bytes(original)
+    assert not candidate.verify(record, start, reports=reports, owner="owner", **GATES)
+    assert candidate.events[-1]["outcome"] == "denied"
+    assert candidate.events[-1]["quarantined"] is True
+
+
+@pytest.mark.parametrize(
+    ("name", "version", "expected"),
+    [
+        ("REI_Synthetic.Dependency", "2.0", "affected"),
+        ("rei-synthetic-dependency", "2.0.0", "affected"),
+        ("rei-synthetic-dependency", "2.0.post1", "no_match"),
+        ("rei-synthetic-dependency", ">=2.0", "unknown"),
+        ("", "2.0", "unknown"),
+        ("rei-synthetic-dependency", None, "unknown"),
+    ],
+)
+def test_st10d_advisory_scope_and_existing_holds(tmp_path, start, name, version, expected):
+    candidate, record, reports = fixture(tmp_path, "a", "2.0")
+    candidate.hold("prior hold", start)
+    now = start + timedelta(minutes=5)
+    assert candidate.check_advisory(name, version, now) == expected
+    assert candidate.since == start
+    if expected == "no_match":
+        assert not candidate.compromised
+        assert candidate.verify(record, now, reports=reports, **GATES)
+    else:
+        assert candidate.compromised
+        assert not candidate.verify(record, now, reports=reports, owner="owner", **GATES)
+        assert candidate.since == start
+        assert "rei-synthetic" not in str(candidate.events)
+
+
+@pytest.mark.parametrize("defect", ["missing", "replaced"])
+def test_st10d_excluding_a_build_requires_its_original_artifact(tmp_path, start, defect):
+    candidate, record, _ = fixture(tmp_path, "a", "1.0")
+    if defect == "missing":
+        candidate.binary.unlink()
+    else:
+        candidate.binary.write_bytes(b"fixture build b")
+    assert candidate.check_advisory("rei-synthetic-dependency", "2.0", start) == "unknown"
+    assert candidate.events[-1]["digest"] == record["digest"]
+    assert candidate.since == start and candidate.compromised

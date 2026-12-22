@@ -19,7 +19,11 @@ def sha(path):
 
 def inventory(path):
     """Fail on unrecognized origins or missing integrity pins in the resolved lock."""
-    data = tomllib.loads(Path(path).read_text())
+    yield from _inventory(Path(path).read_bytes())
+
+
+def _inventory(raw):
+    data = tomllib.loads(raw.decode("utf-8"))
     for package in data["package"]:
         if package["source"] == {"virtual": "."} and package["name"] == "rei-portfolio":
             continue
@@ -102,18 +106,48 @@ def verify(binary, lock, pin, record, reviewers, *, reports=None):
             and record["approved"] is True
             and _reports_match(pin, record, reports)
             and sha(binary) == pin["digest"]
-            and sha(lock) == pin["lock"]
-            and inventory_digest(lock) == pin["inventory"]
+            and _pinned_inventory(lock, pin)
         )
     except (OSError, KeyError, TypeError, ValueError, AttributeError):
         return False
 
 
 def inventory_digest(lock):
-    entries = sorted(inventory(lock))
+    return _digest(sorted(inventory(lock)))
+
+
+def _digest(entries):
     if not entries:
         raise ValueError("empty dependency inventory")
     return sha256("".join(f"{n}=={v}\n" for n, v in entries).encode()).hexdigest()
+
+
+def _pinned_inventory(lock, pin):
+    """Compare both pins against the same snapshot, including during an incident."""
+    raw = Path(lock).read_bytes()
+    if sha256(raw).hexdigest() != pin["lock"]:
+        raise ValueError("lock differs")
+    entries = sorted(_inventory(raw))
+    if _digest(entries) != pin["inventory"]:
+        raise ValueError("inventory differs")
+    return entries
+
+
+def _project_name(value):
+    if not re.fullmatch(r"[a-zA-Z0-9](?:[a-zA-Z0-9._-]*[a-zA-Z0-9])?", value):
+        raise ValueError("invalid package name")
+    return re.sub(r"[-_.]+", "-", value).lower()
+
+
+def _version(value):
+    """Only the pilot's numeric releases and .postN pins. Other forms need review."""
+    if not re.fullmatch(r"[0-9]+(?:\.[0-9]+)*(?:\.post[0-9]+)?", value):
+        raise ValueError("unresolved version")
+    release, _, post = value.partition(".post")
+    parts = [int(n) for n in release.split(".")]
+    while len(parts) > 1 and parts[-1] == 0:
+        parts.pop()
+    return parts, int(post) if post else None
 
 
 class Candidate:
@@ -131,6 +165,29 @@ class Candidate:
         self.since = None
         self.compromised = False
         self._latest = None
+        self._quarantined = False
+
+    def check_advisory(self, name, version, at):
+        """Check one exact Python version. No lookup result grants release rights."""
+        try:
+            project, release = _project_name(name), _version(version)
+            if sha(self.binary) != self.pin["digest"]:
+                raise ValueError("artifact differs")
+            entries = _pinned_inventory(self.lock, self.pin)
+            affected = any(
+                _project_name(package) == project and _version(pin) == release
+                for package, pin in entries
+            )
+            if not affected:
+                return "no_match"
+            result = "affected"
+        except (OSError, KeyError, TypeError, ValueError, AttributeError):
+            result = "unknown"
+
+        # This candidate pins pre-incident reports. A retest requires fresh evidence.
+        self.hold(f"dependency advisory: {result}", at, compromised=True)
+        self._quarantined = True
+        return result
 
     def _observe_time(self, now):
         """Retain the latest time and flag earlier events. A late hold still applies."""
@@ -147,6 +204,7 @@ class Candidate:
             {
                 "at": now,
                 "outcome": "hold",
+                "digest": self.pin.get("digest"),
                 "reason": reason,
                 "out_of_order": self._observe_time(now),
             }
@@ -168,6 +226,7 @@ class Candidate:
         out_of_order = self._observe_time(now)
         allowed = (
             not out_of_order
+            and not self._quarantined
             and current_grants is True
             and settings_verified is True
             and evidence_available is True
@@ -194,6 +253,7 @@ class Candidate:
             {
                 "at": now,
                 "outcome": "verified" if valid else "denied",
+                "quarantined": self._quarantined,
                 "missing_checks": [] if valid else _missing_checks(self.pin, record, reports),
                 "verification_unavailable": evidence_available is not True,
                 "elapsed_seconds": elapsed,
