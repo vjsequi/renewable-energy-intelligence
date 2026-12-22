@@ -359,6 +359,75 @@ The [comparison tests](../tests/build_review/test_actions_evidence.py) cover `pu
 
 A match returns `metadataMatched=true` and both file digests with `promotion=HOLD`. The command reads local records only. A reviewer must separately authenticate their origin, check freshness, verify the protected workflow bytes and builder, and match the actual test reports and artifact digest. Matching step names cannot identify which version of a script ran.
 
+### Protect the two build branches
+
+The [repository ruleset](source-review.json) covers only `main` and
+`codex/001-portfolio-lld`. It blocks force pushes and deletion, requires a pull
+request, dismisses stale approvals and requires resolved conversations. Each
+change needs one approval from someone other than the author or last pusher.
+There are no bypass actors. The reviewer must inspect the workflow, build
+scripts, infrastructure and locks as well as application code. GitHub counts
+approvals but cannot establish a reviewer's independence or competence.
+
+**Owner setup**
+
+1. Confirm a second eligible reviewer is available. If the owner is the only
+   eligible reviewer, stop before enabling the ruleset. Check existing rules
+   and the current value of `REI_CI_ENABLED`. Keep the variable absent or
+   `false` during setup. If a matching rule already exists, compare it and
+   avoid creating a duplicate.
+2. Save the reviewed JSON file. In repository **Settings → Rules → Rulesets**,
+   choose **New ruleset → Import a ruleset**, inspect both full refs, the
+   active status and empty bypass list, then save. As an alternative, the
+   owner can use the following command once from the reviewed checkout.
+
+~~~bash
+gh api --method POST repos/vjsequi/renewable-energy-intelligence/rulesets \
+  --input ci/source-review.json --jq '{id, name, enforcement}'
+~~~
+
+3. An independent platform reviewer should inspect the saved rule, including
+   its bypass list, and read the effective rules on **both** branches. Check
+   for `deletion`, `non_fast_forward` and `pull_request` with the reviewed
+   parameters. Confirm both branch flags are true. Stop on any discrepancy.
+
+~~~bash
+repo=vjsequi/renewable-energy-intelligence
+gh api "repos/$repo/rulesets" --jq '.[] | {id, name, enforcement}'
+for ref in main codex%2F001-portfolio-lld; do
+  gh api "repos/$repo/branches/$ref" --jq '{name, protected}'
+  gh api "repos/$repo/rules/branches/$ref" --jq '.[] | {type, parameters, ruleset_id}'
+done
+~~~
+
+**First build**
+
+The `source` job runs after a push or dispatch. Requiring it before merge
+would leave the pull request waiting for a check it cannot start. Keep it
+out of the required status checks. A pull request check would need its own
+reviewed trigger and isolated job.
+
+Before activation, independently review the [checkout and public log changes](https://github.com/vjsequi/renewable-energy-intelligence/blob/71f867a7021f3b3f83b30a543962a1cdfd890b57/.github/workflows/rei-ci.yml)
+and the resulting tree. The earlier workflow prints the private report to
+stdout. Keep it disabled. Integrate the reviewed fix only with separate
+human approval. Verify the [hosted execution prerequisites](#hosted-execution-and-independent-review)
+on the actual target. Confirm the standard Linux runner fits the owner's cost limit and that
+only authorized maintainers can change the variable and workflow. Treat any
+unverified condition as a hold.
+
+Only then set the **repository variable** `REI_CI_ENABLED` to `true` under
+**Settings → Secrets and variables → Actions → Variables**. Setting it does
+not trigger a run. With a README-only default branch, use the next separately
+authorized, independently reviewed change to the delivery branch. Manual
+dispatch requires the workflow on the default branch. Do not push an empty
+commit or merge to `main` to start a build.
+
+Compare the resulting [run and job records](#compare-one-actions-attempt-offline)
+with the reviewed revision. A skipped job or a green badge alone cannot
+establish that tests ran. To suspend future builds, set the variable to
+`false` and leave the ruleset active. Check for already queued or running jobs.
+Neither the ruleset nor a passing build authorizes a release.
+
 ## Least-privilege CI proposal
 
 The source workflow above is gated. Full build isolation, trusted provenance and release authority remain unverified.
