@@ -27,7 +27,9 @@ terraform -chdir=terraform validate
 terraform -chdir=terraform test
 ```
 
-All [eight runs](tests/foundation.tftest.hcl) use the mock provider and plan mode. Five check valid inputs and three expect invalid inputs to fail. Starting from empty mock state, the pilot proposes 31 additions. The scale test proposes 34. Neither proposes deletion. No plan is suitable for application. For the transport and replay checks use the [local Python setup](../README.md#run-the-solar-example).
+All [nine runs](tests/foundation.tftest.hcl) use the mock provider and plan mode. Six check valid inputs and three expect invalid inputs to fail. Starting from empty mock state, the pilot proposes 31 additions. The scale test proposes 34. Neither proposes deletion. No plan is suitable for application. For the transport and replay checks use the [local Python setup](../README.md#run-the-solar-example).
+
+The pilot storage test detects changes to the approved key choice, broker and replay periods and archive deletion settings. The test models the omitted object selector as `ANY`. An explicit selector takes precedence. The export test supplies synthetic topic and role identifiers and checks the configured routes, writers and role assignments. These local checks leave [six infrastructure findings](../ops/infrastructure-review/README.md#six-open-checkov-results) open. Effective IAM, logging, encryption, expiry and recovery require separate evidence.
 
 ## Before any live work
 

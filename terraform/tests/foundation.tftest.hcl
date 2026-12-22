@@ -102,6 +102,58 @@ run "pilot_without_scale_experiment" {
   }
 }
 
+# Detect changes to the reviewed pilot settings. A mock cannot prove effective
+# encryption, timely deletion or inherited permissions in a target project.
+run "pilot_storage_contract" {
+  command = plan
+  # The selector is computed if omitted. Model all objects here. An explicit
+  # filter in the configuration takes precedence over this synthetic value.
+  override_resource {
+    target          = google_storage_bucket.archive
+    override_during = plan
+    values          = { lifecycle_rule = { condition = { with_state = "ANY" } } }
+  }
+  variables {
+    project_id  = "rei-synthetic-pilot"
+    environment = "pilot"
+  }
+  assert {
+    condition = (
+      alltrue([for t in google_pubsub_topic.events : t.kms_key_name == null]) &&
+      alltrue([for d in google_bigquery_dataset.zone : length(d.default_encryption_configuration) == 0]) &&
+      length(google_bigquery_table.receipts.encryption_configuration) == 0 &&
+      length(google_storage_bucket.archive.encryption) == 0
+    )
+    error_message = "Review a change in key custody against CTRL-08 before adding a pilot key dependency."
+  }
+  assert {
+    condition = (
+      alltrue([for t in google_pubsub_topic.events : t.message_retention_duration == "172800s"]) &&
+      alltrue([for s in concat(
+        [google_pubsub_subscription.archive, google_pubsub_subscription.warehouse],
+        values(google_pubsub_subscription.consumer)
+      ) : s.retain_acked_messages && s.message_retention_duration == "172800s"]) &&
+      alltrue([for d in google_bigquery_dataset.zone : tonumber(d.max_time_travel_hours) == 48]) &&
+      google_bigquery_dataset.zone["replay"].default_table_expiration_ms == 48 * 3600000
+    )
+    error_message = "Keep the 48-hour broker retention, time travel and scratch table settings for the pilot."
+  }
+  assert {
+    condition = (
+      google_storage_bucket.archive.soft_delete_policy[0].retention_duration_seconds == 0 &&
+      alltrue([for v in google_storage_bucket.archive.versioning : !v.enabled]) &&
+      length(google_storage_bucket.archive.retention_policy) == 0 &&
+      one(one(google_storage_bucket.archive.lifecycle_rule).action).type == "Delete" &&
+      one(one(google_storage_bucket.archive.lifecycle_rule).condition).age == 7 &&
+      one(one(google_storage_bucket.archive.lifecycle_rule).condition).with_state == "ANY" &&
+      alltrue([for field, value in one(one(google_storage_bucket.archive.lifecycle_rule).condition) :
+        value == null if !contains(["age", "with_state"], field)
+      ])
+    )
+    error_message = "Keep seven-day deletion free of extra filters. Review any new retained copy or minimum retention."
+  }
+}
+
 run "reject_pilot_cache" {
   command = plan
   variables {
@@ -129,6 +181,28 @@ run "retention_and_schema" {
 
 run "restricted_destinations" {
   command = plan
+  # Supply only computed identifiers. The resources under test must select
+  # the correct topic, role, bucket and identity themselves.
+  override_resource {
+    target          = google_pubsub_topic.events["receipts"]
+    override_during = plan
+    values          = { id = "projects/rei-synthetic-test/topics/rei-test-receipts" }
+  }
+  override_resource {
+    target          = google_pubsub_topic.events["progress"]
+    override_during = plan
+    values          = { id = "projects/rei-synthetic-test/topics/rei-test-progress" }
+  }
+  override_resource {
+    target          = google_project_iam_custom_role.archive
+    override_during = plan
+    values          = { name = "projects/rei-synthetic-test/roles/rei_test_archive_writer" }
+  }
+  override_resource {
+    target          = google_project_iam_custom_role.warehouse
+    override_during = plan
+    values          = { name = "projects/rei-synthetic-test/roles/rei_test_receipt_writer" }
+  }
   override_resource {
     target          = google_service_account.workload["archive"]
     override_during = plan
@@ -186,6 +260,20 @@ run "restricted_destinations" {
   }
   assert {
     condition = (
+      google_pubsub_subscription.archive.topic == google_pubsub_topic.events["receipts"].id &&
+      google_pubsub_subscription.warehouse.topic == google_pubsub_topic.events["receipts"].id &&
+      google_pubsub_subscription.consumer["progress"].topic == google_pubsub_topic.events["progress"].id &&
+      google_pubsub_subscription.consumer["changes"].topic == google_pubsub_topic.events["receipts"].id &&
+      google_pubsub_subscription.archive.cloud_storage_config[0].bucket == google_storage_bucket.archive.name &&
+      google_pubsub_subscription.archive.cloud_storage_config[0].service_account_email == google_service_account.workload["archive"].email &&
+      google_pubsub_subscription.warehouse.bigquery_config[0].service_account_email == google_service_account.workload["warehouse"].email
+    )
+    error_message = "Route receipts and progress separately. Each export must use its own destination writer."
+  }
+  assert {
+    condition = (
+      google_storage_bucket_iam_member.export.role == google_project_iam_custom_role.archive.name &&
+      google_bigquery_table_iam_member.export.role == google_project_iam_custom_role.warehouse.name &&
       google_bigquery_table_iam_member.export.member == "serviceAccount:${google_service_account.workload["warehouse"].email}" &&
       google_bigquery_table_iam_member.export.table_id == google_bigquery_table.receipts.table_id &&
       google_bigquery_table_iam_member.export.dataset_id == google_bigquery_dataset.zone["raw"].dataset_id &&
