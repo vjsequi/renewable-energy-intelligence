@@ -84,3 +84,35 @@ def test_st10d_review_distinct_rollback_after_inventory_match(tmp_path, start):
     for candidate, _, _ in (first, second):
         assert candidate.compromised and candidate.since == event
         assert [row["outcome"] for row in candidate.events] == ["hold", "denied", "denied"]
+
+
+def test_st10d_review_cannot_clear_a_later_hold(tmp_path, start):
+    candidate, record, reports = fixture(tmp_path, "a", "1.0")
+    gates = GATES | {"owner": "owner", "reports": reports}
+    candidate.hold("writer unavailable", start)
+    incident = start + timedelta(minutes=61)
+    candidate.hold("advisory", incident, compromised=True)
+    # A late notification can move the start earlier, never the latest decision back.
+    candidate.hold("delayed notice", start + timedelta(minutes=5))
+    assert candidate.events[-1]["out_of_order"]
+    for minute in (55, 59):
+        assert not candidate.verify(record, start + timedelta(minutes=minute), **gates)
+        assert candidate.compromised and candidate.since == start
+        assert candidate.events[-1]["out_of_order"]
+        assert not candidate.events[-1]["within_hour"]
+    assert candidate.verify(record, incident, **gates)
+    assert candidate.events[-1]["elapsed_seconds"] == 61 * 60
+    assert not candidate.events[-1]["within_hour"]
+    assert [e["outcome"] for e in candidate.events] == ["hold"] * 3 + ["denied"] * 2 + ["verified"]
+
+
+def test_st10d_recovery_cannot_predate_missing_evidence(tmp_path, start):
+    candidate, record, reports = fixture(tmp_path, "a", "1.0")
+    candidate.hold("verification pending", start)
+    latest = start + timedelta(minutes=60)
+    assert not candidate.verify(record, latest, **GATES)
+    assert not candidate.verify(record, start, reports=reports, **GATES)
+    assert candidate.since == start and candidate.events[-1]["out_of_order"]
+    assert candidate.verify(record, latest, reports=reports, **GATES)
+    assert candidate.events[-1]["elapsed_seconds"] == 3600
+    assert candidate.events[-1]["within_hour"] and not candidate.events[-1]["out_of_order"]

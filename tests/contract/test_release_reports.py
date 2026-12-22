@@ -133,3 +133,34 @@ def test_st10c_missing_evidence_is_visible_without_report_contents(reviewed, sta
     assert event["missing_checks"] == ([] if missing in {"service", "failed"} else ["secrets"])
     assert event["verification_unavailable"] is (missing == "service")
     assert "synthetic" not in str(event)
+
+
+@pytest.mark.parametrize("identity", ["   ", True, "builder ", " peer", "owner\n", "a\x00b"])
+def test_st10d_compromise_requires_a_distinct_owner_identity(reviewed, start, identity):
+    artifact, lock, pin, record, reports = reviewed
+    candidate = Candidate(artifact, lock, pin, {"peer"}, identity)
+    candidate.hold("synthetic incident", start, compromised=True)
+    assert not candidate.verify(
+        record,
+        start,
+        current_grants=True,
+        settings_verified=True,
+        evidence_available=True,
+        reports=reports,
+        owner=identity,
+    )
+    assert candidate.compromised and candidate.since == start
+
+
+@pytest.mark.parametrize("role", ["builder", "reviewer", "roster"])
+def test_st10b_padded_identities_cannot_establish_separation(reviewed, role):
+    artifact, lock, pin, record, reports = reviewed
+    reviewers = {"peer"}
+    if role == "builder":
+        pin["builder"] = record["builder"] = "peer "
+    elif role == "reviewer":
+        record["reviewer"] = " builder"
+        reviewers = {" builder"}
+    else:
+        reviewers.add(" builder")
+    assert not verify(artifact, lock, pin, record, reviewers, reports=reports)

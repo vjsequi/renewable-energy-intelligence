@@ -69,10 +69,15 @@ def _reports_match(pin, record, reports):
     )
 
 
+def _valid_identity(value):
+    """Reject ambiguous inputs. Only the identity provider can resolve aliases."""
+    return isinstance(value, str) and bool(value) and value.isprintable() and value == value.strip()
+
+
 def _roster(reviewers):
     if not isinstance(reviewers, (set, frozenset, tuple, list)):
         return frozenset()
-    if not all(isinstance(r, str) and r.strip() for r in reviewers):
+    if not all(_valid_identity(r) for r in reviewers):
         return frozenset()
     return frozenset(reviewers)
 
@@ -84,9 +89,10 @@ def verify(binary, lock, pin, record, reviewers, *, reports=None):
             return False
         return bool(
             re.fullmatch(r"[a-f0-9]{40}", pin["source"])
-            and all(isinstance(pin[k], str) and pin[k].strip() for k in ("builder", "target"))
-            and isinstance(record["reviewer"], str)
-            and record["reviewer"].strip()
+            and isinstance(pin["target"], str)
+            and pin["target"].strip()
+            and _valid_identity(pin["builder"])
+            and _valid_identity(record["reviewer"])
             and all(
                 record[k] == pin[k]
                 for k in ("source", "lock", "digest", "inventory", "builder", "target")
@@ -124,12 +130,27 @@ class Candidate:
         self.events = []
         self.since = None
         self.compromised = False
+        self._latest = None
+
+    def _observe_time(self, now):
+        """Retain the latest time and flag earlier events. A late hold still applies."""
+        if self._latest is not None and now < self._latest:
+            return True
+        self._latest = now
+        return False
 
     def hold(self, reason, at, *, compromised=False):
         now = utc(at)
         self.since = min(self.since, now) if self.since else now
         self.compromised |= compromised
-        self.events.append({"at": now, "outcome": "hold", "reason": reason})
+        self.events.append(
+            {
+                "at": now,
+                "outcome": "hold",
+                "reason": reason,
+                "out_of_order": self._observe_time(now),
+            }
+        )
 
     def verify(
         self,
@@ -144,8 +165,9 @@ class Candidate:
     ):
         now = utc(at)
         elapsed = (now - self.since).total_seconds() if self.since else 0
+        out_of_order = self._observe_time(now)
         allowed = (
-            elapsed >= 0
+            not out_of_order
             and current_grants is True
             and settings_verified is True
             and evidence_available is True
@@ -154,7 +176,8 @@ class Candidate:
         if self.compromised:
             allowed = (
                 allowed
-                and bool(self.owner)
+                and _valid_identity(self.owner)
+                and _valid_identity(owner)
                 and owner == self.owner
                 and owner not in (self.pin.get("builder"), record.get("reviewer"))
             )
@@ -174,7 +197,8 @@ class Candidate:
                 "missing_checks": [] if valid else _missing_checks(self.pin, record, reports),
                 "verification_unavailable": evidence_available is not True,
                 "elapsed_seconds": elapsed,
-                "within_hour": 0 <= elapsed <= 3600,
+                "out_of_order": out_of_order,
+                "within_hour": not out_of_order and 0 <= elapsed <= 3600,
                 "digest": self.pin.get("digest"),
             }
         )
