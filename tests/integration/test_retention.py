@@ -82,7 +82,14 @@ def test_c26_alerts_do_not_cap_charges():
 
 def test_c79_st09d_restore_obeys_earliest_expiry(tmp_path, start, clock):
     def journal(name):
-        return Journal(tmp_path / name, clock, writer="writer", reader="reviewer", expiry="expiry")
+        return Journal(
+            tmp_path / name,
+            clock,
+            writer="writer",
+            reader="reviewer",
+            expiry="expiry",
+            release="fixture-build",
+        )
 
     live = journal("live")
     restored = journal("isolated")

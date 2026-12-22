@@ -101,7 +101,12 @@ def test_st09_retention_append_only_and_restore(tmp_path, clock, start):
     from services.evidence.journal import Journal
 
     book = Journal(
-        tmp_path / "events.sqlite", clock, writer="writer", reader="reviewer", expiry="expiry"
+        tmp_path / "events.sqlite",
+        clock,
+        writer="writer",
+        reader="reviewer",
+        expiry="expiry",
+        release="fixture-build",
     )
 
     def append(actor, kind="technical", **kw):

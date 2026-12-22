@@ -230,13 +230,17 @@ class Candidate:
         reports=None,
         owner=None,
     ):
-        now = utc(at)
-        elapsed = (now - self.since).total_seconds() if self.since else 0
-        if self._hold_time_unknown:
-            elapsed = None
-        out_of_order = self._observe_time(now)
+        try:
+            now = utc(at)
+        except (ValueError, TypeError, OverflowError):
+            now = None
+        elapsed = None
+        if now is not None and not self._hold_time_unknown:
+            elapsed = (now - self.since).total_seconds() if self.since else 0
+        out_of_order = self._observe_time(now) if now is not None else None
         allowed = (
-            not out_of_order
+            now is not None
+            and not out_of_order
             and not self._quarantined
             and current_grants is True
             and settings_verified is True
@@ -264,6 +268,7 @@ class Candidate:
             {
                 "at": now,
                 "outcome": "verified" if valid else "denied",
+                "time_unavailable": now is None,
                 "quarantined": self._quarantined,
                 "missing_checks": [] if valid else _missing_checks(self.pin, record, reports),
                 "verification_unavailable": evidence_available is not True,

@@ -23,9 +23,12 @@ def expiry(at, kind):
 
 
 class Journal:
-    def __init__(self, path, clock, *, writer, reader, expiry):
+    def __init__(self, path, clock, *, writer, reader, expiry, release):
         if not all((writer, reader, expiry)) or len({writer, reader, expiry}) != 3:
             raise PermissionError
+        if not isinstance(release, str) or not release.strip() or not release.isprintable():
+            raise ValueError("missing or invalid journal release")
+        self._release = release
         self.clock = clock
         self._roles = writer, reader, expiry
         self._db = sqlite3.connect(path)
@@ -106,6 +109,7 @@ class Journal:
                     "subject": version("actor", actor if type(actor) is str else None),
                     "scope": "journal",
                     "policy": version("journal-roles", self._roles),
+                    "release": self._release,
                     "decision": "denied",
                     "reason": "expiry_role_required",
                 }

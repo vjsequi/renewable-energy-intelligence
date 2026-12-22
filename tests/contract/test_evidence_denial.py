@@ -17,6 +17,7 @@ def journal(tmp_path, clock):
         writer="writer-private",
         reader="reviewer",
         expiry="expiry",
+        release="journal-build-1",
     )
     try:
         yield book
@@ -57,6 +58,7 @@ def test_st09b_denied_replacement_preserves_original_and_records_refusal(journal
     assert event["subject"] == version("actor", actor)
     assert event["reason"] and event["attempt"] and event["policy"]
     assert event["scope"] == "journal"
+    assert event["release"] == "journal-build-1"
     assert all(value not in denial[4] for value in (actor, original[0], "untrusted-replacement"))
     with pytest.raises(PermissionError):
         journal.review(actor)
@@ -78,3 +80,16 @@ def test_st09b_repeated_denials_precede_input_access_and_expire_separately(journ
     assert journal.expire("expiry") == 2
     journal.restore("expiry", rows)
     assert journal.review("reviewer") == [original]
+
+
+@pytest.mark.parametrize("release", [None, "", " ", "control\ncharacter"])
+def test_st09b_denial_needs_a_configured_release(tmp_path, clock, release):
+    with pytest.raises(ValueError, match="release"):
+        Journal(
+            tmp_path / "events.sqlite",
+            clock,
+            writer="writer",
+            reader="reviewer",
+            expiry="expiry",
+            release=release,
+        )

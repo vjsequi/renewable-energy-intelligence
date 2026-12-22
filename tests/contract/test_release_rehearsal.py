@@ -221,3 +221,17 @@ def test_st10d_untimed_hold_preserves_known_events_and_blocks_recovery(tmp_path,
     assert not candidate.verify(record, start, owner="owner", reports=reports, **GATES)
     assert candidate.events[-1]["elapsed_seconds"] is None
     assert not candidate.events[-1]["within_hour"]
+
+
+@pytest.mark.parametrize("at", [None, "2026-12-22T15:00:00", "0001-01-01T00:00:00+01:00"])
+def test_st10d_untimed_review_cannot_clear_hold_or_claim_recovery(tmp_path, start, at):
+    candidate, record, reports = fixture(tmp_path, "a", "1.0")
+    candidate.hold("under review", start, compromised=True)
+    assert not candidate.verify(record, at, owner="owner", reports=reports, **GATES)
+    denial = candidate.events[-1]
+    assert denial["outcome"] == "denied" and denial["at"] is None
+    assert denial["time_unavailable"] and denial["elapsed_seconds"] is None
+    assert not denial["within_hour"] and candidate.compromised and candidate.since == start
+    now = start + timedelta(minutes=61)
+    assert candidate.verify(record, now, owner="owner", reports=reports, **GATES)
+    assert not candidate.events[-1]["within_hour"]
