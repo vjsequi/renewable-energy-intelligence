@@ -1,0 +1,232 @@
+"""Reconcile local Stage 5 reruns with the unapproved 7b20d84 developer packet."""
+
+import hashlib
+import io
+import json
+import os
+import posixpath
+import re
+import stat
+import sys
+import tarfile
+from collections import Counter
+from pathlib import Path
+
+PACKET = Path(__file__).resolve().parents[1] / "evidence/7b20d84"
+# Internal comparison values only. Neither pin authenticates the developer.
+MANIFEST = "0e1dd65fed1aac3c3578e02d83dfc8dd1ffc183fef7cc7b72f56656916579aa0"
+CASES = "47b074536cd6b3d3e7e3282aea4cd0d828637673a27551d930eef9cdb3a3f704"
+PLAN = "specs/001-portfolio-operations/security/security-test-plan.md"
+
+
+def case_index(plan, index, paths):
+    """Match the planned tests once each, including retained gaps and file references."""
+    planned = set()
+    for line in plan.split("## Incident exercise and results")[0].splitlines():
+        if line.startswith("| ST-"):
+            case, sec, control, *_ = map(str.strip, line.strip("|").split("|"))
+            number = case[3:5]
+            if case in planned or (sec, control) != (f"SEC-{number}", f"CTRL-{number}"):
+                raise ValueError(f"{case} duplicate or mismatched control")
+            planned.add(case)
+    cases = {}
+    for line in index.splitlines():
+        if not line.startswith("| ST-"):
+            continue
+        case, evidence, gap = map(str.strip, line.strip("|").split("|"))
+        links = [posixpath.normpath(f"ops/{p}") for p in re.findall(r"\]\(([^)]+)\)", evidence)]
+        if case in cases or not gap or not links or not set(links) <= paths:
+            raise ValueError(f"{case} duplicate or missing evidence reference or gap")
+        cases[case] = {"paths": links, "outstanding": gap, "independent": "unrun"}
+    if len(planned) != 37 or planned != cases.keys():
+        raise ValueError("case list differs from the 37 planned cases")
+    return cases
+
+
+def compare(tool, expected, actual):
+    """Ignore report ordering but preserve duplicate findings."""
+
+    def rows(items):
+        return Counter(json.dumps(row, sort_keys=True) for row in items)
+
+    if not isinstance(actual, list) or rows(expected) != rows(actual):
+        raise ValueError(f"{tool} findings differ")
+
+
+def checked_bytes(path, expected):
+    data = path.read_bytes()
+    if hashlib.sha256(data).hexdigest() != expected:
+        raise ValueError(f"{path.name} digest differs")
+    return data
+
+
+def check_candidate(candidate, data):
+    """Compare the live tree to already digest-checked tar bytes without following links."""
+    flags = os.O_RDONLY | os.O_NOFOLLOW
+    with tarfile.open(fileobj=io.BytesIO(data), mode="r:") as archive:
+        remaining = {member.name: member for member in archive}
+
+        def visit(name, parent=None, prefix=""):
+            directory = os.open(name, flags | os.O_DIRECTORY, dir_fd=parent)
+            try:
+                for child in os.listdir(directory):
+                    path = prefix + child
+                    member = remaining.pop(path, None)
+                    if member is None:
+                        raise ValueError("unexpected candidate entry")
+                    if member.isdir():
+                        visit(child, directory, path + "/")
+                        continue
+                    info = os.stat(child, dir_fd=directory, follow_symlinks=False)
+                    if not member.isfile() or not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+                        raise ValueError("invalid candidate file")
+                    fd = os.open(child, flags | os.O_NONBLOCK, dir_fd=directory)
+                    with os.fdopen(fd, "rb") as actual, archive.extractfile(member) as expected:
+                        if actual.read(member.size + 1) != expected.read():
+                            raise ValueError("candidate file differs")
+            finally:
+                os.close(directory)
+
+        try:
+            visit(candidate)
+        except OSError:
+            raise ValueError("candidate directory or file unavailable") from None
+        if remaining:
+            raise ValueError("missing candidate entry")
+
+
+def ruff_rows(items, candidate):
+    return [
+        {
+            "file": Path(row["filename"]).relative_to(candidate).as_posix(),
+            "line": row["location"]["row"],
+            "code": row["code"],
+        }
+        for row in items
+    ]
+
+
+def compare_source(folder, source):
+    candidate = folder / "candidate"
+    ruff = ruff_rows(json.loads((folder / "ruff.json").read_bytes()), candidate)
+    compare("Ruff", source["ruff"]["findings"], ruff)
+    bandit = json.loads((folder / "bandit.json").read_bytes())
+    original = source["bandit"]
+    if bandit["errors"] or original["metrics"] != bandit["metrics"]["_totals"]:
+        raise ValueError("Bandit coverage differs")
+    compare("Bandit files", original["files"], sorted(set(bandit["metrics"]) - {"_totals"}))
+    compare(
+        "Bandit",
+        original["findings"],
+        [
+            {
+                "file": i["filename"],
+                "line": i["line_number"],
+                "code": i["test_id"],
+                "severity": i["issue_severity"],
+                "confidence": i["issue_confidence"],
+            }
+            for i in bandit["results"]
+        ],
+    )
+    js = json.loads((folder / "eslint.json").read_bytes())
+    expected = source["eslint"]["files"]
+    names = [Path(j["filePath"]).relative_to(candidate).as_posix() for j in js]
+    compare("ESLint files", expected.keys(), names)
+    warnings = []
+    for name, report in zip(names, js, strict=True):
+        prior = expected[name]
+        if (
+            report["errorCount"] != prior["errors"]
+            or report["warningCount"] != prior["warnings"]
+            or report["fatalErrorCount"]
+            or report["suppressedMessages"]
+        ):
+            raise ValueError("ESLint coverage differs")
+        compare(
+            "ESLint",
+            prior["findings"],
+            [
+                {"line": i["line"], "column": i["column"], "code": i["ruleId"]}
+                for i in report["messages"]
+            ],
+        )
+        warnings.extend((name, i["line"], i["column"], i["code"]) for i in prior["findings"])
+    bandit_keys = {(i["file"], i["line"], i["code"][1:]) for i in original["findings"]}
+    overlap = sum((i["file"], i["line"], i["code"][1:]) in bandit_keys for i in ruff)
+    return {
+        "ruff": len(ruff),
+        "bandit": len(original["findings"]),
+        "overlap": overlap,
+        "eslintWarnings": len(warnings),
+        "eslintDistinctPositionsAndRules": len(set(warnings)),
+    }
+
+
+def compare_terraform(actual, original):
+    if actual["summary"] != original["summary"] or actual["results"]["parsing_errors"]:
+        raise ValueError("Checkov coverage differs")
+    for outcome, checks in original["results"].items():
+        compare(
+            "Checkov",
+            checks,
+            [
+                {
+                    "check": i["check_id"],
+                    "resource": i["resource"],
+                    "path": "terraform" + i["file_path"],
+                    "lines": i["file_line_range"],
+                    "rule": i["check_name"],
+                }
+                for i in actual["results"][outcome]
+            ],
+        )
+    return Counter(i["check"] for i in original["results"]["failed_checks"])
+
+
+def reconcile(folder):
+    manifest = json.loads(checked_bytes(PACKET / "manifest.json", MANIFEST))
+    source = checked_bytes(folder / "source.tar", manifest["digest"])
+    check_candidate(folder / "candidate", source)
+    data = checked_bytes(folder / "cases.tar", CASES)
+    with tarfile.open(fileobj=io.BytesIO(data), mode="r:") as archive:
+        if archive.pax_headers.get("comment") != manifest["source"]:
+            raise ValueError("case inputs from another revision")
+        cases = case_index(
+            archive.extractfile(PLAN).read().decode(),
+            archive.extractfile("ops/validation.md").read().decode(),
+            {member.name for member in archive if member.isfile()},
+        )
+
+    reports = {}
+    for name, pin in manifest["files"].items():
+        data = checked_bytes(PACKET / name, pin)
+        if name.endswith(".json"):
+            reports[name] = json.loads(data)
+    secrets = reports["secrets.json"]
+    for report, scope in (("secrets.json", "archive"), ("history.json", "history")):
+        compare("Gitleaks", secrets[scope]["matches"], json.loads((folder / report).read_bytes()))
+    return {
+        "source": manifest["source"],
+        "promotion": "HOLD",
+        "indexImplementation": "9c0a58652103130f167acd0f24d66c28fa30cb01",
+        "packetCommit": "3c185a920873b1d203d08df3018f22a26e420e86",
+        "archiveSha256": manifest["digest"],
+        "gitleaks": {scope: len(secrets[scope]["matches"]) for scope in ("archive", "history")},
+        "sourceFindings": compare_source(folder, reports["source.json"]),
+        "checkovFailures": compare_terraform(
+            json.loads((folder / "terraform.json").read_bytes()), reports["terraform.json"]
+        ),
+        "advisoriesAsOf": reports["advisories.json"]["dateUTC"],
+        "cases": cases,
+    }
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        sys.exit("usage: python -I reconcile.py LOCAL_RERUN_DIRECTORY")
+    try:
+        result = reconcile(Path(sys.argv[1]).resolve())
+    except (ValueError, KeyError, TypeError, OSError, AttributeError, tarfile.TarError):
+        sys.exit("Developer comparison failed. Check archives and reports locally. HOLD.")
+    print(json.dumps(result, indent=2))
