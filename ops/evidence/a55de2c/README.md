@@ -113,3 +113,29 @@ The delivery lead compared three local archives with their retained checksum lis
 For reproduction, read the ELF `.go.buildinfo` section without executing the tool. Decode its two length-prefixed strings and remove the 16-byte framing at both ends of the second string. Hash the unmodified metadata from `path` through the final LF. In table order the SHA-256 values are `90b41b5402013e46f561131ca40b89f88548e78346e1a60f978cc3f66058d4c4`, `649f840585f5a094455247113965cf57a1cd50e1a672775bf3195e467a0feaa9` and `ff907fd97cd43cc14bb5fc09e08b5ade0d97e3080592c9998bf25366f2655d01`. Count only `dep` rows. All but the Gitleaks development entry carry an `h1` checksum. No replacements were declared.
 
 The first archive comparison assumed one framed block and stopped. Each archive member contains two identical copies. Only one follows the compiler string. Both matched the corresponding ELF section. The build lead should bind the 280 rows, main modules and Go versions to their respective binaries in a separate reproducible report. The security reviewer retains the provenance and advisory decisions.
+
+## Scanner and Terraform comparison
+
+**22 December 2026 · T045 · [81c9929](https://github.com/vjsequi/renewable-energy-intelligence/commit/81c992981b0945817ef6d5b58d44fd6557891836).** The build worker extracted the Go section from each retained archive member using the ELF section table. The [offline reader](../../../ci/README.md#check-the-dependencies-of-the-scanning-tools) located the inline Go header in each pinned file. Both methods agreed on all 280 dependency rows. Sort arrays of manifest input label, module name, verbatim version and `h1` checksum or null. Serialize the array of rows as compact JSON with one final LF. Its SHA-256 is `3da79e5e234a4d53c5db31735791401c559dd9016dc149ee56600b28e769cc1c`.
+
+The delivery lead compared these rows with the [345 embedded Terraform rows](../7b20d84/terraform-modules.tsv). Match the two binary labels to `terraform-1.17.3` and `terraform-provider-google-8.12.0` explicitly. The first join failed because the latter file name ends in `_v8.12.0_x5`. Preserve `UNKNOWN` and convert `NOT_EMBEDDED` to null.
+
+| Included rows | Rows | Module and version pairs | Pairs repeated across binaries | Rows missing checksums |
+| --- | ---: | ---: | ---: | ---: |
+| Three scanners, dependencies only | 280 | 245 | 33 | 1 |
+| Plus both Terraform inventories | 625 | 476 | 89 | 15 |
+| Plus two scanner main modules and three Go standard library versions | 630 | 480 | 90 | 20 |
+
+All 89 repeated pairs in the middle row have equal checksums. The last row adds a shared standard library version, `go1.26.10`, with no checksum in either TFLint or the provider. Across the five binaries 87 module names have multiple versions. An equal checksum identifies the same declared input across parents. It cannot establish whether an advisory applies. The release maintainer owns source evidence for the [modified and development builds](#go-dependencies-in-the-scanning-tools). Independent verification remains open.
+
+## Reconciliation of the thirteen redacted locations
+
+The delivery lead matched the [retained locations](secrets.json) in the frozen export and the 115-commit history including merge diffs. For each location the file matched byte for byte in the reported historical commit, the a55de2c tree and its tar. All 13 checks rejected a one-character substitution in the referenced field. No scanner rule changed.
+
+| Historical commit | Metadata and cross-check |
+| --- | --- |
+| [3c185a9](https://github.com/vjsequi/renewable-energy-intelligence/commit/3c185a920873b1d203d08df3018f22a26e420e86) | Ten [module checksums](../7b20d84/README.md#separate-check-of-the-evidence-files) matched the embedded module, version and binary above. [Manifest line 44](../7b20d84/manifest.json#L44) matched the digest of the complete [earlier report](../7b20d84/secrets.json). |
+| [3c185a9](https://github.com/vjsequi/renewable-energy-intelligence/commit/3c185a920873b1d203d08df3018f22a26e420e86) | [Line 35](../7b20d84/manifest.json#L35) matched the signing subkey in both retained `VALIDSIG` records. The first comparison used the primary fingerprint and failed. Both signatures identify the same subkey and its separate primary key in the [saved key record](../../toolchain-checks.md#terraform-and-google-provider). Publisher trust remains open. |
+| [55697b0](https://github.com/vjsequi/renewable-energy-intelligence/commit/55697b0b1027411d7c3dd1ceabce75f7353c7785) | [Manifest line 40](../ab4b5a2/manifest.json#L40) matched the SHA-256 of the [redacted report](../ab4b5a2/secrets.json) in that commit. |
+
+The later [evidence edit](#check-the-later-evidence-edit-separately) remains outside these 13. The security reviewer retains all dispositions. This review used the existing redacted scans and did not rescan unrelated history.

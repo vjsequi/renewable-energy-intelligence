@@ -1,5 +1,30 @@
 # Pilot validation record
 
+## Scanner and handoff regression
+
+**22 December 2026 · ST-10A/B/C · Developer checks.** At [81c9929](https://github.com/vjsequi/renewable-energy-intelligence/commit/81c992981b0945817ef6d5b58d44fd6557891836) the [scanner procedure](../ci/README.md#check-the-dependencies-of-the-scanning-tools) produced 36,124 bytes with SHA-256 `29e8efc119a641f2e806bd59878098a178af45d33f8d731d1547526a4643d9b0`. Regular non-executable copies from the saved archives gave identical output before and after the following trials. For each tool and the manifest, change one byte, remove the file and replace it with a symlink to the correct bytes, restoring after each trial. Swap each pair of tools. All 15 trials exited 1 with empty stdout and the same hold message.
+
+The [tests](../tests/build_review/test_scanner_inventory.py) first failed with no reader. A later test showed that a simulated omission after parsing still produced a report. The reader now checks the [extracted rows](evidence/a55de2c/README.md#scanner-and-terraform-comparison) as well as the files. Repeat the [focused selection](#component-origin-regression) at 81c9929. All 281 earlier cases and 39 new ones passed in 79.26 seconds. All 26 dashboard tests passed. Neither suite skipped a case. Bandit and Ruff S reported no findings in the new reader.
+
+In a separate clean checkout at [a55de2c](https://github.com/vjsequi/renewable-energy-intelligence/commit/a55de2cbc420debf0fc904c2bf3f1c7d90d3764e), the [packet and pinned build](evidence/a55de2c/README.md#compare-offline) matched. The portable profile agreed on the source tar, recipe, materials, test inputs and inventory identifier. Each ran 26 dashboard tests and four synthetic release checks. The [T039 selection](../specs/001-portfolio-operations/security/stage-5-handoff.md#repeat-either-selection) matched all 265 expected identifiers with no failures or skips in 96.24 seconds. The selections overlap. Neither branch correction below is in the held build.
+
+## Checkout status regression
+
+**22 December 2026 · ST-10B · [572d137](https://github.com/vjsequi/renewable-energy-intelligence/commit/572d1379101bd517d269cc98e6c666a1f406c680) on `codex/rei-stage5-checkout-status`.** The original shell tested whether the output of `git status` was empty. The [failure fixture](https://github.com/vjsequi/renewable-energy-intelligence/blob/572d1379101bd517d269cc98e6c666a1f406c680/tests/build_review/test_candidate.py#L119) returned exit 128 with no output and the builder still started. The [fix](https://github.com/vjsequi/renewable-energy-intelligence/blob/572d1379101bd517d269cc98e6c666a1f406c680/.github/workflows/rei-ci.yml#L36) captures the output in a separate assignment so the shell checks Git's exit status before testing for changes. Permissions and activation conditions are unchanged.
+
+The three fixtures and the workflow guard passed. Repeat the following selection at 572d137. All 74 cases passed. In a depth-one local fetch with file transport only, no token and a private home, route the status command alone to an absent Git directory. The job step stopped at 128 with no measurement. A dirty tree stopped at 1. Both clean runs reproduced the portable result with 26 dashboard tests and four synthetic release checks. The pinned profile agreed on the source tar digest `7854549894d96a1a71b8b78948333a51ed7b9e282d3423ae8e6fe27c89fae134`. This is a local workflow rehearsal on a separate branch. No hosted build or approval is claimed.
+
+~~~bash
+python -I -B -m pytest -q -p no:cacheprovider tests/build_review/test_candidate*.py \
+  tests/contract/{test_offline_build,test_provenance,test_release_reports,test_evidence_packet,test_source_inputs}.py
+~~~
+
+## Sender pipe ownership
+
+The platform worker used [d5f50a9](https://github.com/vjsequi/renewable-energy-intelligence/commit/d5f50a955f87d482bae3cb32cb2d337ec68c2930) with Linux and CPython 3.12.14. An immediate startup assertion failed. A diagnostic repeat caught an early command-line comparison. Wait for the expected isolated interpreter command and initial pipe read before inspecting the coordinator and six real children. Sixteen startup trials then passed. Across those seven processes each of the twelve data pipes had one reader and one writer in the expected pair.
+
+With fresh children per case, EOF before a header produced six status 1 exits. A blank header caused a connection error. An opening bracket without a newline left six simultaneous reads waiting until the shared 30-second deadline. It fired after 30.0048 seconds and all six children were killed. Cleanup took 0.0058 seconds. Every trial reaped all children, joined all workers and closed the twelve parent endpoints. The 48-second supervisor adopted no children. The [earlier trials](#sender-deadline-regression) cover other failure modes. These startup observations cannot establish ownership outside the inspected processes or service latency.
+
 ## Advisory inventory regression
 
 **22 December 2026 · ST-10A and ST-10C · [12aea35](https://github.com/vjsequi/renewable-energy-intelligence/commit/12aea356fa2dd7fc4b7476de7b6e7c1c087d89f7).** Run the [offline procedure](../ci/README.md#prepare-the-offline-advisory-inventory) for the same four installations as the [component origin regression](#component-origin-regression). Each produced 188,072 bytes with SHA-256 `02efdfba67cfcd5da4e22da09d8aa03cf2f568092fa7832025ce4c2e3f82b6e9`. The original a55de2c source export still matched byte for byte and the held packet passed its developer recheck. The reader and tests are outside that selection.

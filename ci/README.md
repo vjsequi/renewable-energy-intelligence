@@ -298,6 +298,22 @@ The reader pins the manifest and both supplier reports. The manifest pins the lo
 
 Read each row using ecosystem, name, version, parent and scope together. A null snapshot means there is no dated observation for that use. A zero count means that the historical source listed no advisories for that input on that date. Neither supplies current coverage. A null digest leaves the individual component hash open. For example, a lock can list several distributions for one version. The three scanner binaries have their own rows. Their internal modules are a [separate measurement](../ops/evidence/a55de2c/README.md#go-dependencies-in-the-scanning-tools).
 
+### Check the dependencies of the scanning tools
+
+Use the [reader at 81c9929](https://github.com/vjsequi/renewable-energy-intelligence/blob/81c992981b0945817ef6d5b58d44fd6557891836/ci/scanner_inventory.py) from the evidence checkout with an external Python 3.12 interpreter. Set `tflint`, `ruleset` and `gitleaks` to absolute paths to private regular files from the measured Linux archives. The files need no execute permission. Use an empty private `scratch` directory outside the checkout.
+
+~~~bash
+set -euo pipefail
+umask 077
+python -I -S -B ci/scanner_inventory.py "$tflint" "$ruleset" "$gitleaks" \
+  > "$scratch/scanners.json"
+sha256sum "$scratch/scanners.json"
+~~~
+
+Stop on any failure. The reader checks each binary against the [manifest](../ops/evidence/a55de2c/manifest.json) before reading Go metadata from those same bytes. It checks the unframed text against the [separate section measurements](../ops/evidence/a55de2c/README.md#go-dependencies-in-the-scanning-tools). The Go header identifies which copy contains the associated compiler version. No tool is launched and no build flags are exported.
+
+The final check compares the [dependency rows](../ops/evidence/a55de2c/README.md#scanner-and-terraform-comparison) with a separate developer extraction. This catches missing or misattributed rows even if the file hashes match. Preserve the development version, modified source flag and null fields for review. A successful comparison leaves promotion on hold.
+
 ## Build and test a candidate
 
 The [source workflow](../.github/workflows/rei-ci.yml) checks a single commit for the simulated pilot. A local run needs neither an Actions runner nor a cloud account. Use a disposable, independently reviewed checkout with no credentials, no network, Git, Python 3.12 and Node 24. Take the expected full commit ID from a separate review record. Run from the checkout root.

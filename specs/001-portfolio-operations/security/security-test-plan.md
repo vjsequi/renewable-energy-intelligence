@@ -249,3 +249,7 @@ Repeat the [31063bf comparison](../../../ops/validation.md#component-origin-regr
 ### ST-10A/C advisory coverage
 
 Repeat the [offline comparison](../../../ops/validation.md#advisory-inventory-regression). Require a matching ecosystem, name, version, parent and scope for every dated observation. Preserve unknown versions and separate declarations for excluded targets and build tools. Verify the independent inputs before checking current advisories. Reconcile scanner dependencies separately, including the modified ruleset and the Gitleaks development entry. Withhold the report on any pin mismatch. Keep the independent decision separate from the developer result.
+
+### ST-10 and sender follow-up on 22 December 2026
+
+Repeat the [81c9929 scanner checks](../../../ops/validation.md#scanner-and-handoff-regression) against a separately established binary inventory. Reject a missing extracted row even with unchanged binary hashes. Verify all 13 metadata locations against their originating commits and the held tar. At [572d137](../../../ops/validation.md#checkout-status-regression), require only a confirmed clean checkout to launch the builder. At [d5f50a9](../../../ops/validation.md#sender-pipe-ownership), inspect the actual children before confirming shutdown. Keep these branch results separate. The platform reviewer must verify the intended host and the security reviewer must assess residual exposure independently.
