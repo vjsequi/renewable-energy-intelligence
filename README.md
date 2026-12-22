@@ -4,7 +4,7 @@ Six fictional sites in mainland Spain support three decisions. Operators investi
 
 **[Stage 4 approved](specs/001-portfolio-operations/stage-4.md) · Stage 5 in progress** · [H3 approval](https://github.com/vjsequi/renewable-energy-intelligence/issues/5#issuecomment-7865844523)
 
-[Delivery dashboard](https://github.com/users/vjsequi/projects/3) · [Evidence and decisions](DELIVERY.md) · [Stage 5 validation record](ops/validation.md) · [Local capacity measurements](ops/capacity.md) · [Recovery exercise](ops/recovery.md) · [Security evidence and open checks](ops/evidence/7b20d84/README.md)
+[Delivery dashboard](https://github.com/users/vjsequi/projects/3) · [Evidence and decisions](DELIVERY.md) · [Stage 5 validation record](ops/validation.md) · [Local capacity measurements](ops/capacity.md) · [Recovery exercise](ops/recovery.md) · [Security evidence and open checks](ops/evidence/7b20d84/README.md) · [Third-party notices](THIRD_PARTY_NOTICES.txt)
 
 ## Estimate tomorrow’s generation
 
