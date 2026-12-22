@@ -166,6 +166,7 @@ class Candidate:
         self.compromised = False
         self._latest = None
         self._quarantined = False
+        self._hold_time_unknown = False
 
     def check_advisory(self, name, version, at):
         """Check one exact Python version. No lookup result grants release rights."""
@@ -185,8 +186,8 @@ class Candidate:
             result = "unknown"
 
         # This candidate pins pre-incident reports. A retest requires fresh evidence.
-        self.hold(f"dependency advisory: {result}", at, compromised=True)
         self._quarantined = True
+        self.hold(f"dependency advisory: {result}", at, compromised=True)
         return result
 
     def _observe_time(self, now):
@@ -197,16 +198,24 @@ class Candidate:
         return False
 
     def hold(self, reason, at, *, compromised=False):
-        now = utc(at)
-        self.since = min(self.since, now) if self.since else now
         self.compromised |= compromised
+        try:
+            now = utc(at)
+        except (ValueError, TypeError, OverflowError):
+            # A broken clock cannot cancel an incident or start a new recovery window.
+            self._quarantined = True
+            self._hold_time_unknown = True
+            now = None
+        else:
+            self.since = min(self.since, now) if self.since else now
         self.events.append(
             {
                 "at": now,
                 "outcome": "hold",
                 "digest": self.pin.get("digest"),
                 "reason": reason,
-                "out_of_order": self._observe_time(now),
+                "time_unavailable": now is None,
+                "out_of_order": self._observe_time(now) if now is not None else None,
             }
         )
 
@@ -223,6 +232,8 @@ class Candidate:
     ):
         now = utc(at)
         elapsed = (now - self.since).total_seconds() if self.since else 0
+        if self._hold_time_unknown:
+            elapsed = None
         out_of_order = self._observe_time(now)
         allowed = (
             not out_of_order
@@ -258,7 +269,7 @@ class Candidate:
                 "verification_unavailable": evidence_available is not True,
                 "elapsed_seconds": elapsed,
                 "out_of_order": out_of_order,
-                "within_hour": not out_of_order and 0 <= elapsed <= 3600,
+                "within_hour": elapsed is not None and not out_of_order and 0 <= elapsed <= 3600,
                 "digest": self.pin.get("digest"),
             }
         )

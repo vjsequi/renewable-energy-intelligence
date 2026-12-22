@@ -43,6 +43,9 @@ class Journal:
     def append(self, actor, data, *, kind="technical", provider_until=None):
         if actor != self._roles[0]:
             raise PermissionError
+        return self._append(data, kind=kind, provider_until=provider_until)
+
+    def _append(self, data, *, kind="technical", provider_until=None):
         if not data.get("action") or not set(data) <= FIELDS or "at" in data:
             raise ValueError("invalid evidence")
         at = self.now()
@@ -95,6 +98,18 @@ class Journal:
 
     def restore(self, actor, rows):
         if actor != self._roles[2]:
+            # Record the refusal before touching any caller-supplied backup rows.
+            self._append(
+                {
+                    "action": "restore",
+                    "attempt": uuid4().hex,
+                    "subject": version("actor", actor if type(actor) is str else None),
+                    "scope": "journal",
+                    "policy": version("journal-roles", self._roles),
+                    "decision": "denied",
+                    "reason": "expiry_role_required",
+                }
+            )
             raise PermissionError
         with self._db:
             for row in rows:

@@ -188,3 +188,36 @@ def test_st10d_excluding_a_build_requires_its_original_artifact(tmp_path, start,
     assert candidate.check_advisory("rei-synthetic-dependency", "2.0", start) == "unknown"
     assert candidate.events[-1]["digest"] == record["digest"]
     assert candidate.since == start and candidate.compromised
+
+
+@pytest.mark.parametrize("at", [None, "2026-12-22T15:00:00", "0001-01-01T00:00:00+01:00"])
+@pytest.mark.parametrize(("version", "expected"), [("1.0", "affected"), (None, "unknown")])
+def test_st10d_advisory_without_reliable_time_cannot_reuse_review(
+    tmp_path, start, at, version, expected
+):
+    candidate, record, reports = fixture(tmp_path, "a", "1.0")
+    assert candidate.verify(record, start, reports=reports, **GATES)
+    assert candidate.check_advisory("rei-synthetic-dependency", version, at) == expected
+    assert candidate.compromised and candidate.since is None
+    hold = candidate.events[-1]
+    assert hold["outcome"] == "hold" and hold["digest"] == record["digest"]
+    assert hold["at"] is None and hold["time_unavailable"]
+    assert hold["reason"] == f"dependency advisory: {expected}"
+    for minutes in (1, 61):
+        now = start + timedelta(minutes=minutes)
+        assert not candidate.verify(record, now, owner="owner", reports=reports, **GATES)
+        denial = candidate.events[-1]
+        assert denial["quarantined"] and not denial["within_hour"]
+        assert denial["elapsed_seconds"] is None
+
+
+def test_st10d_untimed_hold_preserves_known_events_and_blocks_recovery(tmp_path, start):
+    candidate, record, reports = fixture(tmp_path, "a", "1.0")
+    candidate.hold("prior hold", start)
+    first = candidate.events[0].copy()
+    candidate.hold("clock failure", "sensitive invalid input", compromised=True)
+    assert candidate.since == start and candidate.events[0] == first
+    assert "sensitive" not in str(candidate.events)
+    assert not candidate.verify(record, start, owner="owner", reports=reports, **GATES)
+    assert candidate.events[-1]["elapsed_seconds"] is None
+    assert not candidate.events[-1]["within_hour"]
