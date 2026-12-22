@@ -279,6 +279,25 @@ The reader checks all six pins, then reports the four Cargo graphs. For each pat
 
 The owner is the Python distribution. The root identifies the Cargo project inside its declaration. The document hash covers the supplier inventory only. All four suppliers declared all build targets, so a chain alone cannot establish Linux inclusion. For example, the Python distribution `cryptography` 51.0.1 has a Rust root named `cryptography-rust` 0.51.1. Use the right ecosystem and version for each advisory. Review the [frozen inputs and remaining gaps](../ops/evidence/a55de2c/README.md#component-origins-and-remaining-gaps) before relying on the result.
 
+### Prepare the offline advisory inventory
+
+For the [held build](../ops/evidence/a55de2c/README.md#advisory-inventory-by-parent), use the [reader at 12aea35](https://github.com/vjsequi/renewable-energy-intelligence/blob/12aea356fa2dd7fc4b7476de7b6e7c1c087d89f7/ci/advisory_inventory.py). Use the external interpreter, inactive installation and fresh private directory described [above](#check-supplier-inventories-in-the-linux-wheels). Run from the evidence checkout. Keep all three files private.
+
+~~~bash
+set -euo pipefail
+umask 077
+site="$env_dir/lib/python3.12/site-packages"
+python -I -S -B ci/supplier_inventory.py "$site" > "$scratch/suppliers.json"
+python -I -S -B ci/supplier_inventory.py --cargo-paths "$site" > "$scratch/cargo-paths.json"
+python -I -S -B ci/advisory_inventory.py "$scratch/suppliers.json" \
+  "$scratch/cargo-paths.json" > "$scratch/review.json"
+sha256sum "$scratch/review.json"
+~~~
+
+The reader pins the manifest and both supplier reports. The manifest pins the lock, historical advisory file and embedded Terraform component list. Stop on a failed command. A successful comparison still leaves promotion on hold.
+
+Read each row using ecosystem, name, version, parent and scope together. A null snapshot means there is no dated observation for that use. A zero count means that the historical source listed no advisories for that input on that date. Neither supplies current coverage. A null digest leaves the individual component hash open. For example, a lock can list several distributions for one version. The three scanner binaries have their own rows. Their internal modules are a [separate measurement](../ops/evidence/a55de2c/README.md#go-dependencies-in-the-scanning-tools).
+
 ## Build and test a candidate
 
 The [source workflow](../.github/workflows/rei-ci.yml) checks a single commit for the simulated pilot. A local run needs neither an Actions runner nor a cloud account. Use a disposable, independently reviewed checkout with no credentials, no network, Git, Python 3.12 and Node 24. Take the expected full commit ID from a separate review record. Run from the checkout root.

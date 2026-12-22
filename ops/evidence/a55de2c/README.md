@@ -86,3 +86,30 @@ The release maintainer owns the component inventory. The independent verifier mu
 **Go components.** The platform worker and delivery lead repeated the [archive and build metadata checks](../../toolchain-checks.md#terraform-and-google-provider) without running either binary. All 345 rows matched. The [Terraform main](../7b20d84/terraform-modules.tsv#L122) and [ten local replacements](../7b20d84/terraform-modules.tsv#L128-L137) report `(devel)`. The zero pseudo-version precedes each replacement and gives no release identity. The other missing digests belong to the Go standard libraries at lines 261 and 346 and the [modified provider main](../7b20d84/terraform-modules.tsv#L305). Both retained archive signatures verified against the saved key. Independent key trust, provider modifications and the 14 individual digests remain unresolved.
 
 The release maintainer owns source evidence and the independent verifier owns applicability and current advisory checks. Retain the [regression results](../../validation.md#component-origin-regression) and the T045 hold.
+
+## Advisory inventory by parent
+
+**22 December 2026 · T045 developer evidence · HOLD.** The [offline inventory](../../../ci/README.md#prepare-the-offline-advisory-inventory) for a55de2c contains 977 uses of 900 distinct ecosystem, name and version combinations, including unresolved versions. This counts declarations and build inputs. It cannot establish installation, code inclusion or a vulnerability count.
+
+| Source | Uses | Evidence available |
+| --- | ---: | --- |
+| PyPI | 136 | The [21 December snapshot](../7b20d84/advisories.json) lists zero advisories for the 119 locked requirements and the separate setuptools build helper. The 16 tools in the platformdirs declaration have no direct observation. |
+| Cargo | 484 | 447 required, 29 excluded, four project roots and four inventory generators. Retain all scopes for target review. The two Rust uses of idna 1.1.0 have no observation from the Python idna 3.22 check. |
+| Go | 345 | The [two Terraform binaries](../7b20d84/terraform-modules.tsv) retain 11 unknown versions, 14 missing digests and the modified provider version. |
+| Other | 12 | Four builder tools and five inputs in the [manifest](manifest.json), CPython in the platformdirs declaration and OpenSSL 3.5.8 for the builder interpreter and 4.1.1 for cryptography. |
+
+Of the 857 uses without a directly attributed observation, packaging 26.4, pluggy 1.7.0 and setuptools 84.2.1 in platformdirs match an observed name and version. They describe the supplier's tools. Copying the observation would hide which inputs were actually checked. No live lookup ran. The release maintainer needs to establish source identity and inclusion. The independent verifier needs current evidence for all applicable inputs, including the 120 with dated results. See the [retest](../../validation.md#advisory-inventory-regression).
+
+## Go dependencies in the scanning tools
+
+The delivery lead compared three local archives with their retained checksum lists, then compared the archived executables with the installed files and the five-input manifest. All three matched. These local checks leave publisher trust open. The following dependency rows fall outside the 977 uses above. They include 245 distinct module and version pairs. Of those, 168 are absent from the two Terraform inventories. Keep the parent even where versions coincide.
+
+| Tool | Go version | Dependency rows | Module identity |
+| --- | --- | ---: | --- |
+| TFLint 0.66.0 | go1.26.10 | 160 | Main module v0.66.0 reports an unmodified tree. |
+| Google ruleset 0.41.0 | go1.27.3 | 55 | Main module v0.41.0+dirty reports `vcs.modified=true` at `b24ee93b2561e481f97ff1d9764c33fff057510f`. Obtain the build changes before relying on the tag. |
+| Gitleaks 8.28.0 | go1.24.1 | 65 | Entry point `command-line-arguments` has no main module record. The dependency `github.com/zricethezav/gitleaks/v8` reports `(devel)` without a checksum. The archive label alone cannot resolve that version. |
+
+For reproduction, read the ELF `.go.buildinfo` section without executing the tool. Decode its two length-prefixed strings and remove the 16-byte framing at both ends of the second string. Hash the unmodified metadata from `path` through the final LF. In table order the SHA-256 values are `90b41b5402013e46f561131ca40b89f88548e78346e1a60f978cc3f66058d4c4`, `649f840585f5a094455247113965cf57a1cd50e1a672775bf3195e467a0feaa9` and `ff907fd97cd43cc14bb5fc09e08b5ade0d97e3080592c9998bf25366f2655d01`. Count only `dep` rows. All but the Gitleaks development entry carry an `h1` checksum. No replacements were declared.
+
+The first archive comparison assumed one framed block and stopped. Each archive member contains two identical copies. Only one follows the compiler string. Both matched the corresponding ELF section. The build lead should bind the 280 rows, main modules and Go versions to their respective binaries in a separate reproducible report. The security reviewer retains the provenance and advisory decisions.

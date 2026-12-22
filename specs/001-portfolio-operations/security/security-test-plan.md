@@ -245,3 +245,7 @@ Repeat the [source review regression](../../../ops/validation.md#source-review-r
 ### ST-10A/C component origins
 
 Repeat the [31063bf comparison](../../../ops/validation.md#component-origin-regression) on the six pinned documents. Require a path from the correct supplier root to every declared workspace dependency, preserving scope. Reject conflicting locations, missing nodes, an unsupported digest and any altered pin before output. Compare the two Linux wheel expansions and installed files separately. Keep parent hashes, path declarations and missing source evidence distinct. Independent verification remains open.
+
+### ST-10A/C advisory coverage
+
+Repeat the [offline comparison](../../../ops/validation.md#advisory-inventory-regression). Require a matching ecosystem, name, version, parent and scope for every dated observation. Preserve unknown versions and separate declarations for excluded targets and build tools. Verify the independent inputs before checking current advisories. Reconcile scanner dependencies separately, including the modified ruleset and the Gitleaks development entry. Withhold the report on any pin mismatch. Keep the independent decision separate from the developer result.

@@ -1,5 +1,15 @@
 # Pilot validation record
 
+## Advisory inventory regression
+
+**22 December 2026 · ST-10A and ST-10C · [12aea35](https://github.com/vjsequi/renewable-energy-intelligence/commit/12aea356fa2dd7fc4b7476de7b6e7c1c087d89f7).** Run the [offline procedure](../ci/README.md#prepare-the-offline-advisory-inventory) for the same four installations as the [component origin regression](#component-origin-regression). Each produced 188,072 bytes with SHA-256 `02efdfba67cfcd5da4e22da09d8aa03cf2f568092fa7832025ce4c2e3f82b6e9`. The original a55de2c source export still matched byte for byte and the held packet passed its developer recheck. The reader and tests are outside that selection.
+
+The build worker derived 969 distinct keys directly from the six supplier documents, lock, helper record, Terraform module inventory and interpreter observations. The delivery lead matched all 969, then accounted for Git, Node, uv and five manifest inputs. The local digests for all four builder tools including Python and all five inputs matched. The [977 uses](evidence/a55de2c/README.md#advisory-inventory-by-parent) exclude the [internal modules of three scanning tools](evidence/a55de2c/README.md#go-dependencies-in-the-scanning-tools).
+
+The [tests](../tests/build_review/test_advisory_inventory.py) first failed on the missing reader and later on missing input digests in the report. After both changes, repeat the focused command below under `Component origin regression` at 12aea35. All 270 earlier Python cases and 11 new cases passed in 99.89 seconds. All 26 dashboard tests passed. Neither suite skipped a case. Ruff S and Bandit reported no findings in the new reader.
+
+In a disposable copy, replace each of the manifest, lock, advisory snapshot, Terraform module table and two supplier reports in turn. Append a space, remove the file and substitute a symbolic link to the correct bytes, restoring the original between trials. Also swap the two command arguments. Each of the 19 trials returned exit 1, empty stdout and a generic hold. Controls before and after produced identical bytes. This exercise verifies input consistency. It grants no approval.
+
 ## Component origin regression
 
 **22 December 2026 · [31063bf](https://github.com/vjsequi/renewable-energy-intelligence/commit/31063bf48f69cd1d2a988fcc337673eeeef4fc7e) · ST-10A and ST-10C.** The [path reader](../ci/README.md#trace-cargo-components-without-individual-hashes) checked the two fixed-order installations, the offline regression environment and the working environment. The four reports were identical at 4,542 bytes with SHA-256 `f61ae41c8f390ed821bd42f3d277d23553751459f665ce7c70776e0198e3a2af`. Default output still matched the earlier 51,539 bytes. A second calculation checked each chain against the original 1,304 edges and found no shorter route. All 41 required entries and the one excluded entry matched the [supplier evidence](evidence/a55de2c/README.md#component-origins-and-remaining-gaps). Changing any individual pinned document, including either outside the Cargo report, caused a hold and empty stdout.
