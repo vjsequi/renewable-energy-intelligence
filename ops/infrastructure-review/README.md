@@ -158,7 +158,7 @@ The [retained Checkov report](../evidence/7b20d84/terraform.json) counts 25 reso
 
 Expanding only the literal `for_each` collections at lines 20, 72, 37 and 3 respectively accounts for the increase from 18 to 25. Count indirect and conditional declarations once. Checkov 3.4.15 counts distinct graph path and resource pairs. Its report omits the full list, so this arithmetic cannot confirm exact membership or the deployed instance count.
 
-The 14 result rows cover eight addresses from seven blocks. Eleven blocks have no direct result, including both service accounts, four IAM blocks, three subscriptions and two conditional Firestore blocks. An absent row establishes neither a skipped scan nor a successful check. Keep the [pilot assertions](../../tests/infrastructure_review/pilot_review.tftest.hcl) as separate evidence. The platform lead should test whether an unexpected sixth workload identity escapes the existing per-account assertions.
+The 14 result rows cover eight addresses from seven blocks. Eleven blocks have no direct result, including both service accounts, four IAM blocks, three subscriptions and two conditional Firestore blocks. An absent row establishes neither a skipped scan nor a successful check. Keep the [pilot assertions](../../tests/infrastructure_review/pilot_review.tftest.hcl) as separate evidence. The [pilot identity retest](#pilot-identity-retest) covers extra accounts and subscriber grants.
 
 ### Developer checks
 
@@ -249,25 +249,47 @@ The delivery lead also [replayed a lost original](../../tests/infrastructure_rev
 
 ### Repeat the supplement
 
-Use a private scratch directory in `scratch`, an isolated offline Python environment and the [offline mirror](#developer-checks) with a previously initialized, backend-disabled Terraform data directory in `TF_DATA_DIR`. Run from the evidence checkout with no cloud credentials. The extra plan is only present in the temporary copy. The original nine-run result and the frozen T039 selection remain unchanged.
+Use a private scratch directory in `scratch`, an isolated offline Python environment and the [offline mirror](#developer-checks) with a previously initialized, backend-disabled Terraform data directory in `TF_DATA_DIR`. Run from the evidence checkout with no cloud credentials. The extra plan and its comparator run only in the temporary copy. The original nine-run result and the frozen T039 selection remain unchanged.
 
 ~~~bash
 set -euo pipefail
 umask 077
 revision=a55de2cbc420debf0fc904c2bf3f1c7d90d3764e
+review=87c046860e9bacb8fec3fb98d0a16f3a14bc1b45
 trial=$(mktemp -d "${scratch:?}/pilot-review.XXXXXXXX")
 git archive "$revision" | tar -x -C "$trial"
-cp tests/infrastructure_review/pilot_review.tftest.hcl "$trial/terraform/tests/"
-cp tests/infrastructure_review/test_pilot_recovery.py "$trial/tests/infrastructure_review/"
+git show "$review:tests/infrastructure_review/pilot_review.tftest.hcl" > "$trial/terraform/tests/pilot_review.tftest.hcl"
+git show "$review:tests/infrastructure_review/test_pilot_recovery.py" > "$trial/tests/infrastructure_review/test_pilot_recovery.py"
+git show "$review:ops/infrastructure-review/check_pilot_plan.py" > "$trial/check_pilot_plan.py"
 cd "$trial"
 export CHECKPOINT_DISABLE=1 TF_INPUT=0
 terraform -chdir=terraform fmt -check -recursive
 terraform -chdir=terraform test -no-color
+terraform -chdir=terraform test -filter=tests/pilot_review.tftest.hcl -json -verbose |
+    python -I -S -B check_pilot_plan.py
 python -I -B -m pytest -q -p no:cacheprovider tests/infrastructure_review/test_pilot_recovery.py \
     tests/contract/test_replay.py tests/integration/test_recovery.py
 ~~~
 
 Terraform 1.17.3 formatting passed. The repeat produced ten passing Terraform runs and ten passing Python cases. The first scratch archive comparison included local owner and umask metadata. Checking the 51 files under `terraform`, `ops` and `config` by relative path, content and executable bit confirmed the same inputs. Check the original tar digest separately with the [frozen manifest](../evidence/a55de2c/README.md#compare-offline).
+
+### Pilot identity retest
+
+**22 December 2026 · ST-01B, ST-08B and ST-10A · Developer evidence.** With the Terraform inputs from a55de2c, the [earlier supplement](https://github.com/vjsequi/renewable-energy-intelligence/blob/95bd9897102135119ddf02e8a6bc698e674df455/tests/infrastructure_review/pilot_review.tftest.hcl) passed all ten mock plans on **each** of the nine changes below. The tests checked identities one at a time. An extra account could satisfy every naming rule.
+
+Repeat the [supplement](#repeat-the-supplement) in a fresh directory for each change. For the earlier run use the earlier test file and omit the separate inventory check. Both versions use the same nine foundation plans. Change only the named inputs in the scratch export. Keep verbose output private and use `pipefail` so a failed Terraform process cannot produce a passing comparison.
+
+| Change in the synthetic pilot | Planned resources | First rejection at [87c0468](https://github.com/vjsequi/renewable-energy-intelligence/commit/87c046860e9bacb8fec3fb98d0a16f3a14bc1b45) |
+| --- | ---: | --- |
+| Add `diagnostics` to the workload set in `main.tf` | 32 | Workload membership |
+| Add `S04 = "sender-s04"` to the pilot sender resource keys, or omit S03 | 32 or 30 | Sender membership |
+| Change the pilot sender project to `rei-synthetic-test`, reuse the intake account ID for W01, or swap S01 and S02 in `ops/identity.yaml` | 31 each | Sender project or site binding |
+| Add a pilot-only `diagnostics` consumer for receipts in `delivery.tf` with a unique subscription suffix in `ops/delivery.yaml`. Repeat with the new grant filtered out of `access.tf` | 33 or 32 | Subscriber scope |
+| Declare a separate `google_service_account.diagnostics` with account ID `rei-pilot-diagnostics` | 32 | Full plan inventory |
+
+The [pilot assertions](../../tests/infrastructure_review/pilot_review.tftest.hcl) now require six named senders, the five reviewed workloads and the two consumer subscriptions and grants. Each of the first eight trials failed only the pilot run. The separate account still passed all ten plans. The [inventory check](check_pilot_plan.py) rejected it because the new address falls outside the reviewed 31. Conversely, the three changes with 31 resources passed address comparison on the old plan streams. Keep both checks together.
+
+The clean retest passed formatting, validation, TFLint, ten mock plans, the inventory check and ten Python recovery cases. The mirror reported an unauthenticated installation. The tool, provider, ruleset and lock digests matched the [retained inputs](../evidence/a55de2c/manifest.json). The 31 expected creates describe a fresh synthetic plan. Checkov's [25-resource static count](#what-the-resource-count-covers) uses a different basis. No permissions changed. These tests cannot show inherited grants, enforce runtime isolation or close the six findings.
 
 ### Outstanding storage evidence
 

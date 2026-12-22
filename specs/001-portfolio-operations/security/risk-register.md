@@ -176,3 +176,7 @@ In the [selection trial](../../../ops/validation.md#build-report-regression), th
 ### RISK-10 · Scanner scope on 22 December 2026
 
 The [handoff comparison](../../../ops/validation.md#scanner-coverage-regression) rejected stale and incomplete reports. The [supplemental scans](../../../ops/security-review/README.md#checking-scanner-scope) reproduced the Ruff and archive secret findings. Neither result proves the original scanner execution. [Eleven Terraform blocks](../../../ops/infrastructure-review/README.md#what-the-resource-count-covers) have no direct Checkov result. The platform lead owns mock coverage for those controls. The independent security reviewer retains the finding decisions and the verifier needs protected inputs and scanner records. Open.
+
+### RISK-01, RISK-08 and RISK-10 · Pilot scope on 22 December 2026
+
+[87c0468](../../../ops/infrastructure-review/README.md#pilot-identity-retest) detected nine previously accepted changes to simulated identities and subscription access. The platform owner must check both the planned addresses and the individual bindings. Effective access still requires independent assessment. The [local launch comparison](../../../ops/validation.md#pilot-plan-and-launch-regression) also showed that identical build reports can accompany different launch procedures. The independent verifier needs separately protected evidence of the actual workflow and builder. These risks remain open for implementation review.

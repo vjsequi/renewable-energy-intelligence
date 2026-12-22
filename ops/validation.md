@@ -1,5 +1,23 @@
 # Pilot validation record
 
+## Pilot plan and launch regression
+
+**22 December 2026 · [87c0468](https://github.com/vjsequi/renewable-energy-intelligence/commit/87c046860e9bacb8fec3fb98d0a16f3a14bc1b45) · Developer evidence.** The [pilot retest](infrastructure-review/README.md#pilot-identity-retest) rejected all nine changes. The [21 inventory tests](../tests/infrastructure_review/test_pilot_plan.py) failed before the comparator existed and passed with it, including omitted, duplicated and replaced resources and incomplete or malformed evidence. Ruff S and Bandit found no issues in the new comparator. The affected selection passed 57 tests across infrastructure review, workload, evidence packet, replay and recovery. The unchanged cost model returned €5.664877 direct and €0.876036 cached for the pilot. Both totals remain incomplete because weather pricing is unknown.
+
+The [T039 selection](../specs/001-portfolio-operations/security/stage-5-handoff.md#repeat-either-selection) passed all 265 expected cases in 143.08 seconds on 87c0468. The [focused selection](#component-origin-regression) passed 438 Python cases in 114.91 seconds and 26 dashboard tests. The two Python selections share 207 identifiers, giving 496 distinct passes. The 21 new checks account for the entire increase over 7cf18ea. The full export SHA-256 `2b0deaf207282f1d4ee4947a4aae6670651b26071ab80d7ef605ce4cbdd5f9dc` matched the 464-file checkout before, between and after testing. The [frozen candidate](evidence/a55de2c/README.md) is unchanged.
+
+**Two workflow files.** Repeat the [local fetch rehearsal](#fetch-isolation-regression) twice using the shell steps from [7befb48](https://github.com/vjsequi/renewable-energy-intelligence/blob/7befb488ad3cc0b28161441520f27b6d5c593ccc/.github/workflows/rei-ci.yml) with 87c0468 as the event commit. Keep the workflow outside the source. Replace only the repository URL with a private local bare copy, allow only Git file transport, deny network sockets and use a synthetic token marker. After a depth-one fetch, check out the exact event commit for the [full comparison](security-review/README.md#verify-a-clean-reviewer-checkout), then run the build step and repeat the comparison. The launcher probe recorded only PATH, HOME, LC_ALL and TZ before setting TMPDIR to the private runner directory.
+
+Both trials rejected seven invalid or absent revisions before building. A failed status read exited 128 without starting the builder. All 464 files matched before and after each successful build. Neither sampled builder environments nor saved files contained the synthetic marker. Each portable run passed 26 dashboard and four release smoke checks. For the direct control, an initial wrapper replaced the tool path with the Terraform tools directory and the build stopped on hold. Restoring the same tool path reproduced the portable report byte for byte.
+
+| SHA-256 input or output | Digest |
+| --- | --- |
+| [Workflow stored with the source](https://github.com/vjsequi/renewable-energy-intelligence/blob/87c046860e9bacb8fec3fb98d0a16f3a14bc1b45/.github/workflows/rei-ci.yml) | `55c7816724ed3b2eeabf4f22c58e5c88835fadda32b2a2d487f857f6f1130d4d` |
+| Prepared workflow before the local URL substitution | `6567536aad93bfe760a1d4e558e63e7d0d425ec5940dfe4fb3c86f977358f5f8` |
+| Portable report in all three successful runs | `a329325e9be52ce62dbd45ac2899e69b263404db1f0e2dacdc7d54a8281d539c` |
+
+The [recipe check](../ci/candidate.py) reads the tracked files. Its report identifies the first workflow in both rehearsals and the direct control. It cannot identify the launcher independently. Keep the prepared workflow separate and obtain protected execution evidence before relying on provenance. All reports retain `HOLD`.
+
 ## Scanner coverage regression
 
 **22 December 2026 · [7cf18ea](https://github.com/vjsequi/renewable-energy-intelligence/commit/7cf18eaedab55b46829f5a3110e0eaaa057f20ce) · Developer retest.** The [pilot handoff](evidence/a55de2c/README.md#compare-offline) now compares file lists and nine tool exits with the retained results. The first 45 [new tests](../tests/security_review/test_scan_coverage.py) failed without the new mode. Five more caught an empty or unverified inventory and malformed skip, parse or pass counts that the first implementation accepted. All 50 passed after correction. Ruff S and Bandit reported no findings in the comparator.

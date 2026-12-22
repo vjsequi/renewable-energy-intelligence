@@ -265,3 +265,7 @@ Repeat the [report substitutions](../../../ops/validation.md#build-report-regres
 ### ST-10A, ST-10B and ST-10C · SEC-10 · CTRL-10 · 22 December 2026
 
 Before a new manifest is pinned, repeat the [172 substitutions](../../../ops/validation.md#scanner-coverage-regression) on private copies of the pilot. Require rejection of historical reports, omissions, duplicate paths and incorrect or missing tool exits. Restore the original and require a match with `HOLD`. Repeat the [per-file checks](../../../ops/security-review/README.md#checking-scanner-scope) with reviewed tools and record paths, sizes and discrepancies without secret values. The developer trials passed. Independent review of the execution records and findings remains pending.
+
+### ST-01B, ST-08B and ST-10A/B · 22 December 2026
+
+For SEC-01, SEC-08 and SEC-10, repeat the [nine pilot changes](../../../ops/infrastructure-review/README.md#pilot-identity-retest) and [launch comparison](../../../ops/validation.md#pilot-plan-and-launch-regression) against CTRL-01, CTRL-08 and CTRL-10. The platform lead must show that a separate account fails inventory review and a wrong-site binding fails even when the addresses match. Require a failed status read to stop before building. The developer retest passed. Independent reviewers still own effective rights, source protection and builder authentication.
