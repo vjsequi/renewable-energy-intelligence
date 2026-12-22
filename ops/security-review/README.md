@@ -1,5 +1,40 @@
 # Stage 5 security reconciliation
 
+## Frozen source retest
+
+**22 December 2026 · Developer review of [a55de2c](https://github.com/vjsequi/renewable-energy-intelligence/commit/a55de2cbc420debf0fc904c2bf3f1c7d90d3764e).** T039 now has a [developer handoff](../../specs/001-portfolio-operations/security/stage-5-handoff.md). T045 remains on hold. Use the [source report](../evidence/a55de2c/source.json) for this revision. The older results below describe different builds.
+
+### Why the playback page triggered a SQL warning
+
+Bandit B608 and Ruff S608 both flag the [HTML returned by the day view](https://github.com/vjsequi/renewable-energy-intelligence/blob/a55de2cbc420debf0fc904c2bf3f1c7d90d3764e/clients/dashboard/day.py#L126). Applying Bandit's case-insensitive SQL pattern to the joined literal parts of that formatted string matched 3,510 characters. It starts at `select` in the playback speed menu on line 146 and ends at `from ` in “Energy accumulates from midnight” on line 217. The function returns a page. It sends no query to a database. I recommend a false-positive disposition for the SQL finding, subject to independent confirmation. We kept the template and both warnings intact.
+
+The separate rendering question is whether a name or warning can change the document or reveal another site's data. The [feed](https://github.com/vjsequi/renewable-energy-intelligence/blob/a55de2cbc420debf0fc904c2bf3f1c7d90d3764e/simulator/portfolio_day.py#L266) checks grants under lock before export and on subsequent reads. The page requires the same site keys in every frame. Labels use HTML escaping. Embedded data escapes the less-than sign in JSON. The [warning panel](https://github.com/vjsequi/renewable-energy-intelligence/blob/a55de2cbc420debf0fc904c2bf3f1c7d90d3764e/clients/dashboard/day.js#L168) assigns text through `textContent`. This assumes the local site configuration, script and stylesheet sources have been reviewed.
+
+- Five [rendering and grant tests](../../tests/security_review/test_replay_rendering.py) covered portable and loopback pages. The operator saw S01 and S02 only. Accents, quotes, ampersands and angle brackets survived as text. Script and style hashes matched the emitted content. Portable pages disallowed connections. Loopback pages allowed only same-origin connections and embedded no readings.
+- Reducing any one of the overview, energy or solar investigation grants after buffering blocked both exports and further reads. Previously exported copies cannot be recalled.
+- In six separate disposable copies, the tests caught unescaped labels, unencoded less-than signs in JSON, a wrong script digest, swapped connection modes and two omitted grant checks. With the original code restored all five passed.
+- In offline Chromium 156.0.8078.79, focus showed the label, Escape dismissed it and Enter opened the site. The panel, timeline and warning history displayed literal text. A link to S03 revealed nothing and S02 still opened. No unexpected elements, page errors or network requests were observed at 1,280 pixels or at 390 pixels with forced colors.
+
+### Other source findings
+
+An offline rerun matched the recorded files, rules, locations and exit codes. Bandit 1.9.4 with `--ignore-nosec` found one medium and seven low findings across 65 Python files. Ruff 0.17.8 with `--select S --ignore-noqa` found five. The four CI files added three low Bandit findings and one Ruff finding. Each Python scan exited 1. ESLint 10.17.0 with eslint-plugin-security 4.2.1 exited 0 with 98 warnings at 86 distinct file, line, column and rule combinations. No warnings were suppressed.
+
+| Observation | Developer evidence and limits |
+| --- | --- |
+| 97 JavaScript property lookup warnings | `day.js` (26) and `layers.js` (8) read scoped frames and sites. `overview.js` (4) reads groups and markers. `outlook.js` (36) reads choices, site and hourly forecasts and scenarios. `solar.js` (7) reads series and state labels. `windows.js` (16) reads indexed reports, thresholds and statuses. `refresh.js` had none. Authorization must still precede delivery of the data. |
+| One JavaScript comparison warning | [day.js line 353](https://github.com/vjsequi/renewable-energy-intelligence/blob/a55de2cbc420debf0fc904c2bf3f1c7d90d3764e/clients/dashboard/day.js#L353) compares a public URL fragment with the navigation label `player`. There is no credential comparison. Site navigation operates on panels already rendered. |
+| B311 and S311 | The three uses in `simulator/gateways.py` and `simulator/outlook.py` vary simulated power and weather. [Seed checks](../../tests/security_review/test_simulation_seeds.py) replayed S01 and W01 on 18 June in reverse order with seed 42. Seed 43 changed values. The global random state stayed fixed. Using global weather randomness or ignoring the power seed each failed the corresponding check. Keep these generators outside authentication. |
+| B404, B603 and S603 | [Process checks](../../tests/security_review/test_sender_boundary.py) covered the fixed offline dbt entry point and six private sender pipes. The dbt child uses an explicit environment and a resolved database path. Each sender uses the current interpreter with `-I -S`, a fixed script and an empty environment. Site tokens travel through the matching pipe. The tests caught 11 separate changes to launch, routing, flushing, database handling and cleanup. These doubles cannot establish OS isolation. |
+| CI process warnings | `ci/candidate.py` imports subprocess for error handling. [Build checks](../../tests/build_review/test_candidate_process.py) exercised the launcher in `ci/replay.py` with child failure and timeout. Removing the 30-second deadline or disclosing simulated diagnostics failed the tests. A changed Node input stopped the pinned check before the dashboard ran. See the [real pinned comparison](../validation.md#source-review-regression). |
+
+### Sender response timing
+
+The five-second child shutdown wait starts only after the [reply read](https://github.com/vjsequi/renewable-energy-intelligence/blob/a55de2cbc420debf0fc904c2bf3f1c7d90d3764e/simulator/site_replay.py#L230) returns or raises. The sender's HTTPS timeout does not bound that read. On the frozen code we replaced child processes with six local pipes. Five returned a complete reply. The first stayed silent in one trial and returned a single digit without a newline in another. After six seconds both trials were still waiting with zero cleanup calls and no batch callback. Closing the writers caused the silent trial to fail immediately. The unfinished digit reached the callback before final reconciliation rejected the missing receipts. Neither trial returned a successful summary.
+
+The simulator maintainer should bound the entire exchange and reject incomplete replies before the callback. Preserve the lost-acknowledgement retry and ensure all six children exit. A changed implementation requires fresh evidence before selection. The security reviewer retains disposition of the scanner findings and the platform owner retains the timing review.
+
+## Historical review on 21 December 2026
+
 **T045 and T039 remain blocked.** On 21 December 2026 Codex repeated five developer scans on the isolated source export. The results match the [packet](../evidence/7b20d84/README.md), including the failures. The release maintainer still needs a protected source review, authenticated builder and target, independently verified reports and dispositions, and a separate release authority. No deployment exists. The project owner is vjsequi. Independent reviewer, renewed risk decisions and stage acceptance are pending.
 
 ## Evidence by revision

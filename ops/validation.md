@@ -1,5 +1,36 @@
 # Pilot validation record
 
+## Source review regression
+
+**22 December 2026 · Developer checks.** The [source review](security-review/README.md#frozen-source-retest) covers the [held candidate](evidence/a55de2c/README.md) and the separate CI scripts at the same revision. The application, test selector, build inputs and recorded packet stayed fixed.
+
+1. In a clean detached checkout of `a55de2cbc420debf0fc904c2bf3f1c7d90d3764e`, the [T039 procedure](../specs/001-portfolio-operations/security/stage-5-handoff.md) passed all 265 tests in 101.04 seconds. The class and test names exactly matched the prior selection and included all 169 release tests.
+2. The [pinned procedure](evidence/a55de2c/README.md#compare-offline) reproduced the archive with SHA-256 `7e077f1deae4b828b00b198d1a935275dcb08d8dfd413883a2737c5a4755f96c`. In a disposable tool directory an inert substitute for Node made the real pinned command exit 1 with only `HOLD. Candidate check failed.` and empty standard output. The original and restored tool runs produced identical measurement files with SHA-256 `9f8b0ed5fbaf1f0f35d68995780dbc734fa55a293924a947090b308b2f956bb7`. This exercises local pin checks. The builder identity remains unverified.
+3. A separate detached checkout of the candidate with only the four additional test files below passed all 13 supplemental checks. To repeat, run this block from the evidence revision. Set `trial` to a fresh detached worktree of the exact candidate and use the offline Python environment. Keep the modified test checkout separate from pinned measurements.
+
+~~~bash
+set -euo pipefail
+umask 077
+extra=(tests/build_review/test_candidate_process.py
+       tests/security_review/test_{replay_rendering,sender_boundary,simulation_seeds}.py)
+git archive --format=tar HEAD -- "${extra[@]}" | tar -x -C "${trial:?}"
+cd "$trial"
+test "$(git rev-parse HEAD)" = a55de2cbc420debf0fc904c2bf3f1c7d90d3764e
+python -I -B -m pytest -q -rs -p no:cacheprovider "${extra[@]}"
+git diff --exit-code
+~~~
+
+The working branch passed 331 distinct focused Python tests and 26 dashboard tests with no skips. The Python selection shares 218 test names with the frozen handoff. Keep the two totals separate. [Browser qualification](../tests/browser/qualify.py) also passed at both widths in the source review. To repeat the focused selection with the [local test environment](#integrated-source-regression), use Bash from the repository root.
+
+~~~bash
+set -euo pipefail
+python -I -B -m pytest -q -rs -p no:cacheprovider \
+  tests/security_review tests/build_review tests/infrastructure_review tests/detector_review tests/forecast_review \
+  tests/contract/{test_evidence_packet,test_offline_build,test_provenance,test_controls,test_site_replay,test_source_inputs,test_outlook,test_release_reports,test_release_rehearsal,test_evidence_denial}.py \
+  tests/unit/test_site_map.py tests/integration/{test_recovery,test_portfolio_replay,test_outlook,test_refresh,test_investigations,test_windows}.py
+node --test tests/dashboard/*.mjs
+~~~
+
 ## Journal and advisory retest
 
 **22 December 2026 · [a55de2c](https://github.com/vjsequi/renewable-energy-intelligence/commit/a55de2cbc420debf0fc904c2bf3f1c7d90d3764e) · Stage 5 developer evidence · HOLD.** The [T045 packet](evidence/a55de2c/README.md) records the selected source and scanner outcomes. The [T039 handoff](../specs/001-portfolio-operations/security/stage-5-handoff.md) links the [separate reviews](#separate-review-records). The commit containing this note is outside the selected build.

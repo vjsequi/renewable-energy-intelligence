@@ -24,6 +24,8 @@ The [T045 developer packet](evidence/a55de2c/README.md) links [a55de2c](https://
 
 The [dependency comparison](evidence/a55de2c/README.md#dependency-coverage-at-the-frozen-revision) distinguishes the Python snapshot from native libraries and build inputs. Check both local OpenSSL versions independently. Keep the [two storage findings](infrastructure-review/README.md#outstanding-storage-evidence) open pending effective controls and recovery evidence. The pilot mock supplement is outside the frozen source.
 
+The [developer source review](security-review/README.md#frozen-source-retest) explains the playback menu warning, links the pinned retest and records an unresolved sender wait. Keep the original scanner results available to the independent verifier.
+
 ## Earlier candidate reviews
 
 The [advisory retest](validation.md#advisory-quarantine-regression) covers [b5791fe](https://github.com/vjsequi/renewable-energy-intelligence/commit/b5791fe5b1489d655c844719aeae4627bf9576c6). The [prior developer retest](validation.md#recovery-order-and-identity-regression) covers [f9e5ee7](https://github.com/vjsequi/renewable-energy-intelligence/commit/f9e5ee780e412fc09ae4734dae166d7d1f608360). The merged packet below remains tied to its own revision. A deployable build still needs separate qualification.
