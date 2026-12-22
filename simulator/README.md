@@ -80,6 +80,12 @@ The [example](../tests/fixtures/synthetic_hours.csv) contains **invented weather
 
 The receiver accepts 144 unique site reports in both exercises. In the second, the first publication succeeds but the receiver replies with a temporary error. The sender retries with the original ID and exact bytes. There are 145 receipts and 144 generation values. Both runs yield approximately 87.870 MWh. Energy uses the five-minute average MW divided by twelve for each surviving interval.
 
+### When a sender stops responding
+
+Each five-minute interval requires one report from each site. All six senders share a 30-second deadline for writing, flushing and reading their pipes. Running the exchanges concurrently keeps a stalled site from delaying dispatch to the others. The budget allows for three attempts, two retry delays of up to five seconds each and local scheduling. The deadline covers the exchange, including the first handshake. Process startup, cleanup, intentional playback delays and dashboard processing are separate.
+
+Each sender must return its attempt count (1, 2 or 3) followed by a newline. A missing, duplicate or incomplete frame cannot advance the dashboard. On timeout the coordinator stops all six senders before waiting for the worker threads, so closing the other ends of the pipes releases blocked reads and writes. The fixed senders must retain sole ownership of those ends. A receiver may already have accepted some reports. Discard the incomplete exercise and use a fresh private directory for a new run.
+
 ## Supply a local weather archive
 
 A permitted historical extract can drive the same exercise. Normalize it to a UTF-8 CSV using this exact header and **hour start in UTC**. The following example rows are fictional.

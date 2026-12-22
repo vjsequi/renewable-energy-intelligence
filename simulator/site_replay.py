@@ -7,7 +7,8 @@ import math
 import subprocess
 import sys
 import time
-from contextlib import ExitStack, contextmanager
+from concurrent.futures import ThreadPoolExecutor, wait
+from contextlib import ExitStack, contextmanager, suppress
 from datetime import timedelta
 from decimal import Decimal
 from hashlib import sha256
@@ -26,6 +27,8 @@ from simulator.gateways import tick
 from simulator.site_receiver import receiver
 
 HOUR = timedelta(hours=1)
+# Three five-second attempts, two bounded retry delays and local scheduling margin.
+FRAME_TIMEOUT = 30.0
 EXAMPLE = ROOT / "tests/fixtures/synthetic_hours.csv"
 FIELDS = ["hour_start_utc", "site", "ghi_w_m2", "wind_100m_m_s"]
 
@@ -128,7 +131,7 @@ def frames(history, start, folder, *, seed, faults_at=None):
 
 
 @contextmanager
-def sender(lab, site):
+def sender():
     """Keep signing materials and the other senders' credentials out of the child."""
     process = subprocess.Popen(
         [sys.executable, "-I", "-S", str(Path(__file__).with_name("site_sender.py"))],
@@ -138,11 +141,11 @@ def sender(lab, site):
         env={},
     )
     try:
-        process.stdin.write(json.dumps([lab.port, lab.certificate, site]) + "\n")
         yield process
     finally:
         try:
-            process.stdin.close()
+            with suppress(BrokenPipeError):
+                process.stdin.close()
         finally:
             process.stdout.close()
             try:
@@ -150,6 +153,32 @@ def sender(lab, site):
             except subprocess.TimeoutExpired:
                 process.kill()
                 process.wait()
+
+
+def exchange(process, message):
+    process.stdin.write(message)
+    process.stdin.flush()
+    reply = process.stdout.readline(2)
+    if not reply:
+        raise ConnectionError("sender exited without acknowledgement")
+    if reply not in ("1\n", "2\n", "3\n"):
+        raise ConnectionError("invalid acknowledgement from sender")
+    return int(reply)
+
+
+def send_frame(pool, senders, messages, deadline):
+    """Bound all six writes, flushes and replies together, including the first handshake."""
+    try:
+        replies = [pool.submit(exchange, senders[s], message) for s, message in messages.items()]
+        _, pending = wait(replies, timeout=max(0, deadline - time.monotonic()))
+        if pending or time.monotonic() > deadline:
+            raise TimeoutError("sender frame deadline exceeded")
+    except BaseException:
+        # Killing the pipe peers releases blocked I/O before executor shutdown joins workers.
+        for process in senders.values():
+            process.kill()
+        raise
+    return sum(reply.result() for reply in replies)
 
 
 def summarize(lab, expected, attempts):
@@ -213,24 +242,23 @@ def run(
 
     with receiver(clock, lose_first_ack=lose_first_ack) as lab, ExitStack() as stack:
         stream = stack.enter_context((folder / "receipts.jsonl").open("xb"))
-        senders = {site: stack.enter_context(sender(lab, site)) for site in SITES}
+        senders = {site: stack.enter_context(sender()) for site in SITES}
+        pool = stack.enter_context(ThreadPoolExecutor(max_workers=len(senders)))
         began = time.monotonic()
         for index, (end, batch) in enumerate(schedule):
             if speed:
                 sleep(max(0, began + index * STEP.total_seconds() / speed - time.monotonic()))
             sent_at = time.monotonic()
             previous = len(lab.broker.changes)
-            for report in batch:
-                site = report["payload"]["site"]
+            by_site = {report["payload"]["site"]: report for report in batch}
+            if len(batch) != len(senders) or by_site.keys() != senders.keys():
+                raise ValueError("incomplete or duplicate sender frame")
+            messages = {}
+            for site, report in by_site.items():
                 expected.add((site, end))
-                pipe = senders[site].stdin
-                pipe.write(json.dumps([lab.token(site), report]) + "\n")
-                pipe.flush()
-            for process in senders.values():
-                response = process.stdout.readline()
-                if not response:
-                    raise ConnectionError("sender exited without acknowledgement")
-                attempts += int(response)
+                header = json.dumps([lab.port, lab.certificate, site]) + "\n" if index == 0 else ""
+                messages[site] = header + json.dumps([lab.token(site), report]) + "\n"
+            attempts += send_frame(pool, senders, messages, sent_at + FRAME_TIMEOUT)
             received = lab.broker.changes[previous:]
             for message in received:
                 stream.write(message + b"\n")
