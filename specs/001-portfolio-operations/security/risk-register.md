@@ -188,3 +188,7 @@ The [workflow branch retest](../../../ops/validation.md#workflow-identity-regres
 ### RISK-10 · Actions records on 22 December 2026
 
 At [8a02aa3](../../../ops/validation.md#actions-attempt-regression), the checker rejected two skipped jobs and inconsistent attempts. The synthetic success controls show why a match alone cannot authenticate the records. The release maintainer must obtain authentic, current responses from the reviewed run and compare actual workflow bytes and reports. The independent verifier retains the builder and artifact decision. The security reviewer retains the existing CI process findings. Open.
+
+### RISK-10 · Public Actions logs on 22 December 2026
+
+The original job would expose the build report in public logs. The [71f867a local trials](../../../ops/validation.md#public-workflow-rehearsal) suppressed builder output and diagnostics. Keep the delivery workflow disabled until the reviewed fix is integrated. The platform owner must verify the actual runner, effective rules and logs. Independent confirmation is pending.

@@ -1,5 +1,22 @@
 # Pilot validation record
 
+## Public workflow rehearsal
+
+**22 December 2026 · T045 and T039 · Developer tests only.** GitHub reported no rulesets and no effective rules on either build branch. The workflow at [d2a1b31](https://github.com/vjsequi/renewable-energy-intelligence/tree/d2a1b313c5e68437375891eb5df10a46e102321c) would still print the private build record. Keep it disabled pending review of the separate [71f867a workflow](https://github.com/vjsequi/renewable-energy-intelligence/blob/71f867a7021f3b3f83b30a543962a1cdfd890b57/.github/workflows/rei-ci.yml). No hosted success or policy change is claimed.
+
+- The [ruleset test](https://github.com/vjsequi/renewable-energy-intelligence/blob/d2a1b313c5e68437375891eb5df10a46e102321c/tests/build_review/test_source_review.py) failed before the file existed. The [JSON](https://github.com/vjsequi/renewable-energy-intelligence/blob/d2a1b313c5e68437375891eb5df10a46e102321c/ci/source-review.json) matched GitHub's repository ruleset creation schema (OpenAPI blob `b6236f4abf9c9a858789b355753aa42cb022bae9`). The test rejected 12 temporary changes to scope, enforcement, bypass, deletion, force pushes or review. This checks the proposed file only.
+- On 953acea five new or extended tests exposed public output, diagnostics, partial results or empty success. The builder rejected the modified workflow in a checkout still pinned to 953acea. In fresh file-only trials of 71f867a, both simulated ref names produced the same digest as the locally repeated portable build. The marker stayed out of the build. No HTTPS credential or GitHub runner was tested.
+- With IP sockets denied, run `python -B -m pytest -p no:cacheprovider -o tmp_path_retention_policy=failed -q tests/build_review` in the locked environment. The delivery branch passed 259 cases and the workflow branch passed 159. The suites overlap.
+- Repeat the [two local profiles](../ci/README.md#build-and-test-a-candidate) on each exact commit. Both passed 26 dashboard tests and four synthetic release checks. Compare each report to fresh Git exports of the listed source paths and test inputs, hashes of all three recipe files and material files, the expected counts and the hold flags. Match the shared tool hashes on this host. Only the pinned profile includes the SBOM and Python inventory. Across both revisions, four whole-report swaps and 30 changes to one or both profiles failed comparison. The changes substituted the other workflow digest, zeroed the test input digest, lowered either check count or asserted approval.
+
+| Input or output · SHA-256 | Delivery · d2a1b31 | Workflow · 71f867a |
+| --- | --- | --- |
+| Workflow | `55c7816724ed3b2eeabf4f22c58e5c88835fadda32b2a2d487f857f6f1130d4d` | `38cb8eebd53ad73e3863e6ef2c70c14a02a273517d9b2324728271a3951f5156` |
+| Portable report | `c6c9425c60466512f962aac4a17092234f6cf7d83d4bc592903db20fcfc9e088` | `26eae3e7af4e5fa434716326faa4fcdeddc6a3fe29d1dcb65cd7e1454e0f8c8f` |
+| Pinned report | `9aea9d3d95f19168a5c23153ca0be26bf9cda1f6779ee5992f696120d3252703` | `960a345e0e451bf4fb069410c4c88a6293942c50bbfcde290e3ce2be2cb23d48` |
+
+Keep private reports separate. A hosted toolchain can produce a different report digest. The platform reviewer must verify the actual controls and an independent verifier must authenticate source, builder and outputs. The a55de2c hold remains in force.
+
 ## Actions attempt regression
 
 **22 December 2026 · T045 and T039 · [8a02aa3](https://github.com/vjsequi/renewable-energy-intelligence/commit/8a02aa351c1726febf1823158b2ca88b01fd47e5) · Developer evidence.** GitHub reported both source jobs below as completed with a skipped conclusion and no steps. Apply the [offline comparison](https://github.com/vjsequi/renewable-energy-intelligence/blob/8a02aa351c1726febf1823158b2ca88b01fd47e5/ci/README.md#compare-one-actions-attempt-offline) to each original attempt and jobs response with the listed IDs, `push`, `codex/001-portfolio-lld` and the full linked commit. Both exited 1 with empty stdout and a hold message.

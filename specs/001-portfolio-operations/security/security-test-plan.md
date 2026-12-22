@@ -277,3 +277,7 @@ For SEC-10 and CTRL-10, repeat the [workflow branch tests](../../../ops/validati
 ### ST-10B/C · Actions records on 22 December 2026
 
 For SEC-10 and CTRL-10, repeat the [8a02aa3 comparisons](../../../ops/validation.md#actions-attempt-regression) with separately recorded source, event, run, attempt and job identifiers. Reject a skipped job even if the overall result says success. Reject absent, failed or substituted steps and cross-attempt records. Matching synthetic metadata must retain `HOLD`. All 94 developer tests passed. The platform reviewer must confirm the step sequence on a real successful attempt. Independent execution and provenance checks remain open.
+
+### ST-10B/C · Public Actions logs on 22 December 2026
+
+Repeat the [ruleset and output checks](../../../ops/validation.md#public-workflow-rehearsal) at d2a1b31 and 71f867a. Deny missing review controls, private output, a failed producer with partial bytes and empty success. On the independently reviewed integration revision, require the platform reviewer to confirm protected source and variable control before activation. A digest alone establishes neither execution nor approval.
