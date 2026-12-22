@@ -20,7 +20,7 @@ The [synthetic retest](validation.md#recovery-order-and-identity-regression) cov
 
 ## Current candidate review
 
-The [later developer retest](validation.md#recovery-order-and-identity-regression) covers [f9e5ee7](https://github.com/vjsequi/renewable-energy-intelligence/commit/f9e5ee780e412fc09ae4734dae166d7d1f608360). The merged packet below remains tied to its own revision. Neither measurement qualifies a deployable build.
+The [advisory retest](validation.md#advisory-quarantine-regression) covers [b5791fe](https://github.com/vjsequi/renewable-energy-intelligence/commit/b5791fe5b1489d655c844719aeae4627bf9576c6). The [prior developer retest](validation.md#recovery-order-and-identity-regression) covers [f9e5ee7](https://github.com/vjsequi/renewable-energy-intelligence/commit/f9e5ee780e412fc09ae4734dae166d7d1f608360). The merged packet below remains tied to its own revision. A deployable build still needs separate qualification.
 
 **22 December 2026 · T045 held.** The [merged source packet](evidence/ab4b5a2/README.md) binds [ab4b5a2](https://github.com/vjsequi/renewable-energy-intelligence/commit/ab4b5a2bcf64a5410db54641eb6cb2fea7193e61) to an exact 161-file export. Use its assembly and verification instructions. The historical pins in `ci/replay.py` and `ops/security-review/reconcile.py` apply to the older packet. The merged revision needs its own [independent verification record](#independent-verification-record-for-t045). No deployment artifact was published and no promotion was authorized.
 
@@ -79,6 +79,18 @@ Use a separate authenticated record for each candidate. Keep sensitive details a
 The historical measurement covers a **source tar for isolated-test**. It cannot cover a later branch, executable image or pilot environment. Keep the original result and reopen all affected checks whenever a reviewed input changes. Do not send secrets, authorize a deployment or grant privileges as part of this exercise.
 
 ### Advisory exercise and retest
+
+When an advisory arrives, call `candidate.check_advisory(name, version, at)` for each candidate and each affected Python version. Use independently resolved versions. The [offline exercise](validation.md#advisory-quarantine-regression) covers the pilot's numeric releases and `.postN` versions. It normalizes Python package names and treats trailing zero release components as equivalent. It does not fetch advisories or resolve version ranges.
+
+The check compares the artifact to the pinned digest and derives both the lock hash and inventory from one read of the lockfile. Retain the finding reference in the protected incident record. The local event contains the pinned digest and a fixed reason. Keep the full advisory and raw reports out of logs.
+
+| Result | Action |
+| --- | --- |
+| `affected` | Quarantine the pinned candidate. Verify a reviewed fix or recheck a separate known-good rollback. |
+| `unknown` | Retain the hold. Resolve missing or inconsistent inputs, invalid names or unsupported versions and obtain an independent retest. |
+| `no_match` | Continue checking other advisories. This result clears no holds and grants no approval. |
+
+An affected or uncertain result blocks reuse of this candidate's old reports, even after files are restored. A subsequent review needs fresh authenticated evidence. Keep the original finding and decision history. The standalone `verify` function has no incident history. The release authority must check persistent holds before any resumption, including after a restart. A generic timed hold alone does not perform the advisory check.
 
 The [earlier recovery drill](../tests/integration/test_recovery.py) reused the same synthetic candidate after review. The [additional drill](../tests/contract/test_release_rehearsal.py) identifies two distinct digests sharing one disputed dependency, preserves both holds and rechecks a third, unaffected digest. It refuses the wrong review, a missing owner and stale grants. Its 23-minute interval is synthetic. The fallback uses its earlier fixture review. A real incident still requires independent verification of the known-good digest, current permissions, source rights, holds, settings, recoverability and the owner’s decision after compromise. The offline comparator cannot establish the freshness or authenticity of an approval.
 
