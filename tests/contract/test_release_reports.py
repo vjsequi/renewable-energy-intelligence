@@ -105,3 +105,31 @@ def test_st10d_recovery_rechecks_reports_against_original_pin(reviewed, start, u
     assert candidate.verify(record, start, reports=reports, **gates)
     assert [e["outcome"] for e in candidate.events] == ["hold", "denied", "denied", "verified"]
     assert not any("reports" in e or "report_digests" in e for e in candidate.events)
+
+
+@pytest.mark.parametrize("missing", ["bytes", "status", "digest", "service", "failed"])
+def test_st10c_missing_evidence_is_visible_without_report_contents(reviewed, start, missing):
+    artifact, lock, pin, record, reports = reviewed
+    candidate = Candidate(artifact, lock, pin, {"peer"}, "owner")
+    candidate.hold("verification pending", start)
+    if missing == "bytes":
+        del reports["secrets"]
+    if missing == "status":
+        del record["checks"]["secrets"]
+    if missing == "digest":
+        del record["report_digests"]["secrets"]
+    if missing == "failed":
+        record["checks"]["secrets"] = "failed"
+    assert not candidate.verify(
+        record,
+        start,
+        current_grants=True,
+        settings_verified=True,
+        reports=reports,
+        evidence_available=missing != "service",
+    )
+    event = candidate.events[-1]
+    assert candidate.since == start and event["outcome"] == "denied"
+    assert event["missing_checks"] == ([] if missing in {"service", "failed"} else ["secrets"])
+    assert event["verification_unavailable"] is (missing == "service")
+    assert "synthetic" not in str(event)

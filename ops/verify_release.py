@@ -36,11 +36,31 @@ def inventory(path):
         yield package["name"], package["version"]
 
 
+def _missing_checks(pin, record, reports):
+    """Only record names from the fixed checklist, never submitted keys or values."""
+    if not isinstance(record, dict) or not isinstance(reports, dict):
+        return sorted(CHECKS)
+    required = (record.get("checks"), pin.get("report_digests"), record.get("report_digests"))
+    if not all(isinstance(values, Mapping) for values in required):
+        return sorted(CHECKS)
+    missing = []
+    for check in sorted(CHECKS):
+        raw = reports.get(check)
+        if (
+            not isinstance(raw, bytes)
+            or not raw.strip()
+            or any(
+                not isinstance(values.get(check), str) or not values[check].strip()
+                for values in required
+            )
+        ):
+            missing.append(check)
+    return missing
+
+
 def _reports_match(pin, record, reports):
     """Compare opaque report bytes. The independent verifier assesses their findings."""
-    if not isinstance(reports, dict) or reports.keys() != CHECKS:
-        return False
-    if any(not isinstance(raw, bytes) or not raw.strip() for raw in reports.values()):
+    if _missing_checks(pin, record, reports) or reports.keys() != CHECKS:
         return False
     measured = {check: sha256(raw).hexdigest() for check, raw in reports.items()}
     return (
@@ -151,6 +171,8 @@ class Candidate:
             {
                 "at": now,
                 "outcome": "verified" if valid else "denied",
+                "missing_checks": [] if valid else _missing_checks(self.pin, record, reports),
+                "verification_unavailable": evidence_available is not True,
                 "elapsed_seconds": elapsed,
                 "within_hour": 0 <= elapsed <= 3600,
                 "digest": self.pin.get("digest"),
