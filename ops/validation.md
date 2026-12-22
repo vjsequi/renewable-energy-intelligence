@@ -41,6 +41,14 @@ python -m pytest -q -rs tests/build_review tests/security_review \
   tests/detector_review
 ~~~
 
+## Separate directories trial
+
+**22 December 2026 · [3faa513](https://github.com/vjsequi/renewable-energy-intelligence/commit/3faa51361ca34e6b8909cbaceef96941948a030c) · T045 and T039 · HOLD.** The [dbt file ownership experiment](dbt-ownership.md) tested the same pins in a disposable installation. All 24 single-directory orders left at least two mismatches. Separate package directories reconciled 13,491 file claims per installation, but uv saw 115 packages and the single-root verifier rejected the pair. Python saw 118 installed distributions. Preserve the failed checks. This layout has no release approval.
+
+The delivery lead ran a clean detached checkout with the trial interpreter restored at the original absolute path, UTC, a private home, offline uv, dbt telemetry disabled and the pytest socket guard. Run `python -B -m pytest -q -rs --junitxml=results.xml` and `node --test tests/dashboard/*.mjs`. The Python run began at 08:16:07 UTC and passed **374 tests** in 225.39 seconds per pytest. The Node 24.22.3 run passed **26 tests**. No skips or failures. The checkout stayed clean.
+
+The Python counts were 132 integration, 105 contract, 42 unit, four load, 43 build, 21 security, 15 infrastructure, nine forecast and three detector tests. Matching JUnit module and parameterized test names against the merged regression confirmed all 362 earlier instances, including the 81 in the [security case index](../specs/001-portfolio-operations/security/stage-5-integrated.md). The 12 additional instances cover [ST-10A through ST-10C](https://github.com/vjsequi/renewable-energy-intelligence/blob/017fc93387de530d04e16a22f1b898ded3f22902/tests/build_review/test_installed.py#L175). Their fixtures test the comparator. The real installation failures are separate from the fixture outcomes. No measured archive, deployed behavior or independent assessment is superseded by the trial.
+
 ## Earlier developer runs
 
 **Historical baseline · 21 December 2026 · [implementation 9c0a58652103130f167acd0f24d66c28fa30cb01](https://github.com/vjsequi/renewable-energy-intelligence/commit/9c0a58652103130f167acd0f24d66c28fa30cb01)**

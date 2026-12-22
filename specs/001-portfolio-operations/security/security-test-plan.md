@@ -169,3 +169,7 @@ The [ab4b5a2 index](stage-5-integrated.md) maps 81 passing instances in 58 funct
 ### ST-10A through ST-10C installed package records
 
 **22 December 2026 · Developer retest at `017fc93`.** The [targeted run](../../../ops/validation.md#installed-package-records) includes a valid multi-owner file, matching changes in both trees, conflicting ownership, altered launchers, malformed or missing claims and redacted errors. The [strict check](../../../ci/README.md#check-the-installed-package-records) retained the failure on the two actual development installations. Require separate verification of the original package inputs, any remediation and the exact packaged runtime. The release maintainer owns follow-up. Independent outcomes remain pending.
+
+### ST-10A and ST-10C package discovery trial
+
+At `3faa513` the delivery lead checked [the two original and two experimental installations](../../../ops/dbt-ownership.md). The trial matched package file hashes while two inventory checks failed. Preserve the failures separately from the [functional results](../../../ops/validation.md#separate-directories-trial). Require a complete, independently verified inventory and review of import precedence before relying on any proposed layout. The release maintainer owns remediation. Independent assessment remains pending.
