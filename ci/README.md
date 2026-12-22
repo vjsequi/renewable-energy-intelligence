@@ -338,6 +338,27 @@ The workflow recognises pushes to `main` and `codex/001-portfolio-lld`. Manual d
 - Only the fetch step receives the built-in read token. It retrieves the event SHA from the fixed repository without running project code or saving the token. The next step checks out the commit and uses a minimal environment. No external actions, package installs, shared caches or publication steps are used. The hosted runner label and its preinstalled tools can change. Environment filtering cannot establish network isolation. Treat all output as preliminary developer evidence.
 - If protected branches are unavailable, leave the job disabled. An independent reviewer can retain the reviewed source ID, tree, workflow and lock hashes in a separately controlled record, then repeat the pinned build in isolation and compare all material and output digests. The reviewer must confirm whether this meets CTRL-10. Preserve unresolved findings and complete the [independent verification record](../ops/release.md#independent-verification-record-for-t045). Do not promote a candidate based on this check.
 
+### Compare one Actions attempt offline
+
+Use [check_actions.py](check_actions.py) to test whether the saved records for a reviewed REI source job agree. A run can finish with every step skipped. Check both records before counting any hosted test evidence.
+
+Obtain the expected commit, short branch, event, run ID, attempt and job ID from a separately controlled review record. Keep the two original GitHub REST responses in a private directory outside the checkout. For `vjsequi/renewable-energy-intelligence` use the attempt-specific responses under `/repos/vjsequi/renewable-energy-intelligence/actions/runs/{run_id}`.
+
+- Save `/attempts/{attempt}` as `run.json`.
+- Save `/attempts/{attempt}/jobs` as `jobs.json`. A latest-attempt listing can change on a rerun. Summaries can omit fields.
+
+From a reviewed checkout with no credentials or network access, run the following with the expected values set separately. Each file must be regular UTF-8 JSON of at most 1 MiB. Keep the directory and files protected against concurrent writes.
+
+~~~bash
+python -I -S -B ci/check_actions.py "$records/run.json" "$records/jobs.json" \
+  --commit "$commit" --branch "$branch" --event "$event" \
+  --run "$run_id" --attempt "$attempt" --job "$job_id"
+~~~
+
+The [comparison tests](../tests/build_review/test_actions_evidence.py) cover `push` and `workflow_dispatch` on the two allowed branches. The comparator requires the REI workflow and repository IDs, matching source and attempt, one `source` job on `ubuntu-24.04` and successful completion of setup, fetch, build and teardown in that order. Step numbers can have gaps. A mismatch, unfamiliar job layout or incomplete file blocks comparison. Keep the failure for review.
+
+A match returns `metadataMatched=true` and both file digests with `promotion=HOLD`. The command reads local records only. A reviewer must separately authenticate their origin, check freshness, verify the protected workflow bytes and builder, and match the actual test reports and artifact digest. Matching step names cannot identify which version of a script ran.
+
 ## Least-privilege CI proposal
 
 The source workflow above is gated. Full build isolation, trusted provenance and release authority remain unverified.
