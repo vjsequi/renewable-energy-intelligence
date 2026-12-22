@@ -129,6 +129,29 @@ Use separate functional copies after static comparison. Repeat the [offline pip 
 
 A complete package list alone cannot demonstrate a working installation. The release maintainer must retain the static path check and functional import test together. Require an independent rebuild with authenticated inputs, protected import paths and the exact packaged runtime before adoption. Rebuild from clean inputs after dependency changes. In-place upgrade and uninstall behavior has not been qualified. See the [regression record](validation.md#metadata-placement-regression).
 
+### Check the requested extras
+
+**22 December 2026 · Developer check at [4c0b14b](https://github.com/vjsequi/renewable-energy-intelligence/commit/4c0b14b26b36df2e43649928739eb6692ca88ad1).** Both inactive copies with relocated metadata satisfied all 11 direct requirements, 245 base package requirements and 12 more declarations selected by extras. A package list alone misses constraints. For example, `google-auth` requires `cryptography` both directly and through `pyopenssl`. The 268 declarations therefore give 267 distinct package pairs.
+
+| Requested extra | Additional declarations checked |
+| --- | --- |
+| `google-api-core[grpc]` | grpcio, grpcio-status |
+| `google-auth[pyopenssl]` | cryptography |
+| `google-auth[requests]` | requests |
+| `google-cloud-bigquery[pandas]` | db-dtypes, grpcio, pandas, pandas-gbq, pyarrow |
+| `googleapis-common-protos[grpc]` | grpcio |
+| `mashumaro[msgpack]` | msgpack |
+| `pyjwt[crypto]` | cryptography |
+
+To repeat this comparison on Linux x86-64, use an external CPython 3.12.14 with `packaging` 26.4 in isolated mode (`-I -B`). Keep the trial trees off the import path. Run the [four-tree check](../ci/README.md#verify-a-metadata-relocation-against-its-inputs) before and after.
+
+1. Read each copy separately with `importlib.metadata.distributions(path=[site])` using its top-level site directory. Canonicalize names with `packaging.utils.canonicalize_name`. Require one copy of each of the 118 Linux pins and check `Requires-Python`.
+2. Start with the project dependencies and the dev and analytics groups in `pyproject.toml`. For each requested package, evaluate `packaging.requirements.Requirement` markers with the empty extra, then once per distinct requested extra. Require every requested extra in `Provides-Extra`. Follow active requirements recursively, including further extras. Reject direct URLs and missing or incompatible versions. Check each declaration before combining results. Count a declaration once by owner and row index, even when its marker matches more than one extra.
+3. Separately traverse `uv.lock` from `rei-portfolio` with both groups. Follow `dependencies`, the root's `dev-dependencies` and each requested `optional-dependencies` list. Evaluate platform markers. Compare the reachable pins, the 13 requests for extras (requester, dependency, extra), the seven selected extras, the 12 additional declarations above and all 267 active package pairs. The SHA-256 for sorted unique pairs was `2cd769bb6f1aab7b2164f69d5d7b30afe44536408f47f322386654699bf5afae`. Encode each as canonical parent, tab, canonical dependency and LF in UTF-8. Include the project root.
+4. Include inactive marker branches for the full lock comparison. Resolve CycloneDX references to names. All 271 pairs matched the [inventory](evidence/7b20d84/python.cdx.json). Linux omits the `tzdata` dependencies of agate, astral and pandas and the `colorama` dependency of pytest. Keep `colorama` because dbt-common, halo and log-symbols require it. Both fresh [offline exports](../ci/replay.py) of the unchanged project and lock inputs matched the retained normalized SBOM SHA-256 `1cb32e3a2279cfe4d9fbdc49095ff6f9ed885d723b76133d9ab7bfcfed1c4f1d`.
+
+**Failure controls.** In memory only, replace one extra's version constraint at a time with `!=` followed by the installed version. Preserve the marker and name. All 12 substitutions per copy passed the base checks and preserved the package pairs. The extended comparison rejected every one. Removing just the `google-auth[pyopenssl]` declaration for `cryptography` also preserved all 267 pairs. Comparing the selected declarations against the lock detected the omission. Neither exercise changes the original file conflicts or establishes the origin of the installed bytes.
+
 ## Decision and next evidence
 
 Keep the original environment and its failed results available. The trial shows that separate roots can avoid overwriting files. The delivery lead recommends evaluating the metadata placement trial with the independent verifier because it preserves the payloads and supports both package tools. Keep the current installation unchanged pending that review. Before adoption, independently verify the archive inputs, path resolution, inventory, actual builder and exact target artifact. A path file can change import precedence, so any additional path, executable line or unreviewed write access must block reliance. Keep [T045 and the T039 handoff](../DELIVERY.md#release-evidence-and-blockers) open.
