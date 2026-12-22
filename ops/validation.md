@@ -1,5 +1,29 @@
 # Pilot validation record
 
+## Actions attempt regression
+
+**22 December 2026 · T045 and T039 · [8a02aa3](https://github.com/vjsequi/renewable-energy-intelligence/commit/8a02aa351c1726febf1823158b2ca88b01fd47e5) · Developer evidence.** GitHub reported both source jobs below as completed with a skipped conclusion and no steps. Apply the [offline comparison](https://github.com/vjsequi/renewable-energy-intelligence/blob/8a02aa351c1726febf1823158b2ca88b01fd47e5/ci/README.md#compare-one-actions-attempt-offline) to each original attempt and jobs response with the listed IDs, `push`, `codex/001-portfolio-lld` and the full linked commit. Both exited 1 with empty stdout and a hold message.
+
+| Event commit | Run and attempt | Source job |
+| --- | --- | --- |
+| [25b946f](https://github.com/vjsequi/renewable-energy-intelligence/commit/25b946f0841abff94dddeff62129e7060dda006f) | [51135140107 · 1](https://github.com/vjsequi/renewable-energy-intelligence/actions/runs/51135140107/attempts/1) | [157916020121](https://github.com/vjsequi/renewable-energy-intelligence/actions/runs/51135140107/job/157916020121) |
+| [2039b1a](https://github.com/vjsequi/renewable-energy-intelligence/commit/2039b1a5191f0d519180e22344a4ddaac3073110) | [51137909319 · 1](https://github.com/vjsequi/renewable-energy-intelligence/actions/runs/51137909319/attempts/1) | [157925653167](https://github.com/vjsequi/renewable-energy-intelligence/actions/runs/51137909319/job/157925653167) |
+
+**Controls.** In private copies of each pair, simulate a successful run. A skipped job, empty steps, a failed build, a different attempt, a boolean attempt and the other commit each blocked comparison. Both simulated complete sequences matched with `HOLD`. The first 83 [tests](https://github.com/vjsequi/renewable-energy-intelligence/blob/8a02aa351c1726febf1823158b2ca88b01fd47e5/tests/build_review/test_actions_evidence.py) failed before the checker existed. Eleven more exposed contradictory URLs, mixed response shapes, an unexpected workflow dependency and a different runner label. All 94 passed after correction. The expected setup and completion step names remain unconfirmed on a successful hosted run.
+
+**Builds.** In each of two fresh private clones at 8a02aa3, deny IP sockets and repeat the [portable and pinned builds](https://github.com/vjsequi/renewable-energy-intelligence/blob/8a02aa351c1726febf1823158b2ca88b01fd47e5/ci/README.md#build-and-test-a-candidate). Each passed 26 dashboard and four synthetic release checks. Reports matched within each profile. The profiles agreed on all shared inputs and checks. All 466 files matched before and after each build.
+
+| SHA-256 | Digest |
+| --- | --- |
+| Full checkout archive | `e950cad19406e9c1e26bf2aa8b5460b1ddcf6c56e0abc39a817dd8b139abe95f` |
+| Selected source export at 8a02aa3 | `fdebc86c5d0d01d16d1d0948e62bd6d2ee5b897c1130e6d2acdc12b3c851e902` |
+| Portable report | `d9ba3d55b911f80380944ed5e33acf1365340a37006132a325d61a6f058b4c75` |
+| Pinned report | `38ec4a870b6b96fffd98e074de2e598dfffcc4b8c40f04082ccae69b03d1670f` |
+
+**Regression.** The first [handoff run](../specs/001-portfolio-operations/security/stage-5-handoff.md#repeat-either-selection) exhausted temporary storage after 244 passes with 21 setup errors. Repeat with `-o tmp_path_retention_policy=failed` to discard passing test directories. All 265 original identifiers passed. Split the [focused selection](#component-origin-regression) into four runs covering build, security, contracts and the remaining three directories. All 438 previous Python tests and the 94 new ones passed. The two selections shared 207 cases, giving 590 distinct Python passes. All 26 dashboard tests passed. No skips. The checkout matched after the initial failure and every retest.
+
+**Security.** Repeat the [CI scans](security-review/README.md#checking-scanner-scope) on separate Git exports of `ci` at a55de2c, 2039b1a and 8a02aa3. Bandit 1.9.4 and Ruff 0.17.8 covered four, six and seven Python files respectively. Both exited 1 on all three revisions. The [process warnings](security-review/README.md#other-source-findings) matched the held packet by file, line and rule. Bandit reported B404 twice and B603 once. Ruff reported S603 once. Neither reported a finding in the new checker. The [delivery workflow](https://github.com/vjsequi/renewable-energy-intelligence/blob/8a02aa351c1726febf1823158b2ca88b01fd47e5/.github/workflows/rei-ci.yml) still differs from the [workflow branch](#workflow-identity-regression) despite identical step names. REST metadata cannot prove protected execution, authenticate a builder or bind the artifact. The [held candidate](evidence/a55de2c/README.md) and independent review requirements are unchanged.
+
 ## Workflow identity regression
 
 **22 December 2026 · T045 and T039 · Developer tests on `codex/rei-stage5-checkout-status`.** The [launch comparison](#pilot-plan-and-launch-regression) showed why checking the tracked recipe alone was insufficient. At [7befb48](https://github.com/vjsequi/renewable-energy-intelligence/commit/7befb488ad3cc0b28161441520f27b6d5c593ccc), the new [fetch tests](https://github.com/vjsequi/renewable-energy-intelligence/blob/953acead4f596c4eeef842599b68a81df6734af4/tests/build_review/test_workflow_fetch.py#L128) recorded 12 failures and 16 passes. A later workflow revision reached checkout preparation and 11 invalid contexts reached the Git probe. [efa9438](https://github.com/vjsequi/renewable-energy-intelligence/commit/efa9438d940ce978ec2bfb24f8924e6bdb710a61) added [three checks](https://github.com/vjsequi/renewable-energy-intelligence/blob/953acead4f596c4eeef842599b68a81df6734af4/.github/workflows/rei-ci.yml#L27) before Git starts. The workflow commit must equal the event commit. The workflow reference must name the expected repository and file at the nonempty event ref. All 28 fetch tests and four job and status checks passed. Matching contexts covered both allowed branch names.

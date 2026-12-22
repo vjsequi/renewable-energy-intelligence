@@ -184,3 +184,7 @@ The [handoff comparison](../../../ops/validation.md#scanner-coverage-regression)
 ### RISK-10 · Workflow identity on 22 December 2026
 
 The [workflow branch retest](../../../ops/validation.md#workflow-identity-regression) rejected a later workflow commit and inconsistent references. A runner can still supply internally consistent values without proving which code ran. The platform reviewer must verify the protected source, workflow and lock review, credential boundaries and actual execution. The independent verifier must bind the builder and artifact to those records. The selected source remains on hold.
+
+### RISK-10 · Actions records on 22 December 2026
+
+At [8a02aa3](../../../ops/validation.md#actions-attempt-regression), the checker rejected two skipped jobs and inconsistent attempts. The synthetic success controls show why a match alone cannot authenticate the records. The release maintainer must obtain authentic, current responses from the reviewed run and compare actual workflow bytes and reports. The independent verifier retains the builder and artifact decision. The security reviewer retains the existing CI process findings. Open.

@@ -273,3 +273,7 @@ For SEC-01, SEC-08 and SEC-10, repeat the [nine pilot changes](../../../ops/infr
 ### ST-10A/B/C · Workflow identity on 22 December 2026
 
 For SEC-10 and CTRL-10, repeat the [workflow branch tests](../../../ops/validation.md#workflow-identity-regression). Require a matching commit and workflow reference before Git starts. Reject missing or inconsistent values and require a failed status read to prevent building. Compare the full checkout after denial and success, including ignored files. Both build profiles must agree on shared inputs and retain `HOLD`. Developer tests passed after correcting the child interpreter flags. A skipped job cannot establish execution. Independent source and builder review remain pending.
+
+### ST-10B/C · Actions records on 22 December 2026
+
+For SEC-10 and CTRL-10, repeat the [8a02aa3 comparisons](../../../ops/validation.md#actions-attempt-regression) with separately recorded source, event, run, attempt and job identifiers. Reject a skipped job even if the overall result says success. Reject absent, failed or substituted steps and cross-attempt records. Matching synthetic metadata must retain `HOLD`. All 94 developer tests passed. The platform reviewer must confirm the step sequence on a real successful attempt. Independent execution and provenance checks remain open.
