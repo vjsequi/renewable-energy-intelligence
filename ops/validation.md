@@ -101,6 +101,31 @@ The [integrated regression commands](#integrated-source-regression) ran in a cle
 
 **Outstanding findings.** Repeat the [offline scan procedure](evidence/ab4b5a2/README.md#recheck-without-a-network) at this revision. Gitleaks 8.28.0 reported the same 13 locations in the archive and in the 96-commit history. They comprise the [12 previous metadata matches](evidence/ab4b5a2/secrets.json) and the [later checksum alert](evidence/ab4b5a2/README.md#separate-check-of-this-record). Bandit 1.9.4 covered 65 Python files and 8,148 lines with 11 findings. Ruff S reported eight. The separate CI scans found two and one respectively. All matched the [earlier locations](evidence/ab4b5a2/README.md#checks-and-unresolved-findings). The changed verifier had none. ESLint repeated 98 warnings and zero errors on seven dashboard modules. Checkov 3.4.15 repeated eight passes and [six failures](infrastructure-review/README.md#six-open-checkov-results) across 25 resources with no skips or parse errors. Keep all findings and [packaging conflicts](dbt-ownership.md#finding) open for independent review. The [separate reviews](#separate-review-records) require their own evidence.
 
+## Offline dbt runtime regression
+
+**22 December 2026 · [031fdcb](https://github.com/vjsequi/renewable-energy-intelligence/commit/031fdcba26910416e1c31d86146cb33fa69df0f9) · T045 and T039 · HOLD.** The delivery lead checked whether the [metadata placement trial](dbt-ownership.md#metadata-placement-trial) still matched the measured installation after running the pilot. Successful queries alone missed a change to both copies.
+
+**Reproduce on Linux CPython 3.12.14.** Keep the two original split installations inactive. For each revision use a clean detached checkout and a fresh pair of disposable copies with relocated metadata. Run the [four-tree comparison](../ci/README.md#verify-a-metadata-relocation-against-its-inputs) with an external interpreter before and after testing the pair. Save both outputs and exit codes. Use the following Bash command for each copy with absolute paths and a new private empty home outside the installation. Use only the local DuckDB target.
+
+~~~bash
+env -i PATH="$copy/bin:/usr/bin:/bin" HOME="$private" TMPDIR="$private" \
+  TZ=UTC UV_OFFLINE=1 UV_PYTHON_DOWNLOADS=never DBT_SEND_ANONYMOUS_USAGE_STATS=false \
+  CHECKPOINT_DISABLE=1 "$copy/bin/python" -I -B -m pytest -q -rs -p no:cacheprovider \
+  tests/integration/test_{metrics,anomalies,windows,outlook,recovery}.py \
+  tests/contract/test_{offline_build,release_reports}.py
+~~~
+
+| Source | Tests per copy | Comparison after both runs |
+| --- | --- | --- |
+| [00b2eda](https://github.com/vjsequi/renewable-energy-intelligence/commit/00b2eda64528a69e110b1b18f4159fc77d989e5a) | 84 passed in each | Exit 1 with `unexpected relocation output`. Each copy gained 1,248 bytecode files under 176 new cache directories. All pre-existing paths below each root kept their modes, contents and link targets. |
+| [031fdcb](https://github.com/vjsequi/renewable-energy-intelligence/commit/031fdcba26910416e1c31d86146cb33fa69df0f9) | 84 passed in each | Exit 0. The result matched the pre-run output byte for byte, including the [relocated tree digest](dbt-ownership.md#reproduce-the-comparison) and 13,491 verified claims per input. Promotion stayed on hold. |
+
+The strengthened [ST-10A test](https://github.com/vjsequi/renewable-energy-intelligence/blob/031fdcba26910416e1c31d86146cb33fa69df0f9/tests/contract/test_offline_build.py#L6) failed against the original launcher. The isolated [dbt child](https://github.com/vjsequi/renewable-energy-intelligence/blob/031fdcba26910416e1c31d86146cb33fa69df0f9/analytics/offline.py#L32) starts a new interpreter. It needs its own `-B` to suppress automatic bytecode writes. That flag cannot prevent arbitrary writes or exclude existing bytecode. Keep the [original file conflicts](dbt-ownership.md#finding) open. This exercise neither adopts the trial layout nor verifies filesystem access controls.
+
+**Developer regression.** The [full suite](#integrated-source-regression) ran separately in the ordinary locked environment at `031fdcb`. All **416 Python tests** passed in 372.430 seconds per JUnit and **26 dashboard tests** passed without failures or skips. The Python results include every targeted instance above and all 48 earlier checks for security, costs, forecasting and anomaly detection. All [37 security cases](../specs/001-portfolio-operations/security/stage-5-integrated.md) retained their 81 mapped executions. The launcher assertion and [six previously revised tests](#release-report-regression) account for 16 executions with changed function bodies. Keep the [separate reviews](#separate-review-records) pending.
+
+**Source and scans.** The [local archive and SBOM procedure](#developer-build-evidence) produced matching 166-file archives from one Git store at `031fdcb` with SHA-256 `eda580916c682919ae1c653e51f065a8f8f01cd4e725f9ebded80ce97dbee13a`. Both offline CycloneDX exports matched the [recorded digest](evidence/ab4b5a2/manifest.json) and all 534 distribution references. The archive scans repeated the [prior findings](#release-report-regression) at the same locations. Gitleaks reported 13, Bandit 11 across 65 Python files and 8,149 lines, and Ruff S eight. This run did not refresh history, CI, dashboard lint, infrastructure scans or advisory data.
+
 ## Earlier developer runs
 
 **Historical baseline · 21 December 2026 · [implementation 9c0a58652103130f167acd0f24d66c28fa30cb01](https://github.com/vjsequi/renewable-energy-intelligence/commit/9c0a58652103130f167acd0f24d66c28fa30cb01)**

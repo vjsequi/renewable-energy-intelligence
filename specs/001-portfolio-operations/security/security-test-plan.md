@@ -195,3 +195,7 @@ The delivery lead reproduced status-only acceptance at [465de04](https://github.
 - ST-10D. Repeat the [changed pin exercise](https://github.com/vjsequi/renewable-energy-intelligence/blob/dd2f27866ac01555519ff7fc9c5c20108065a63f/tests/contract/test_release_reports.py#L86) and [fallback drill](https://github.com/vjsequi/renewable-energy-intelligence/blob/dd2f27866ac01555519ff7fc9c5c20108065a63f/tests/contract/test_release_rehearsal.py#L51). Retain both affected holds and authenticate the known-good alternative before reuse.
 
 All 37 cases still require independent security assessment. These fixtures do not verify scanner operation, protected retention, an actual fallback or approval.
+
+### ST-10A offline dbt runtime
+
+At [031fdcb](https://github.com/vjsequi/renewable-energy-intelligence/commit/031fdcba26910416e1c31d86146cb33fa69df0f9) the delivery lead repeated the [offline dbt checks](../../../ops/validation.md#offline-dbt-runtime-regression) with a fresh pair of trial installations. For the independent retest, preserve the original inputs and compare disposable copies before and after the same workload. Retain the earlier counterexample where all tests passed but both installations changed. Require the expected interpreter and import paths, an unchanged installation and independent evidence of write restrictions on the packaged runtime. Record any difference and keep the release on hold.
