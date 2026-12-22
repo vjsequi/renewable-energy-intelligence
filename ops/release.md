@@ -10,7 +10,17 @@ For each verification, including recovery, pass `reports=` to `verify` or `Candi
 
 The independent verifier must confirm each report's origin, scope, time, findings and relationship to the same candidate before authenticating the record. Digest comparison alone cannot establish any of those facts. Keep report contents in the restricted evidence store. Retrieve them afresh when rechecking a held candidate. A missing comparison input denies verification and leaves the hold in place. Each recovery decision records `missing_checks` using only fixed check names and flags an unavailable verification service separately. An empty list alone cannot indicate success. A present report can still fail. The [synthetic exercises](../tests/contract/test_release_reports.py) use placeholder bytes only. The historical developer manifests remain on hold and cannot substitute for reviews.
 
+## Reviewing a held candidate
+
+Use authenticated, canonical identities for the builder, every roster entry, the reviewer and any required owner decision. Provide printable, nonempty strings without surrounding whitespace. The [offline comparison](verify_release.py) checks exact values. The identity provider must resolve aliases before comparison. After compromise the owner must be distinct from both builder and reviewer.
+
+Keep the earliest outstanding hold for the recovery clock. Record late holds immediately, including compromise, even if their timestamps precede other events. The comparator denies a review earlier than any recorded hold or verification attempt for that candidate. It marks the event `out_of_order` and excludes it from successful recovery timing. A new complete review at the latest recorded instant or later can pass. A late recovery still counts as a missed target. Check `outcome` separately from `within_hour`.
+
+The [synthetic retest](validation.md#recovery-order-and-identity-regression) covers one in-memory candidate. Use an independently authenticated event history and clock for actual decisions. This helper cannot establish report freshness, survive a restart on its own or authorize resumption.
+
 ## Current candidate review
+
+The [later developer retest](validation.md#recovery-order-and-identity-regression) covers [f9e5ee7](https://github.com/vjsequi/renewable-energy-intelligence/commit/f9e5ee780e412fc09ae4734dae166d7d1f608360). The merged packet below remains tied to its own revision. Neither measurement qualifies a deployable build.
 
 **22 December 2026 · T045 held.** The [merged source packet](evidence/ab4b5a2/README.md) binds [ab4b5a2](https://github.com/vjsequi/renewable-energy-intelligence/commit/ab4b5a2bcf64a5410db54641eb6cb2fea7193e61) to an exact 161-file export. Use its assembly and verification instructions. The historical pins in `ci/replay.py` and `ops/security-review/reconcile.py` apply to the older packet. The merged revision needs its own [independent verification record](#independent-verification-record-for-t045). No deployment artifact was published and no promotion was authorized.
 

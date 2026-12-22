@@ -199,3 +199,7 @@ All 37 cases still require independent security assessment. These fixtures do no
 ### ST-10A offline dbt runtime
 
 At [031fdcb](https://github.com/vjsequi/renewable-energy-intelligence/commit/031fdcba26910416e1c31d86146cb33fa69df0f9) the delivery lead repeated the [offline dbt checks](../../../ops/validation.md#offline-dbt-runtime-regression) with a fresh pair of trial installations. For the independent retest, preserve the original inputs and compare disposable copies before and after the same workload. Retain the earlier counterexample where all tests passed but both installations changed. Require the expected interpreter and import paths, an unchanged installation and independent evidence of write restrictions on the packaged runtime. Record any difference and keep the release on hold.
+
+### ST-10B and ST-10D recovery order and identities
+
+The delivery lead repeated the [C84 counterexamples](../../../ops/validation.md#recovery-order-and-identity-regression) at [f9e5ee7](https://github.com/vjsequi/renewable-energy-intelligence/commit/f9e5ee780e412fc09ae4734dae166d7d1f608360). For independent review, supply invalid identities in each role, repeat a denial with an earlier review time and deliver a late incident notice. Verify that all holds and denials remain visible. Require a complete review that covers the latest event. Check the 60-minute boundary against the earliest interruption. Authenticate the distinct owner decision and the clock separately.
