@@ -39,6 +39,39 @@ on PRs into each target before requiring it there. Keep `source` separate.
 It runs after a protected push or dispatch and still requires explicit opt-in.
 A PR build provides no runtime, provenance or release approval.
 
+### Require the build on the delivery branch
+
+The [delivery ruleset](rei-pr-build.json) adds one required status check to
+`codex/001-portfolio-lld`. It matches the [successful PR 6 job](https://github.com/vjsequi/renewable-energy-intelligence/actions/runs/51395403989/job/158800561373)
+by name (`pr-build`) and GitHub Actions app ID (`15368`). It has no bypass
+actors and does not require syncing the branch before every merge. The
+[shared review ruleset](source-review.json) still protects both branches.
+Keep this check off `main` until a PR targeting it demonstrates the check.
+
+1. In **Settings → Rules → Rulesets**, inspect the effective rules first.
+   If the check is already required, verify its source and avoid a duplicate.
+2. Select **New ruleset → Import a ruleset** and load `ci/rei-pr-build.json`.
+   Confirm **Active**, only `codex/001-portfolio-lld`, and `pr-build` from
+   **GitHub Actions**. Keep **REI source review** unchanged. Choose **Create**.
+3. Check both effective rule lists below. Only delivery should gain a
+   `required_status_checks` rule with the above context and integration ID.
+   Both must retain deletion, force push and review protection. On the next
+   PR into delivery, confirm GitHub shows `pr-build` as required.
+
+~~~bash
+repo=vjsequi/renewable-energy-intelligence
+for ref in codex%2F001-portfolio-lld main; do
+  echo "$ref"
+  gh api "repos/$repo/rules/branches/$ref" --jq '.[] | {type, parameters, ruleset_id}'
+done
+gh pr checks "${PR_NUMBER:?supply the delivery PR number}" --repo "$repo" --required
+~~~
+
+Confirm the required check is named `pr-build` and follows the current PR head.
+The [first PR 7 job](https://github.com/vjsequi/renewable-energy-intelligence/actions/runs/51421542119/job/158891148957)
+ran before the [rule](https://github.com/vjsequi/renewable-energy-intelligence/rules/30367116)
+went live. GitHub can count an existing result. Check the next push separately.
+
 ## Run locally
 
 Use a private, independently reviewed checkout containing the recipe, checker,
@@ -440,17 +473,18 @@ for ref in main codex%2F001-portfolio-lld; do
 done
 ~~~
 
-**First build**
+#### First build
 
 The `source` job runs after a push or dispatch. Requiring it before merge
 would leave the pull request waiting for a check it cannot start. Keep it
 out of the required status checks. The [pull request build](#pull-request-build)
 uses its own trigger and isolated job.
 
-Before activation, independently review the [checkout and public log changes](https://github.com/vjsequi/renewable-energy-intelligence/blob/71f867a7021f3b3f83b30a543962a1cdfd890b57/.github/workflows/rei-ci.yml)
-and the resulting tree. The earlier workflow prints the private report to
-stdout. Keep it disabled. Integrate the reviewed fix only with separate
-human approval. Verify the [hosted execution prerequisites](#hosted-execution-and-independent-review)
+The [integrated workflow at 242e5ec](https://github.com/vjsequi/renewable-energy-intelligence/blob/242e5ec6a25e6068bfef38becd8664026f6ef954/.github/workflows/rei-ci.yml)
+includes the report digest change from `71f867a` and suppresses checkout
+diagnostics as of `8cb1f24`. Earlier versions can expose private output.
+Keep them disabled. Before activation, independently review the workflow,
+source and locks at the proposed revision. Verify the [hosted execution prerequisites](#hosted-execution-and-independent-review)
 on the actual target. Confirm the standard Linux runner fits the owner's cost limit and that
 only authorized maintainers can change the variable and workflow. Treat any
 unverified condition as a hold.
