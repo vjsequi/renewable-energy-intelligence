@@ -319,6 +319,22 @@ The reader pins the manifest and both supplier reports. The manifest pins the lo
 
 Read each row using ecosystem, name, version, parent and scope together. A null snapshot means there is no dated observation for that use. A zero count means that the historical source listed no advisories for that input on that date. Neither supplies current coverage. A null digest leaves the individual component hash open. For example, a lock can list several distributions for one version. The three scanner binaries have their own rows. Their internal modules are a [separate measurement](../ops/evidence/a55de2c/README.md#go-dependencies-in-the-scanning-tools).
 
+### Check the dependencies of the scanning tools
+
+Use the [reader at 81c9929](https://github.com/vjsequi/renewable-energy-intelligence/blob/81c992981b0945817ef6d5b58d44fd6557891836/ci/scanner_inventory.py) from the evidence checkout with an external Python 3.12 interpreter. Set `tflint`, `ruleset` and `gitleaks` to absolute paths to private regular files from the measured Linux archives. The files need no execute permission. Use an empty private `scratch` directory outside the checkout.
+
+~~~bash
+set -euo pipefail
+umask 077
+python -I -S -B ci/scanner_inventory.py "$tflint" "$ruleset" "$gitleaks" \
+  > "$scratch/scanners.json"
+sha256sum "$scratch/scanners.json"
+~~~
+
+Stop on any failure. The reader checks each binary against the [manifest](../ops/evidence/a55de2c/manifest.json) before reading Go metadata from those same bytes. It checks the unframed text against the [separate section measurements](../ops/evidence/a55de2c/README.md#go-dependencies-in-the-scanning-tools). The Go header identifies which copy contains the associated compiler version. No tool is launched and no build flags are exported.
+
+The final check compares the [dependency rows](../ops/evidence/a55de2c/README.md#scanner-and-terraform-comparison) with a separate developer extraction. This catches missing or misattributed rows even if the file hashes match. Preserve the development version, modified source flag and null fields for review. A successful comparison leaves promotion on hold.
+
 ## Build and test a candidate
 
 The [source workflow](../.github/workflows/rei-ci.yml) checks a single commit for the simulated pilot. A local run needs neither an Actions runner nor a cloud account. Use a disposable, independently reviewed checkout with no credentials, no network, Git, Python 3.12 and Node 24. Take the expected full commit ID from a separate review record. Run from the checkout root.
@@ -335,6 +351,8 @@ For the reproducibility exercise add `--pinned`. This requires the [recorded Git
 
 ### Hosted execution and independent review
 
+Before executing the candidate, a reviewer can [compare the complete checkout](../ops/security-review/README.md#verify-a-clean-reviewer-checkout) against a separately pinned full export. Keep `-B` in the Python command and repeat the comparison afterwards. A [local control](../ops/validation.md#full-checkout-regression) left ignored bytecode while producing the same report. The [fetch correction](../ops/validation.md#fetch-isolation-regression) at 7befb48 is on a separate branch. Neither this workflow nor a55de2c contains that correction.
+
 The workflow recognises pushes to `main` and `codex/001-portfolio-lld`. Manual dispatch requires the workflow on the default branch. The job requires this repository, an allowed protected branch and the explicit repository variable `REI_CI_ENABLED=true`. No variable or permission was changed. A skipped job supplies no test evidence, even if a status display appears green.
 
 - Before activation the owner must authorise runner use within the cost limit. A platform reviewer must verify the actual protection, required independent review of source, workflow and locks, restrictions on bypass and control of the opt-in variable. Check that the job has no pilot credentials, deployment rights or write access. A protected flag alone cannot establish those controls.
@@ -342,6 +360,96 @@ The workflow recognises pushes to `main` and `codex/001-portfolio-lld`. Manual d
 - The public build step logs only the SHA-256 of the candidate's stdout, including the final newline. It discards builder diagnostics. A failed builder or an empty stream stops the job before the digest is printed. Reproduce failures privately. The digest cannot authenticate the runner or replace an independently collected report.
 - Only the fetch step receives the built-in read token. It retrieves the event SHA from the fixed repository without running project code or saving the token. The next step checks out the commit and uses a minimal environment. No external actions, package installs, shared caches or publication steps are used. The hosted runner label and its preinstalled tools can change. Environment filtering cannot establish network isolation. Treat all output as preliminary developer evidence.
 - If protected branches are unavailable, leave the job disabled. An independent reviewer can retain the reviewed source ID, tree, workflow and lock hashes in a separately controlled record, then repeat the pinned build in isolation and compare all material and output digests. The reviewer must confirm whether this meets CTRL-10. Preserve unresolved findings and complete the [independent verification record](../ops/release.md#independent-verification-record-for-t045). Do not promote a candidate based on this check.
+
+### Compare one Actions attempt offline
+
+Use [check_actions.py](check_actions.py) to test whether the saved records for a reviewed REI source job agree. A run can finish with every step skipped. Check both records before counting any hosted test evidence.
+
+Obtain the expected commit, short branch, event, run ID, attempt and job ID from a separately controlled review record. Keep the two original GitHub REST responses in a private directory outside the checkout. For `vjsequi/renewable-energy-intelligence` use the attempt-specific responses under `/repos/vjsequi/renewable-energy-intelligence/actions/runs/{run_id}`.
+
+- Save `/attempts/{attempt}` as `run.json`.
+- Save `/attempts/{attempt}/jobs` as `jobs.json`. A latest-attempt listing can change on a rerun. Summaries can omit fields.
+
+From a reviewed checkout with no credentials or network access, run the following with the expected values set separately. Each file must be regular UTF-8 JSON of at most 1 MiB. Keep the directory and files protected against concurrent writes.
+
+~~~bash
+python -I -S -B ci/check_actions.py "$records/run.json" "$records/jobs.json" \
+  --commit "$commit" --branch "$branch" --event "$event" \
+  --run "$run_id" --attempt "$attempt" --job "$job_id"
+~~~
+
+The [comparison tests](../tests/build_review/test_actions_evidence.py) cover `push` and `workflow_dispatch` on the two allowed branches. The comparator requires the REI workflow and repository IDs, matching source and attempt, one `source` job on `ubuntu-24.04` and successful completion of setup, fetch, build and teardown in that order. Step numbers can have gaps. A mismatch, unfamiliar job layout or incomplete file blocks comparison. Keep the failure for review.
+
+A match returns `metadataMatched=true` and both file digests with `promotion=HOLD`. The command reads local records only. A reviewer must separately authenticate their origin, check freshness, verify the protected workflow bytes and builder, and match the actual test reports and artifact digest. Matching step names cannot identify which version of a script ran.
+
+### Protect the two build branches
+
+The [repository ruleset](source-review.json) covers only `main` and
+`codex/001-portfolio-lld`. It blocks force pushes and deletion, requires a pull
+request, dismisses stale approvals and requires resolved conversations. Each
+change needs one approval from someone other than the author or last pusher.
+There are no bypass actors. The reviewer must inspect the workflow, build
+scripts, infrastructure and locks as well as application code. GitHub counts
+approvals but cannot establish a reviewer's independence or competence.
+
+**Owner setup**
+
+1. Confirm a second eligible reviewer is available. If the owner is the only
+   eligible reviewer, stop before enabling the ruleset. Check existing rules
+   and the current value of `REI_CI_ENABLED`. Keep the variable absent or
+   `false` during setup. If a matching rule already exists, compare it and
+   avoid creating a duplicate.
+2. Save the reviewed JSON file. In repository **Settings → Rules → Rulesets**,
+   choose **New ruleset → Import a ruleset**, inspect both full refs, the
+   active status and empty bypass list, then save. As an alternative, the
+   owner can use the following command once from the reviewed checkout.
+
+~~~bash
+gh api --method POST repos/vjsequi/renewable-energy-intelligence/rulesets \
+  --input ci/source-review.json --jq '{id, name, enforcement}'
+~~~
+
+3. An independent platform reviewer should inspect the saved rule, including
+   its bypass list, and read the effective rules on **both** branches. Check
+   for `deletion`, `non_fast_forward` and `pull_request` with the reviewed
+   parameters. Confirm both branch flags are true. Stop on any discrepancy.
+
+~~~bash
+repo=vjsequi/renewable-energy-intelligence
+gh api "repos/$repo/rulesets" --jq '.[] | {id, name, enforcement}'
+for ref in main codex%2F001-portfolio-lld; do
+  gh api "repos/$repo/branches/$ref" --jq '{name, protected}'
+  gh api "repos/$repo/rules/branches/$ref" --jq '.[] | {type, parameters, ruleset_id}'
+done
+~~~
+
+**First build**
+
+The `source` job runs after a push or dispatch. Requiring it before merge
+would leave the pull request waiting for a check it cannot start. Keep it
+out of the required status checks. A pull request check would need its own
+reviewed trigger and isolated job.
+
+Before activation, independently review the [checkout and public log changes](https://github.com/vjsequi/renewable-energy-intelligence/blob/71f867a7021f3b3f83b30a543962a1cdfd890b57/.github/workflows/rei-ci.yml)
+and the resulting tree. The earlier workflow prints the private report to
+stdout. Keep it disabled. Integrate the reviewed fix only with separate
+human approval. Verify the [hosted execution prerequisites](#hosted-execution-and-independent-review)
+on the actual target. Confirm the standard Linux runner fits the owner's cost limit and that
+only authorized maintainers can change the variable and workflow. Treat any
+unverified condition as a hold.
+
+Only then set the **repository variable** `REI_CI_ENABLED` to `true` under
+**Settings → Secrets and variables → Actions → Variables**. Setting it does
+not trigger a run. With a README-only default branch, use the next separately
+authorized, independently reviewed change to the delivery branch. Manual
+dispatch requires the workflow on the default branch. Do not push an empty
+commit or merge to `main` to start a build.
+
+Compare the resulting [run and job records](#compare-one-actions-attempt-offline)
+with the reviewed revision. A skipped job or a green badge alone cannot
+establish that tests ran. To suspend future builds, set the variable to
+`false` and leave the ruleset active. Check for already queued or running jobs.
+Neither the ruleset nor a passing build authorizes a release.
 
 ## Least-privilege CI proposal
 

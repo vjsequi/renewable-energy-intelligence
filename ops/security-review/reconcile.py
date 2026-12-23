@@ -1,4 +1,4 @@
-"""Reconcile local Stage 5 reruns with the unapproved 7b20d84 developer packet."""
+"""Check pilot source, scan coverage and build evidence or reconcile the earlier scan packet."""
 
 import hashlib
 import io
@@ -60,16 +60,279 @@ def checked_bytes(path, expected):
     return data
 
 
+def _unique_object(pairs):
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise ValueError("ambiguous manifest")
+    return result
+
+
+def _pinned_file(path, pin):
+    if path.is_symlink() or not path.is_file() or not re.fullmatch("[0-9a-f]{64}", pin):
+        raise ValueError("expected a regular file and a complete digest")
+    return checked_bytes(path, pin)
+
+
+def _pilot_packet(manifest, manifest_pin, revision):
+    packet = json.loads(_pinned_file(manifest, manifest_pin), object_pairs_hook=_unique_object)
+    if not (
+        type(packet["schema"]) is int
+        and packet["schema"] == 1
+        and packet["hashAlgorithm"] == "SHA-256"
+        and packet["repository"] == "vjsequi/renewable-energy-intelligence"
+        and packet["profile"] == "pinned"
+        and packet["target"] == "isolated-test"
+        and packet["promotion"] == "HOLD"
+        and packet["authenticatedBuilder"] is False
+        and packet["approved"] is False
+        and re.fullmatch("[0-9a-f]{40}", revision)
+        and packet["source"] == revision
+    ):
+        raise ValueError("different pilot")
+    return packet
+
+
+def _archive_files(path, pin, revision):
+    """Index ordinary Git export members without extracting them to the filesystem."""
+    files = {}
+    seen = set()
+    with tarfile.open(fileobj=io.BytesIO(_pinned_file(path, pin)), mode="r:") as tar:
+        if tar.pax_headers.get("comment") != revision:
+            raise ValueError("wrong archive revision")
+        for member in tar:
+            name = member.name
+            if name in seen or {"", ".", ".."}.intersection(name.split("/")):
+                raise ValueError("ambiguous archive path")
+            seen.add(name)
+            if member.isdir():
+                continue
+            if not member.isfile():
+                raise ValueError("unexpected archive member")
+            with tar.extractfile(member) as stream:
+                files[name] = member.mode, hashlib.file_digest(stream, "sha256").digest()
+    return files
+
+
+def _check_paths(expected, actual):
+    if not expected or not isinstance(actual, list) or sorted(expected) != sorted(actual):
+        raise ValueError("scan file list differs")
+
+
+def _outcome(rows):
+    if not isinstance(rows, list):
+        raise TypeError("missing scan results")
+    return int(bool(rows))
+
+
+def _count(value):
+    if type(value) is not int or value < 0:
+        raise ValueError("invalid scan count")
+    return value
+
+
+def _python_exits(section, bandit, ruff, paths):
+    _check_paths(paths, section["files"])
+    if _count(section["metrics"]["skipped_tests"]):
+        raise ValueError("skipped checks")
+    for finding in bandit + ruff:
+        if finding["file"] not in paths:
+            raise ValueError("finding outside scope")
+    return _outcome(bandit), _outcome(ruff)
+
+
+def _eslint_exit(rows, paths):
+    _check_paths(paths, list(rows.keys()))
+    errors = 0
+    for row in rows.values():
+        count = _count(row["warnings"]) + _count(row["errors"])
+        if not isinstance(row["findings"], list) or len(row["findings"]) != count:
+            raise ValueError("incomplete ESLint results")
+        errors += row["errors"]
+    return int(bool(errors))
+
+
+def _checkov_exit(report):
+    summary = report["summary"]
+    for outcome in ("passed", "failed", "skipped"):
+        rows = report["results"][outcome + "_checks"]
+        if not isinstance(rows, list) or _count(summary[outcome]) != len(rows):
+            raise ValueError("incomplete Checkov results")
+    if (
+        _count(summary["parsing_errors"])
+        or summary["skipped"]
+        or not (summary["passed"] or summary["failed"])
+    ):
+        raise ValueError("incomplete infrastructure scan")
+    return int(bool(summary["failed"]))
+
+
+def check_coverage(manifest, manifest_pin, full_tar, full_pin, revision):
+    """Cross-check the pilot's declared scope. This cannot attest scanner execution."""
+    packet = _pilot_packet(manifest, manifest_pin, revision)
+    folder = manifest.parent
+
+    def load(name):
+        raw = _pinned_file(folder / name, packet["files"][name])
+        return json.loads(raw, object_pairs_hook=_unique_object)
+
+    # CI is scanned separately and is outside the selected source archive.
+    roots = {
+        "analytics",
+        "clients",
+        "collectors",
+        "config",
+        "ops",
+        "services",
+        "simulator",
+        "terraform",
+        "pyproject.toml",
+        "uv.lock",
+    }
+    _check_paths(roots, packet["paths"])
+    full = _archive_files(full_tar, full_pin, revision)
+    selected = _archive_files(folder / "source.tar", packet["digest"], revision)
+    expected = {k: v for k, v in full.items() if k.split("/", 1)[0] in roots}
+    if selected != expected or len(selected) != packet["fileCount"]:
+        raise ValueError("source selection differs from checkout")
+
+    python = {p for p in selected if p.endswith(".py")}
+    dashboard = {
+        p for p in selected if p.startswith("clients/dashboard/") and p.endswith((".js", ".mjs"))
+    }
+    scripts = {p for p in full if p.startswith("ci/") and p.endswith(".py")}
+    source = load("source.json")
+    bandit, ci = source["bandit"], source["ci"]
+    sbom = load("python.cdx.json")
+    if (
+        sbom["bomFormat"] != "CycloneDX"
+        or not isinstance(sbom["components"], list)
+        or not sbom["components"]
+    ):
+        raise ValueError("missing package inventory")
+    exits = {"sbom": 0, "checkov": _checkov_exit(load("terraform.json"))}
+    exits["bandit"], exits["ruff"] = _python_exits(
+        bandit, bandit["findings"], source["ruff"]["findings"], python
+    )
+    exits["ci-bandit"], exits["ci-ruff"] = _python_exits(ci, ci["bandit"], ci["ruff"], scripts)
+    exits["eslint"] = _eslint_exit(source["eslint"]["files"], dashboard)
+
+    secrets = load("secrets.json")
+    if secrets["head"] != revision:
+        raise ValueError("wrong scan history")
+    for tool, scope in (("secrets", "archive"), ("history", "history")):
+        scan = secrets[scope]
+        exits[tool] = _outcome(scan["matches"])
+        if type(scan["exit"]) is not int or scan["exit"] != exits[tool]:
+            raise ValueError("inconsistent secret scan")
+    if source["exits"] != exits or any(type(code) is not int for code in source["exits"].values()):
+        raise ValueError("inconsistent tool exits")
+    return {
+        "source": revision,
+        "python": len(python),
+        "dashboard": len(dashboard),
+        "ci": len(scripts),
+        "exits": exits,
+        "promotion": "HOLD",
+    }
+
+
+def check_build(manifest, manifest_pin, report, report_pin, revision):
+    """Cross-check the isolated pilot's exact pinned report without running its producer."""
+    packet = _pilot_packet(manifest, manifest_pin, revision)
+    if packet["pinnedRecord"] != report_pin:
+        raise ValueError("different build pin")
+
+    inputs = {
+        "materials": {"pyproject.toml", "uv.lock", "terraform/.terraform.lock.hcl"},
+        "recipe": {"ci/candidate.py", "ci/replay.py", ".github/workflows/rei-ci.yml"},
+        "tools": {"git", "node", "python", "uv"},
+    }
+    pins = [
+        packet["digest"],
+        packet["inventory"],
+        packet["tests"],
+        packet["files"]["python.cdx.json"],
+    ]
+    for group, names in inputs.items():
+        if not isinstance(packet[group], dict) or packet[group].keys() != names:
+            raise ValueError("unexpected build inputs")
+        pins.extend(packet[group].values())
+    if not all(re.fullmatch("[0-9a-f]{64}", pin) for pin in pins):
+        raise ValueError("incomplete build input")
+    if (
+        packet["lock"] != packet["materials"]["uv.lock"]
+        or packet["terraformLock"] != packet["materials"]["terraform/.terraform.lock.hcl"]
+    ):
+        raise ValueError("inconsistent locks")
+
+    # The current pilot pins the exact sorted JSON line, including types and coverage.
+    # Changes to the producer's format or coverage require review before comparison.
+    shared = (
+        "source",
+        "digest",
+        "inventory",
+        "profile",
+        "target",
+        "approved",
+        "authenticatedBuilder",
+        "promotion",
+        *inputs,
+    )
+    expected = {
+        **{name: packet[name] for name in shared},
+        "testInputs": packet["tests"],
+        "sbom": packet["files"]["python.cdx.json"],
+        "checks": {"dashboard": 26, "releaseSmoke": 4},
+        "python": {"direct": 11, "distributions": 534, "transitive": 108},
+    }
+    if _pinned_file(report, report_pin) != (json.dumps(expected, sort_keys=True) + "\n").encode():
+        raise ValueError("build differs from manifest")
+    return {
+        "source": revision,
+        "manifestSha256": manifest_pin,
+        "buildSha256": report_pin,
+        "promotion": "HOLD",
+    }
+
+
 def check_candidate(candidate, data):
     """Compare the live tree to already digest-checked tar bytes without following links."""
+    _compare_tree(candidate, data, revision=None)
+
+
+def check_checkout(candidate, archive, pin, revision):
+    """Compare a reviewer's private clone to a separately pinned full Git archive.
+
+    The reviewer controls the root Git directory. No candidate code or Git
+    commands run here. The reviewer must verify the commit and tree separately.
+    """
+    if not re.fullmatch("[0-9a-f]{40}", revision):
+        raise ValueError("expected a complete revision")
+    files = _compare_tree(candidate, _pinned_file(archive, pin), revision)
+    return {"source": revision, "checkoutSha256": pin, "files": files, "promotion": "HOLD"}
+
+
+def _compare_tree(candidate, data, revision):
     flags = os.O_RDONLY | os.O_NOFOLLOW
     with tarfile.open(fileobj=io.BytesIO(data), mode="r:") as archive:
         remaining = {member.name: member for member in archive}
+        if len(remaining) != len(archive.getmembers()):
+            raise ValueError("duplicate candidate entry")
+        files = sum(member.isfile() for member in remaining.values())
+        if revision is not None and (not files or archive.pax_headers.get("comment") != revision):
+            raise ValueError("candidate revision differs")
 
         def visit(name, parent=None, prefix=""):
             directory = os.open(name, flags | os.O_DIRECTORY, dir_fd=parent)
             try:
-                for child in os.listdir(directory):
+                children = os.listdir(directory)
+                if revision is not None and parent is None:
+                    # Only a standalone reviewer clone may have root Git metadata.
+                    info = os.stat(".git", dir_fd=directory, follow_symlinks=False)
+                    if not stat.S_ISDIR(info.st_mode):
+                        raise ValueError("expected a private candidate clone")
+                    children.remove(".git")
+                for child in children:
                     path = prefix + child
                     member = remaining.pop(path, None)
                     if member is None:
@@ -80,6 +343,8 @@ def check_candidate(candidate, data):
                     info = os.stat(child, dir_fd=directory, follow_symlinks=False)
                     if not member.isfile() or not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
                         raise ValueError("invalid candidate file")
+                    if revision is not None and (info.st_mode ^ member.mode) & stat.S_IXUSR:
+                        raise ValueError("candidate executable flag differs")
                     fd = os.open(child, flags | os.O_NONBLOCK, dir_fd=directory)
                     with os.fdopen(fd, "rb") as actual, archive.extractfile(member) as expected:
                         if actual.read(member.size + 1) != expected.read():
@@ -93,6 +358,7 @@ def check_candidate(candidate, data):
             raise ValueError("candidate directory or file unavailable") from None
         if remaining:
             raise ValueError("missing candidate entry")
+        return files
 
 
 def ruff_rows(items, candidate):
@@ -223,10 +489,32 @@ def reconcile(folder):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        sys.exit("usage: python -I reconcile.py LOCAL_RERUN_DIRECTORY")
     try:
-        result = reconcile(Path(sys.argv[1]).resolve())
-    except (ValueError, KeyError, TypeError, OSError, AttributeError, tarfile.TarError):
+        match sys.argv[1:]:
+            case ["--checkout", folder, archive, pin, revision]:
+                result = check_checkout(Path(folder), Path(archive), pin, revision)
+            case ["--build", manifest, manifest_pin, report, report_pin, revision]:
+                result = check_build(
+                    Path(manifest), manifest_pin, Path(report), report_pin, revision
+                )
+            case ["--coverage", manifest, manifest_pin, archive, pin, revision]:
+                result = check_coverage(Path(manifest), manifest_pin, Path(archive), pin, revision)
+            case [folder] if folder not in ("--checkout", "--build", "--coverage"):
+                result = reconcile(Path(folder).resolve())
+            case _:
+                sys.exit(
+                    "usage: reconcile.py RERUN_DIR | --checkout CLONE FULL_TAR SHA256 COMMIT "
+                    "| --build MANIFEST SHA256 REPORT SHA256 COMMIT "
+                    "| --coverage MANIFEST SHA256 FULL_TAR SHA256 COMMIT"
+                )
+    except (
+        ValueError,
+        KeyError,
+        TypeError,
+        OSError,
+        AttributeError,
+        RecursionError,
+        tarfile.TarError,
+    ):
         sys.exit("Developer comparison failed. Check archives and reports locally. HOLD.")
     print(json.dumps(result, indent=2))

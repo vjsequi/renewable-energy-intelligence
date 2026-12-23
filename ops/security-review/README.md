@@ -1,5 +1,43 @@
 # Stage 5 security reconciliation
 
+## Checking scanner scope
+
+**22 December 2026 · ST-10A/B/C · Developer evidence.** Use the [held pilot procedure](../evidence/a55de2c/README.md#compare-offline) with a separately reviewed [comparator](https://github.com/vjsequi/renewable-energy-intelligence/blob/7cf18eaedab55b46829f5a3110e0eaaa057f20ce/ops/security-review/reconcile.py) and independently verified inputs. The `--coverage` comparison runs before the build. Both Git tar headers must identify the reviewed commit. The 166 selected files must have the same names, modes and bytes as the corresponding part of the full 445-file export. The full export also supplies the CI script list. The comparison reads the archives without executing or extracting their contents.
+
+| What to check | Observations for [a55de2c](../evidence/a55de2c/source.json) | Limits |
+| --- | --- | --- |
+| Python | Bandit lists 65 source and four CI files with eight and three findings respectively. No skipped tests. | Ruff's retained results identify four source files and one CI file with findings. They cannot establish which other files ran. |
+| Dashboard | ESLint lists seven modules with 98 warnings, including one module with no warnings. | Exit 0 leaves warnings for review. |
+| Inventory and infrastructure | The packet checks the CycloneDX inventory. Checkov records eight passes, six failures, zero skips and zero parsing errors. | Inventory and report checks cannot authenticate tool origin or prove which rules ran. |
+| Secret scans | Both the selected archive and the separate 115-commit history record 13 matches. | Preserve the [original redacted locations](../evidence/a55de2c/README.md#reconciliation-of-the-thirteen-redacted-locations) and independent decisions. |
+
+For the Ruff 0.17.8 retest, copy the Python files from the verified exports into an empty scratch directory, preserving paths. Compare `ruff check --isolated --no-cache --select S --show-files` on `analytics clients collectors ops services simulator` and separately on `ci` with the two Bandit file lists. Remove the scratch prefix and sort paths with one LF per entry. Run `ruff check --isolated --no-cache --select S --ignore-noqa --output-format json` for each group and then for each path. The initial attempt combined `--show-files` with `--ignore-noqa` and exited 2. The separate commands matched all 69 paths and the five source findings and one CI finding by file, line and rule.
+
+The original Gitleaks archive log reported about 1,341,418 bytes for 1,389,621 bytes of file contents. The difference equals the 48,203 bytes of the two SVGs, but the log does not identify skipped paths. For a supplemental comparison, verify Gitleaks 8.28.0 against the manifest. In a private empty directory pass each regular file separately to `gitleaks stdin --redact=100 --ignore-gitleaks-allow --no-banner --report-format json --report-path REPORT`. Use a new private report per file. Compare the byte count to the tar member size and the exit to the presence of matches. Compare the counts of each file, starting line and rule with the redacted archive record.
+
+All 166 byte counts matched. Both SVGs returned zero matches. The 13 matches across three files agreed exactly with the redacted locations. This test covers only the selected files. It cannot establish the original scan's scope or decide whether a match is safe.
+
+## Verify a clean reviewer checkout
+
+Use a fresh, private Linux clone for each comparison. An ignored file can affect imports and still leave `git status` clean. Before running any project code, the reviewer must establish the Git tools, repository origin, Git metadata and configuration, and control of the workspace. Prevent other writers throughout. Run the [comparison tool at c9b0102](https://github.com/vjsequi/renewable-energy-intelligence/blob/c9b01022bcc474de7626be6c0e79b5f08f23a50a/ops/security-review/reconcile.py) from a separate, trusted checkout after reviewing it. It uses the Python standard library and does not import the candidate.
+
+Supply `clone` as an absolute path to the private clone and `scratch` as a new private directory outside it. Obtain `revision`, `reviewed_tree` and `full_sha` through independent review. Computing the expected digest from the export being tested would allow a changed export to validate itself. The developer measurements below are for reproduction only.
+
+~~~bash
+set -euo pipefail
+umask 077
+actual=$(git -C "$clone" --no-replace-objects rev-parse --verify HEAD)
+test "$actual" = "$revision"
+tree=$(git -C "$clone" --no-replace-objects rev-parse --verify 'HEAD^{tree}')
+test "$tree" = "$reviewed_tree"
+git -C "$clone" --no-replace-objects -c tar.umask=0002 archive --format=tar HEAD > "$scratch/full.tar"
+python -I -S -B ops/security-review/reconcile.py --checkout "$clone" "$scratch/full.tar" "$full_sha" "$revision"
+~~~
+
+Repeat after the isolated build using the same protected pins and a new scratch directory. Stop on any mismatch. The tool compares paths, bytes and Git executable flags against the pinned tar and checks the commit in its header. It excludes only the root `.git` directory, whose contents the reviewer must secure separately. A linked worktree is unsuitable. The existing scanner comparison continues to reject Git metadata in the extracted source. Neither comparison proves what ran between observations.
+
+For [a55de2c](https://github.com/vjsequi/renewable-energy-intelligence/commit/a55de2cbc420debf0fc904c2bf3f1c7d90d3764e) with Git 2.56.1, tree `ee816712ce51bcf0104b715b4ee61396c56a47c6`, the full export held 445 files with SHA-256 `82708eadbec085600b6b494ebb863cbfd80ad1a02fe57b71cff42c7981df4a55`. The [pilot manifest](../evidence/a55de2c/manifest.json) separately pins the 166-file source selection and the dashboard and release test inputs. Retain those checks. A successful [developer comparison](../validation.md#full-checkout-regression) still returns `HOLD`.
+
 ## Frozen source retest
 
 **22 December 2026 · Developer review of [a55de2c](https://github.com/vjsequi/renewable-energy-intelligence/commit/a55de2cbc420debf0fc904c2bf3f1c7d90d3764e).** T039 now has a [developer handoff](../../specs/001-portfolio-operations/security/stage-5-handoff.md). T045 remains on hold. Use the [source report](../evidence/a55de2c/source.json) for this revision. The older results below describe different builds.

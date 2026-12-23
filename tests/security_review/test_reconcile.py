@@ -159,3 +159,120 @@ def test_candidate_must_match_archive_without_links(review, tmp_path, change):
         target.symlink_to(original)
     with pytest.raises(ValueError, match="candidate"):
         review.check_candidate(candidate, data)
+
+
+@pytest.fixture
+def checkout(tmp_path):
+    import hashlib
+    import tarfile
+
+    root = tmp_path / "checkout"
+    app = root / "ci"
+    app.mkdir(parents=True)
+    (app / "candidate.py").write_text("raise RuntimeError('do not execute')\n")
+    (root / ".git").mkdir()
+    rev = "a" * 40
+    source = tmp_path / "complete.tar"
+    with tarfile.open(
+        source, "w", format=tarfile.PAX_FORMAT, pax_headers={"comment": rev}
+    ) as archive:
+        archive.add(app, arcname="ci")
+    return root, source, hashlib.sha256(source.read_bytes()).hexdigest(), rev
+
+
+def test_checkout_comparison_is_separate_from_scan_reconciliation(review, checkout):
+    root, source, pin, rev = checkout
+    assert review.check_checkout(*checkout) == {
+        "source": rev,
+        "checkoutSha256": pin,
+        "files": 1,
+        "promotion": "HOLD",
+    }
+    with pytest.raises(ValueError):
+        review.check_candidate(root, source.read_bytes())
+
+
+@pytest.mark.parametrize(
+    "defect",
+    [
+        "digest",
+        "revision",
+        "abbreviation",
+        "archive-link",
+        "ignored-bytecode",
+        "nested-git",
+        "linked-git",
+        "no-git",
+        "extra-file",
+        "different-bytes",
+        "owner-execute",
+        "link",
+        "duplicate",
+    ],
+)
+def test_reviewer_cannot_use_a_different_checkout(review, checkout, defect):
+    import hashlib
+    import tarfile
+
+    root, source, pin, rev = checkout
+    app = root / "ci"
+    script = app / "candidate.py"
+    if defect == "digest":
+        pin = "0" * 64
+    elif defect == "revision":
+        rev = "b" * 40
+    elif defect == "abbreviation":
+        rev = rev[:7]
+    elif defect == "archive-link":
+        target = source.rename(root.parent / "reviewed.tar")
+        source.symlink_to(target)
+    elif defect == "ignored-bytecode":
+        (app / "__pycache__").mkdir()
+        (app / "__pycache__/old.pyc").write_bytes(b"ignored")
+    elif defect == "nested-git":
+        (app / ".git").mkdir()
+    elif defect == "linked-git":
+        dest = (root / ".git").rename(root.parent / "metadata")
+        (root / ".git").symlink_to(dest)
+    elif defect == "no-git":
+        (root / ".git").rmdir()
+    elif defect == "extra-file":
+        (app / "__init__.py").touch()
+    elif defect == "different-bytes":
+        script.write_text("changed")
+    elif defect == "owner-execute":
+        script.chmod(0o700)
+    elif defect == "link":
+        target = script.rename(root.parent / "held.py")
+        script.symlink_to(target)
+    else:
+        with tarfile.open(source, "a") as archive:
+            archive.add(script, arcname="ci/candidate.py")
+        pin = hashlib.sha256(source.read_bytes()).hexdigest()
+    with pytest.raises(ValueError):
+        review.check_checkout(root, source, pin, rev)
+
+
+def test_review_cli_never_executes_checkout_code_or_reports_private_paths(checkout):
+    import subprocess
+    import sys
+
+    root, source, pin, rev = checkout
+    args = [
+        sys.executable,
+        "-I",
+        "-S",
+        "-B",
+        ROOT / "ops/security-review/reconcile.py",
+        "--checkout",
+        root,
+        source,
+        pin,
+        rev,
+    ]
+    good = subprocess.run(args, check=False, capture_output=True, timeout=10)
+    assert good.returncode == 0 and json.loads(good.stdout)["promotion"] == "HOLD"
+    (root / "ci/candidate.py").write_text("private-test-marker")
+    bad = subprocess.run(args, check=False, capture_output=True, timeout=10)
+    assert bad.returncode == 1 and not bad.stdout and b"HOLD" in bad.stderr
+    assert b"private-test-marker" not in bad.stderr and str(root).encode() not in bad.stderr

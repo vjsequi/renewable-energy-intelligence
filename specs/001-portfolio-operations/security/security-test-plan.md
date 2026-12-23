@@ -255,3 +255,35 @@ Repeat the [31063bf comparison](../../../ops/validation.md#component-origin-regr
 ### ST-10A/C advisory coverage
 
 Repeat the [offline comparison](../../../ops/validation.md#advisory-inventory-regression). Require a matching ecosystem, name, version, parent and scope for every dated observation. Preserve unknown versions and separate declarations for excluded targets and build tools. Verify the independent inputs before checking current advisories. Reconcile scanner dependencies separately, including the modified ruleset and the Gitleaks development entry. Withhold the report on any pin mismatch. Keep the independent decision separate from the developer result.
+
+### ST-10 and sender follow-up on 22 December 2026
+
+Repeat the [81c9929 scanner checks](../../../ops/validation.md#scanner-and-handoff-regression) against a separately established binary inventory. Reject a missing extracted row even with unchanged binary hashes. Verify all 13 metadata locations against their originating commits and the held tar. At [572d137](../../../ops/validation.md#checkout-status-regression), require only a confirmed clean checkout to launch the builder. At [d5f50a9](../../../ops/validation.md#sender-pipe-ownership), inspect the actual children before confirming shutdown. Keep these branch results separate. The platform reviewer must verify the intended host and the security reviewer must assess residual exposure independently.
+
+### ST-10B · SEC-10 · CTRL-10 · 22 December 2026
+
+Repeat the [local fetch checks](../../../ops/validation.md#fetch-isolation-regression) on 7befb48. Require a substituted commit, a tree or a tag to stop before checkout. Trace only synthetic markers. Separately, use [c9b0102](../../../ops/security-review/README.md#verify-a-clean-reviewer-checkout) to compare a private clone of a55de2c against independently established pins. Require rejection of changed recipe bytes or extra ignored files even with a clean Git status. A match remains on hold. Independent verification of the protected builder, identity and evidence is pending.
+
+### ST-10B and ST-10C · SEC-10 · CTRL-10 · 22 December 2026
+
+Repeat the [report substitutions](../../../ops/validation.md#build-report-regression) at 6faeb1f. Require the archive, manifest and report to refer to one reviewed revision even when each file matches its own supplied digest. Reject stale recipe or test references after recomputing fixture hashes. The [checkout retest](../../../ops/validation.md#handoff-checkout-regression) covers failure paths in child interpreters. Record the checkout result separately from the test count. The independent verifier must establish the trusted inputs and actual build isolation.
+
+### ST-10A, ST-10B and ST-10C · SEC-10 · CTRL-10 · 22 December 2026
+
+Before a new manifest is pinned, repeat the [172 substitutions](../../../ops/validation.md#scanner-coverage-regression) on private copies of the pilot. Require rejection of historical reports, omissions, duplicate paths and incorrect or missing tool exits. Restore the original and require a match with `HOLD`. Repeat the [per-file checks](../../../ops/security-review/README.md#checking-scanner-scope) with reviewed tools and record paths, sizes and discrepancies without secret values. The developer trials passed. Independent review of the execution records and findings remains pending.
+
+### ST-01B, ST-08B and ST-10A/B · 22 December 2026
+
+For SEC-01, SEC-08 and SEC-10, repeat the [nine pilot changes](../../../ops/infrastructure-review/README.md#pilot-identity-retest) and [launch comparison](../../../ops/validation.md#pilot-plan-and-launch-regression) against CTRL-01, CTRL-08 and CTRL-10. The platform lead must show that a separate account fails inventory review and a wrong-site binding fails even when the addresses match. Require a failed status read to stop before building. The developer retest passed. Independent reviewers still own effective rights, source protection and builder authentication.
+
+### ST-10A/B/C · Workflow identity on 22 December 2026
+
+For SEC-10 and CTRL-10, repeat the [workflow branch tests](../../../ops/validation.md#workflow-identity-regression). Require a matching commit and workflow reference before Git starts. Reject missing or inconsistent values and require a failed status read to prevent building. Compare the full checkout after denial and success, including ignored files. Both build profiles must agree on shared inputs and retain `HOLD`. Developer tests passed after correcting the child interpreter flags. A skipped job cannot establish execution. Independent source and builder review remain pending.
+
+### ST-10B/C · Actions records on 22 December 2026
+
+For SEC-10 and CTRL-10, repeat the [8a02aa3 comparisons](../../../ops/validation.md#actions-attempt-regression) with separately recorded source, event, run, attempt and job identifiers. Reject a skipped job even if the overall result says success. Reject absent, failed or substituted steps and cross-attempt records. Matching synthetic metadata must retain `HOLD`. All 94 developer tests passed. The platform reviewer must confirm the step sequence on a real successful attempt. Independent execution and provenance checks remain open.
+
+### ST-10B/C · Public Actions logs on 22 December 2026
+
+Repeat the [ruleset and output checks](../../../ops/validation.md#public-workflow-rehearsal) at d2a1b31 and 71f867a. Deny missing review controls, private output, a failed producer with partial bytes and empty success. On the independently reviewed integration revision, require the platform reviewer to confirm protected source and variable control before activation. A digest alone establishes neither execution nor approval.

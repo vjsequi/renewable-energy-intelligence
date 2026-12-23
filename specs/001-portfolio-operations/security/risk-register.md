@@ -164,3 +164,35 @@ The [separate d5f50a9 retest](../../../ops/validation.md#sender-deadline-regress
 The [31063bf comparison](../../../ops/evidence/a55de2c/README.md#component-origins-and-remaining-gaps) ties the 41 required Cargo dependencies without hashes to specific supplier declarations. Two Python versions or two ecosystems can describe different inputs under one name. The release maintainer still needs authenticated sources, target inclusion and evidence for the 14 missing Go digests. The independent verifier should assess advisories by exact component and parent before T045 closure. No risk was accepted.
 
 The [advisory inventory](../../../ops/evidence/a55de2c/README.md#advisory-inventory-by-parent) leaves 857 uses without a directly attributed historical record. All uses still need current review. The [scanner comparison](../../../ops/evidence/a55de2c/README.md#go-dependencies-in-the-scanning-tools) also found a modified Google ruleset tree and an unresolved Gitleaks module version. The release maintainer needs authenticated build inputs for both. File agreement alone cannot establish their source revisions. Keep RISK-10 open.
+
+### RISK-10 and RISK-07 developer results on 22 December 2026
+
+The [scanner comparison at 81c9929](../../../ops/evidence/a55de2c/README.md#scanner-and-terraform-comparison) found agreement on shared checksums. A stale or modified version still requires individual review. The security reviewer retains the [13 alert decisions](../../../ops/evidence/a55de2c/README.md#reconciliation-of-the-thirteen-redacted-locations). The held workflow can start when the Git status check fails. [572d137](../../../ops/validation.md#checkout-status-regression) stops on that failure. The [d5f50a9 pipe trial](../../../ops/validation.md#sender-pipe-ownership) checked sender teardown on one Linux host. Both corrections remain separate from a55de2c. The release maintainer must retest any revised selection and obtain independent verification. Neither risk is accepted.
+
+### RISK-10 · Checkout integrity on 22 December 2026
+
+A [clean Git status](../../../ops/validation.md#full-checkout-regression) and an identical build report missed an ignored Python cache in the control run. The release maintainer should compare all files before and after the build in an isolated workspace. The [fetch correction](../../../ops/validation.md#fetch-isolation-regression) addresses commit identity and token inheritance on a separate branch. The platform reviewer still needs to verify protected source, real runner boundaries and credential handling. RISK-10 remains open.
+
+### RISK-10 · Mixed build evidence on 22 December 2026
+
+In the [selection trial](../../../ops/validation.md#build-report-regression), the frozen archive and a different build report passed separate checks with their respective pins. The [pilot handoff](../../../ops/evidence/a55de2c/README.md#compare-offline) now cross-checks the pins and the full report. The frozen test run also left an [ignored cache](../../../ops/validation.md#handoff-checkout-regression). The build lead must keep test and build clones separate. Before a fresh manifest is trusted, the security reviewer must check [scanner scope](../../../ops/validation.md#earlier-scanner-reports), including CI files and tool exits. The independent verifier owns source and builder authentication. Consistent inputs supplied by one untrusted party remain insufficient. Open.
+
+### RISK-10 · Scanner scope on 22 December 2026
+
+The [handoff comparison](../../../ops/validation.md#scanner-coverage-regression) rejected stale and incomplete reports. The [supplemental scans](../../../ops/security-review/README.md#checking-scanner-scope) reproduced the Ruff and archive secret findings. Neither result proves the original scanner execution. [Eleven Terraform blocks](../../../ops/infrastructure-review/README.md#what-the-resource-count-covers) have no direct Checkov result. The platform lead owns mock coverage for those controls. The independent security reviewer retains the finding decisions and the verifier needs protected inputs and scanner records. Open.
+
+### RISK-01, RISK-08 and RISK-10 · Pilot scope on 22 December 2026
+
+[87c0468](../../../ops/infrastructure-review/README.md#pilot-identity-retest) detected nine previously accepted changes to simulated identities and subscription access. The platform owner must check both the planned addresses and the individual bindings. Effective access still requires independent assessment. The [local launch comparison](../../../ops/validation.md#pilot-plan-and-launch-regression) also showed that identical build reports can accompany different launch procedures. The independent verifier needs separately protected evidence of the actual workflow and builder. These risks remain open for implementation review.
+
+### RISK-10 · Workflow identity on 22 December 2026
+
+The [workflow branch retest](../../../ops/validation.md#workflow-identity-regression) rejected a later workflow commit and inconsistent references. A runner can still supply internally consistent values without proving which code ran. The platform reviewer must verify the protected source, workflow and lock review, credential boundaries and actual execution. The independent verifier must bind the builder and artifact to those records. The selected source remains on hold.
+
+### RISK-10 · Actions records on 22 December 2026
+
+At [8a02aa3](../../../ops/validation.md#actions-attempt-regression), the checker rejected two skipped jobs and inconsistent attempts. The synthetic success controls show why a match alone cannot authenticate the records. The release maintainer must obtain authentic, current responses from the reviewed run and compare actual workflow bytes and reports. The independent verifier retains the builder and artifact decision. The security reviewer retains the existing CI process findings. Open.
+
+### RISK-10 · Public Actions logs on 22 December 2026
+
+The original job would expose the build report in public logs. The [71f867a local trials](../../../ops/validation.md#public-workflow-rehearsal) suppressed builder output and diagnostics. Keep the delivery workflow disabled until the reviewed fix is integrated. The platform owner must verify the actual runner, effective rules and logs. Independent confirmation is pending.

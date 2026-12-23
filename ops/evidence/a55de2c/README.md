@@ -20,6 +20,8 @@ The developer comparator denied a candidate with no independent review. Archive 
 
 Review the source before running it. Use a clean checkout of the exact implementation, the [pinned tools](../../../ci/replay.py), a private empty scratch directory outside that checkout and a copy of this evidence directory. Set `scratch` and `evidence` to their absolute paths. For a developer replay the recorded `manifest_sha` is `7643f49090dfc3a1593d049fbd8cbe0d76fe70d03727a50c3f3d8f1c1b55d573` and `build_sha` is `9f8b0ed5fbaf1f0f35d68995780dbc734fa55a293924a947090b308b2f956bb7`. An independent verifier must supply both from separately protected records. This comparison checks report bytes. Repeat the [scanner procedures](../ab4b5a2/README.md#recheck-without-a-network) to verify execution, scope and findings.
 
+Set `review_tool` to the absolute path of a separately reviewed copy of [reconcile.py at 7cf18ea](https://github.com/vjsequi/renewable-energy-intelligence/blob/7cf18eaedab55b46829f5a3110e0eaaa057f20ce/ops/security-review/reconcile.py), outside the candidate. Use the [full checkout comparison](../../security-review/README.md#verify-a-clean-reviewer-checkout) before and after this procedure. Set `full_tar` to the absolute path of the first complete export and `full_sha` to its separately retained SHA-256. Keep the export outside the candidate. Run the comparisons from the reviewer environment with the original pins. Keep the reviewer inputs and tool inaccessible to the build worker. This local example assumes trusted tools and a private workspace. It cannot establish those isolation controls.
+
 ~~~bash
 set -euo pipefail
 umask 077
@@ -33,13 +35,20 @@ do
     git show "$revision:ops/evidence/7b20d84/$report" > "$packet/$report"
 done
 git -c tar.umask=0002 archive --format=tar "$revision" -- analytics clients collectors \
-    config ops services simulator terraform pyproject.toml uv.lock |
-    python -I -B ops/evidence/recheck.py "$packet/manifest.json" "${manifest_sha:?}"
+    config ops services simulator terraform pyproject.toml uv.lock > "$packet/source.tar"
+python -I -S -B "${review_tool:?}" --coverage \
+    "$packet/manifest.json" "${manifest_sha:?}" "${full_tar:?}" "${full_sha:?}" "$revision"
+python -I -B ops/evidence/recheck.py "$packet/manifest.json" "$manifest_sha" < "$packet/source.tar"
 python -I -B ci/candidate.py "$revision" --pinned > "$packet/build.json"
-test "$(sha256sum < "$packet/build.json" | cut -d' ' -f1)" = "${build_sha:?}"
+python -I -S -B "${review_tool:?}" --build \
+    "$packet/manifest.json" "$manifest_sha" "$packet/build.json" "${build_sha:?}" "$revision"
 test -z "$(git status --porcelain)"
 echo "Local match only. Release remains on hold."
 ~~~
+
+The [scanner comparison](../../validation.md#scanner-coverage-regression) checks the selected archive against the complete export, including paths, bytes and modes. It compares the recorded Bandit and ESLint file lists with their expected scope and checks all nine exit records. Ruff records findings only. [Repeat the scans](../../security-review/README.md#checking-scanner-scope) to check execution. A matching exit code of 1 still requires finding review.
+
+The [combined check](../../validation.md#build-report-regression) requires the report hash supplied by the reviewer to match `pinnedRecord` in the verified manifest. It then compares the actual bytes with the sorted JSON line expected for this pilot, including 26 dashboard checks, four release checks, 11 direct and 108 transitive packages and 534 distributions. Revisit those expectations when the reviewed build format or coverage changes. A match retains `HOLD`. Do not substitute a portable result, a normalized archive or a pin taken from the report itself.
 
 ## Check the later evidence edit separately
 
@@ -113,3 +122,29 @@ The delivery lead compared three local archives with their retained checksum lis
 For reproduction, read the ELF `.go.buildinfo` section without executing the tool. Decode its two length-prefixed strings and remove the 16-byte framing at both ends of the second string. Hash the unmodified metadata from `path` through the final LF. In table order the SHA-256 values are `90b41b5402013e46f561131ca40b89f88548e78346e1a60f978cc3f66058d4c4`, `649f840585f5a094455247113965cf57a1cd50e1a672775bf3195e467a0feaa9` and `ff907fd97cd43cc14bb5fc09e08b5ade0d97e3080592c9998bf25366f2655d01`. Count only `dep` rows. All but the Gitleaks development entry carry an `h1` checksum. No replacements were declared.
 
 The first archive comparison assumed one framed block and stopped. Each archive member contains two identical copies. Only one follows the compiler string. Both matched the corresponding ELF section. The build lead should bind the 280 rows, main modules and Go versions to their respective binaries in a separate reproducible report. The security reviewer retains the provenance and advisory decisions.
+
+## Scanner and Terraform comparison
+
+**22 December 2026 · T045 · [81c9929](https://github.com/vjsequi/renewable-energy-intelligence/commit/81c992981b0945817ef6d5b58d44fd6557891836).** The build worker extracted the Go section from each retained archive member using the ELF section table. The [offline reader](../../../ci/README.md#check-the-dependencies-of-the-scanning-tools) located the inline Go header in each pinned file. Both methods agreed on all 280 dependency rows. Sort arrays of manifest input label, module name, verbatim version and `h1` checksum or null. Serialize the array of rows as compact JSON with one final LF. Its SHA-256 is `3da79e5e234a4d53c5db31735791401c559dd9016dc149ee56600b28e769cc1c`.
+
+The delivery lead compared these rows with the [345 embedded Terraform rows](../7b20d84/terraform-modules.tsv). Match the two binary labels to `terraform-1.17.3` and `terraform-provider-google-8.12.0` explicitly. The first join failed because the latter file name ends in `_v8.12.0_x5`. Preserve `UNKNOWN` and convert `NOT_EMBEDDED` to null.
+
+| Included rows | Rows | Module and version pairs | Pairs repeated across binaries | Rows missing checksums |
+| --- | ---: | ---: | ---: | ---: |
+| Three scanners, dependencies only | 280 | 245 | 33 | 1 |
+| Plus both Terraform inventories | 625 | 476 | 89 | 15 |
+| Plus two scanner main modules and three Go standard library versions | 630 | 480 | 90 | 20 |
+
+All 89 repeated pairs in the middle row have equal checksums. The last row adds a shared standard library version, `go1.26.10`, with no checksum in either TFLint or the provider. Across the five binaries 87 module names have multiple versions. An equal checksum identifies the same declared input across parents. It cannot establish whether an advisory applies. The release maintainer owns source evidence for the [modified and development builds](#go-dependencies-in-the-scanning-tools). Independent verification remains open.
+
+## Reconciliation of the thirteen redacted locations
+
+The delivery lead matched the [retained locations](secrets.json) in the frozen export and the 115-commit history including merge diffs. For each location the file matched byte for byte in the reported historical commit, the a55de2c tree and its tar. All 13 checks rejected a one-character substitution in the referenced field. No scanner rule changed.
+
+| Historical commit | Metadata and cross-check |
+| --- | --- |
+| [3c185a9](https://github.com/vjsequi/renewable-energy-intelligence/commit/3c185a920873b1d203d08df3018f22a26e420e86) | Ten [module checksums](../7b20d84/README.md#separate-check-of-the-evidence-files) matched the embedded module, version and binary above. [Manifest line 44](../7b20d84/manifest.json#L44) matched the digest of the complete [earlier report](../7b20d84/secrets.json). |
+| [3c185a9](https://github.com/vjsequi/renewable-energy-intelligence/commit/3c185a920873b1d203d08df3018f22a26e420e86) | [Line 35](../7b20d84/manifest.json#L35) matched the signing subkey in both retained `VALIDSIG` records. The first comparison used the primary fingerprint and failed. Both signatures identify the same subkey and its separate primary key in the [saved key record](../../toolchain-checks.md#terraform-and-google-provider). Publisher trust remains open. |
+| [55697b0](https://github.com/vjsequi/renewable-energy-intelligence/commit/55697b0b1027411d7c3dd1ceabce75f7353c7785) | [Manifest line 40](../ab4b5a2/manifest.json#L40) matched the SHA-256 of the [redacted report](../ab4b5a2/secrets.json) in that commit. |
+
+The later [evidence edit](#check-the-later-evidence-edit-separately) remains outside these 13. The security reviewer retains all dispositions. This review used the existing redacted scans and did not rescan unrelated history.
