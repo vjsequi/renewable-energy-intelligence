@@ -64,7 +64,13 @@ for ref in codex%2F001-portfolio-lld main; do
   echo "$ref"
   gh api "repos/$repo/rules/branches/$ref" --jq '.[] | {type, parameters, ruleset_id}'
 done
+gh pr checks "${PR_NUMBER:?supply the delivery PR number}" --repo "$repo" --required
 ~~~
+
+Confirm the required check is named `pr-build` and follows the current PR head.
+The [first PR 7 job](https://github.com/vjsequi/renewable-energy-intelligence/actions/runs/51421542119/job/158891148957)
+ran before the [rule](https://github.com/vjsequi/renewable-energy-intelligence/rules/30367116)
+went live. GitHub can count an existing result. Check the next push separately.
 
 ## Run locally
 
@@ -467,17 +473,18 @@ for ref in main codex%2F001-portfolio-lld; do
 done
 ~~~
 
-**First build**
+#### First build
 
 The `source` job runs after a push or dispatch. Requiring it before merge
 would leave the pull request waiting for a check it cannot start. Keep it
 out of the required status checks. The [pull request build](#pull-request-build)
 uses its own trigger and isolated job.
 
-Before activation, independently review the [checkout and public log changes](https://github.com/vjsequi/renewable-energy-intelligence/blob/71f867a7021f3b3f83b30a543962a1cdfd890b57/.github/workflows/rei-ci.yml)
-and the resulting tree. The earlier workflow prints the private report to
-stdout. Keep it disabled. Integrate the reviewed fix only with separate
-human approval. Verify the [hosted execution prerequisites](#hosted-execution-and-independent-review)
+The [integrated workflow at 242e5ec](https://github.com/vjsequi/renewable-energy-intelligence/blob/242e5ec6a25e6068bfef38becd8664026f6ef954/.github/workflows/rei-ci.yml)
+includes the report digest change from `71f867a` and suppresses checkout
+diagnostics as of `8cb1f24`. Earlier versions can expose private output.
+Keep them disabled. Before activation, independently review the workflow,
+source and locks at the proposed revision. Verify the [hosted execution prerequisites](#hosted-execution-and-independent-review)
 on the actual target. Confirm the standard Linux runner fits the owner's cost limit and that
 only authorized maintainers can change the variable and workflow. Treat any
 unverified condition as a hold.
