@@ -42,9 +42,13 @@ jobs:
         run: |
           set -euo pipefail
           umask 077
-          git checkout --detach "$GITHUB_SHA"
-          checkout_status=$(git status --porcelain)
-          test -z "$checkout_status"
+          # Git can print the commit subject, paths and attribute warnings.
+          if ! git checkout --detach "$GITHUB_SHA" >/dev/null 2>&1 ||
+             ! checkout_status=$(git status --porcelain 2>/dev/null) ||
+             [[ -n "$checkout_status" ]]; then
+            echo 'Checkout verification failed.' >&2
+            exit 1
+          fi
           # Keep the report and diagnostics out of public logs. With pipefail,
           # the assignment fails even when sha256sum consumes partial output.
           report=$(

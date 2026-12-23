@@ -13,7 +13,8 @@ The [pr-build job](../.github/workflows/rei-pr.yml) checks GitHub's proposed
 merge commit for pull requests into `main` or `codex/001-portfolio-lld`. It
 uses a standard Ubuntu runner with an empty permissions map, fetches the
 public commit anonymously into bare Git and compares two full archive hashes.
-It compiles Python in memory and checks JavaScript module syntax on stdin.
+It compiles Python from the original bytes so the interpreter checks each
+encoding declaration. It checks JavaScript module syntax on stdin.
 The job never checks out the tree, runs application code, loads dependencies
 or uploads files. Logs show counts and the PR archive digest on success.
 That digest covers a different export from the candidate build.
@@ -21,6 +22,16 @@ That digest covers a different export from the candidate build.
 Run `python -B -m pytest -p no:cacheprovider -q tests/build_review/test_pr_check.py`
 for file-only examples, including a moved tip and invalid source. Review workflow
 changes as executable code. A PR can change the very checks it proposes.
+
+For a full offline regression in the locked environment, use a fresh private
+`TMPDIR` and run the following from the clean checkout. Pytest removes each
+passing test's scratch directory and retains failures for investigation.
+Keep the test report outside the checkout and the scratch directory.
+
+~~~bash
+python -B -m pytest -p no:cacheprovider -o tmp_path_retention_policy=failed \
+  -o tmp_path_retention_count=1 -q -rs
+~~~
 
 After observing a successful run, use `pr-build` from GitHub Actions for a
 required PR check where the workflow is available. Verify the same check runs
@@ -351,7 +362,13 @@ For the reproducibility exercise add `--pinned`. This requires the [recorded Git
 
 ### Hosted execution and independent review
 
-Before executing the candidate, a reviewer can [compare the complete checkout](../ops/security-review/README.md#verify-a-clean-reviewer-checkout) against a separately pinned full export. Keep `-B` in the Python command and repeat the comparison afterwards. A [local control](../ops/validation.md#full-checkout-regression) left ignored bytecode while producing the same report. The [fetch correction](../ops/validation.md#fetch-isolation-regression) at 7befb48 is on a separate branch. Neither this workflow nor a55de2c contains that correction.
+Before executing the candidate, a reviewer can [compare the complete checkout](../ops/security-review/README.md#verify-a-clean-reviewer-checkout) against a separately pinned full export. Keep `-B` in the Python command and repeat the comparison afterwards. A [local control](../ops/validation.md#full-checkout-regression) left ignored bytecode while producing the same report.
+
+This workflow includes the [fetch correction](../ops/validation.md#fetch-isolation-regression)
+introduced in `7befb48`. The historical build at `a55de2c` predates it.
+Checkout and status checks suppress Git diagnostics because they can include
+commit subjects and file paths. A failed command or dirty tree stops the job
+before the candidate runs.
 
 The workflow recognises pushes to `main` and `codex/001-portfolio-lld`. Manual dispatch requires the workflow on the default branch. The job requires this repository, an allowed protected branch and the explicit repository variable `REI_CI_ENABLED=true`. No variable or permission was changed. A skipped job supplies no test evidence, even if a status display appears green.
 
@@ -427,8 +444,8 @@ done
 
 The `source` job runs after a push or dispatch. Requiring it before merge
 would leave the pull request waiting for a check it cannot start. Keep it
-out of the required status checks. A pull request check would need its own
-reviewed trigger and isolated job.
+out of the required status checks. The [pull request build](#pull-request-build)
+uses its own trigger and isolated job.
 
 Before activation, independently review the [checkout and public log changes](https://github.com/vjsequi/renewable-energy-intelligence/blob/71f867a7021f3b3f83b30a543962a1cdfd890b57/.github/workflows/rei-ci.yml)
 and the resulting tree. The earlier workflow prints the private report to

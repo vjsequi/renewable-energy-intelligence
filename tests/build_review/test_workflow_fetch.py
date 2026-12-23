@@ -126,6 +126,41 @@ def test_fetches_only_event_and_builds_without_marker(lab, branch):
     assert set(keys) <= {"PATH", "HOME", "LC_ALL", "TZ", "LC_CTYPE"}
 
 
+def test_build_keeps_commit_subject_and_attribute_warnings_private(lab):
+    checkout, event, marker, step, git = lab
+    git("checkout", "-q", "--detach", event)
+    (checkout.parent / "source" / ".gitattributes").write_text("* -!PRIVATE_ATTRIBUTE\n")
+    git("add", ".gitattributes")
+    git("commit", "-qm", "PRIVATE_SUBJECT")
+    revision = git("rev-parse", "HEAD")
+    assert step(0, revision, marker).returncode == 0
+    result = step(1, revision)
+    expected = hashlib.sha256(b"fixture-private-report\n").hexdigest()
+    assert result.returncode == 0
+    assert result.stdout == f"Candidate report SHA-256 {expected} (HOLD)\n"
+    assert not result.stderr
+
+
+@pytest.mark.parametrize("command,code", [("checkout", 21), ("status", 22), ("status", 0)])
+def test_failed_or_dirty_checkout_stops_privately_before_build(lab, command, code):
+    checkout, event, marker, step, _ = lab
+    assert step(0, event, marker).returncode == 0
+    prefix = f"""
+    git() {{
+      if [[ "$1" == {command} ]]; then
+        if [[ {code} -eq 0 || "$1" == checkout ]]; then echo ' M PRIVATE_PATH'; fi
+        echo 'PRIVATE_DIAGNOSTIC' >&2
+        return {code}
+      fi
+      command git "$@"
+    }}
+    """
+    result = step(1, event, prefix=prefix)
+    assert result.returncode != 0
+    assert not result.stdout and result.stderr == "Checkout verification failed.\n"
+    assert not (checkout.parent / "home" / "probe.json").exists()
+
+
 @pytest.mark.parametrize("revision", ["", "HEAD", "a" * 39, "a" * 41, "X" * 40, "a" * 40 + " "])
 def test_invalid_event_rejected_before_git_init(lab, revision):
     checkout, _, marker, step, _ = lab

@@ -103,6 +103,21 @@ def test_syntax_error_blocks_without_exposing_source(check, name):
     assert result.returncode != 0 and digest not in result.stdout
 
 
+def test_python_rejects_bytes_inconsistent_with_declared_encoding(check):
+    source, _, execute = check
+    (source / "check.py").write_bytes(b'# coding: ascii\nlabel = "PRIVATE_MARKER \xc3\xb1"\n')
+    result, digest = execute()
+    assert result.returncode != 0 and digest not in result.stdout
+    assert "Python compilation failed" in result.stdout
+
+
+def test_python_accepts_valid_declared_non_utf8_source(check):
+    source, _, execute = check
+    (source / "check.py").write_bytes(b'# coding: latin-1\nlabel = "PRIVATE_MARKER \xf1"\n')
+    result, digest = execute()
+    assert result.returncode == 0 and digest in result.stdout
+
+
 @pytest.mark.parametrize("names", [("check.py",), ("test.mjs", "check.js")])
 def test_no_empty_language_pass(check, names):
     source, _, execute = check

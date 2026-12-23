@@ -50,7 +50,8 @@ jobs:
               data = subprocess.check_output(["git", "cat-file", "blob", oid])
               if path.endswith(b".py"):
                   try:
-                      compile(data.decode("utf-8-sig"), "<source>", "exec")
+                      # Let Python validate the file's encoding declaration against the bytes.
+                      compile(data, "<source>", "exec")
                   except (SyntaxError, ValueError):
                       print("Python compilation failed")
                       sys.exit(1)
