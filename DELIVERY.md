@@ -12,6 +12,12 @@ On 22 December 2026 the owner selected Project 3 for day-to-day planning. At eac
 
 **First reconciliation pending.** Start with [T045 and its blockers](DELIVERY.md#release-evidence-and-blockers), then [T039 and its separate reviews](ops/validation.md#separate-review-records). Match existing project items and views before adding work. The initial project read was denied, so the results below have not yet been checked against the board.
 
+### Delivery branch build requirement · 23 December 2026
+
+[PR 6](https://github.com/vjsequi/renewable-energy-intelligence/pull/6) landed at [242e5ec](https://github.com/vjsequi/renewable-energy-intelligence/commit/242e5ec6a25e6068bfef38becd8664026f6ef954) under the owner's one-time review exception. Its tree matched the tested preview `0d6aedeb`. The full rerun passed 840 Python tests and the separate technical rerun passed all 312 build-review cases. Both local build profiles on the merge passed 26 dashboard and four release smoke checks. The [protected source job](https://github.com/vjsequi/renewable-energy-intelligence/actions/runs/51398006279/job/158809623097) skipped every step. The evidence checker retained HOLD.
+
+The [successful PR check](https://github.com/vjsequi/renewable-energy-intelligence/actions/runs/51395403989/job/158800561373) ran against delivery. The [additional ruleset](ci/README.md#require-the-build-on-the-delivery-branch) targets only that branch because `main` lacks the workflow. The initial write was denied. The repository administrator owns activation and the build lead should verify both effective rule lists and the next PR. T045 still needs independent source review, authenticated build evidence and current findings. Refresh the T039 handoff for the selected revision. Project 3 reconciliation remains pending.
+
 ### PR 6 review fixes · 23 December 2026
 
 The [review fixes](https://github.com/vjsequi/renewable-energy-intelligence/commit/8cb1f241f1f4a96f88232c58721665a0fd7520f5) check Python's declared encoding against the source bytes, suppress Git checkout diagnostics and correct the history of the fetch fix. Six new regression cases failed before the fixes. All 69 workflow and candidate tests passed on the corrected tree `4cccf5c5848084acd6019daea2b2584f3943c49a`. The candidate check rejected an earlier working copy whose workflow differed from its commit.

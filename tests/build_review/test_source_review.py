@@ -1,4 +1,4 @@
-"""ST-10B. Check the ruleset proposed for the two branches allowed to run CI."""
+"""ST-10B. Check the shared review rules and the delivery-only PR build rule."""
 
 import json
 from pathlib import Path
@@ -31,3 +31,27 @@ def test_source_review_covers_every_build_branch_without_bypasses():
     assert review["require_last_push_approval"] is True
     assert review["dismiss_stale_reviews_on_push"] is True
     assert review["required_review_thread_resolution"] is True
+
+
+def test_delivery_build_requires_only_the_observed_actions_job_on_delivery():
+    policy = json.loads((ROOT / "ci/rei-pr-build.json").read_bytes(), object_pairs_hook=unique)
+    workflow = yaml.load(
+        (ROOT / ".github/workflows/rei-pr.yml").read_text(), Loader=yaml.BaseLoader
+    )
+    delivery = "codex/001-portfolio-lld"
+    assert delivery in workflow["on"]["pull_request"]["branches"]
+    assert policy["target"] == "branch"
+    assert policy["enforcement"] == "active"
+    assert policy["bypass_actors"] == []
+    assert policy["conditions"] == {
+        "ref_name": {"include": [f"refs/heads/{delivery}"], "exclude": []}
+    }
+
+    (rule,) = policy["rules"]
+    assert rule["type"] == "required_status_checks"
+    (check,) = rule["parameters"]["required_status_checks"]
+    # GitHub Actions reported this app ID on PR 6. A same-name status from another
+    # integration must not satisfy the rule.
+    assert check == {"context": "pr-build", "integration_id": 15368}
+    job = workflow["jobs"][check["context"]]
+    assert "name" not in job and "if" not in job

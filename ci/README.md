@@ -39,6 +39,33 @@ on PRs into each target before requiring it there. Keep `source` separate.
 It runs after a protected push or dispatch and still requires explicit opt-in.
 A PR build provides no runtime, provenance or release approval.
 
+### Require the build on the delivery branch
+
+The [delivery ruleset](rei-pr-build.json) adds one required status check to
+`codex/001-portfolio-lld`. It matches the [successful PR 6 job](https://github.com/vjsequi/renewable-energy-intelligence/actions/runs/51395403989/job/158800561373)
+by name (`pr-build`) and GitHub Actions app ID (`15368`). It has no bypass
+actors and does not require syncing the branch before every merge. The
+[shared review ruleset](source-review.json) still protects both branches.
+Keep this check off `main` until a PR targeting it demonstrates the check.
+
+1. In **Settings → Rules → Rulesets**, inspect the effective rules first.
+   If the check is already required, verify its source and avoid a duplicate.
+2. Select **New ruleset → Import a ruleset** and load `ci/rei-pr-build.json`.
+   Confirm **Active**, only `codex/001-portfolio-lld`, and `pr-build` from
+   **GitHub Actions**. Keep **REI source review** unchanged. Choose **Create**.
+3. Check both effective rule lists below. Only delivery should gain a
+   `required_status_checks` rule with the above context and integration ID.
+   Both must retain deletion, force push and review protection. On the next
+   PR into delivery, confirm GitHub shows `pr-build` as required.
+
+~~~bash
+repo=vjsequi/renewable-energy-intelligence
+for ref in codex%2F001-portfolio-lld main; do
+  echo "$ref"
+  gh api "repos/$repo/rules/branches/$ref" --jq '.[] | {type, parameters, ruleset_id}'
+done
+~~~
+
 ## Run locally
 
 Use a private, independently reviewed checkout containing the recipe, checker,
