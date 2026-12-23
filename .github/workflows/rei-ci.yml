@@ -24,15 +24,36 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$GITHUB_WORKFLOW_SHA" = "$GITHUB_SHA"
+          test -n "$GITHUB_REF"
+          test "$GITHUB_WORKFLOW_REF" = "vjsequi/renewable-energy-intelligence/.github/workflows/rei-ci.yml@$GITHUB_REF"
+          [[ -v GH_TOKEN && ${#GH_TOKEN} -gt 0 ]]
+          export -n GH_TOKEN
           git init -q
-          git -c credential.helper= -c 'credential.helper=!gh auth git-credential' \
-            fetch --no-tags --no-recurse-submodules --depth=1 \
-            https://github.com/vjsequi/renewable-energy-intelligence.git "$GITHUB_SHA"
+          export GH_TOKEN
+          GIT_TERMINAL_PROMPT=0 \
+            git -c credential.helper= -c 'credential.helper=!gh auth git-credential' \
+              fetch --no-tags --no-recurse-submodules --depth=1 \
+                https://github.com/vjsequi/renewable-energy-intelligence.git "$GITHUB_SHA"
+          unset GH_TOKEN
+          fetched=$(git rev-parse --verify 'FETCH_HEAD^{commit}')
+          test "$fetched" = "$GITHUB_SHA"
       - name: Build twice and test the exported source
         run: |
           set -euo pipefail
           umask 077
-          git checkout --detach "$GITHUB_SHA"
-          test -z "$(git status --porcelain)"
-          env -i PATH="$PATH" HOME="$RUNNER_TEMP" LC_ALL=C TZ=UTC \
-            python3 -I -S -B ci/candidate.py "$GITHUB_SHA"
+          # Git can print the commit subject, paths and attribute warnings.
+          if ! git checkout --detach "$GITHUB_SHA" >/dev/null 2>&1 ||
+             ! checkout_status=$(git status --porcelain 2>/dev/null) ||
+             [[ -n "$checkout_status" ]]; then
+            echo 'Checkout verification failed.' >&2
+            exit 1
+          fi
+          # Keep the report and diagnostics out of public logs. With pipefail,
+          # the assignment fails even when sha256sum consumes partial output.
+          report=$(
+            env -i PATH="$PATH" HOME="$RUNNER_TEMP" LC_ALL=C TZ=UTC \
+              python3 -I -S -B ci/candidate.py "$GITHUB_SHA" 2>/dev/null | sha256sum
+          )
+          test "$report" != "$(sha256sum </dev/null)"
+          printf 'Candidate report SHA-256 %s (HOLD)\n' "${report%% *}"

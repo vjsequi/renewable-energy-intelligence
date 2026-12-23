@@ -1,0 +1,70 @@
+name: REI pull request checks
+
+on:
+  pull_request:
+    branches: [main, codex/001-portfolio-lld]
+
+permissions: {}
+
+jobs:
+  pr-build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Rebuild the proposed archive and check source syntax
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = "vjsequi/renewable-energy-intelligence"
+          [[ "$GITHUB_REF" =~ ^refs/pull/[0-9]+/merge$ ]]
+          [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]]
+
+          # Git warnings can include input text. Emit only fixed diagnostics and totals.
+          exec 2>/dev/null
+          trap 'echo "PR build failed. Reproduce the check locally for details."' ERR
+          # Fetch public Git objects without checking out or running the application.
+          git init -q --bare
+          GIT_TERMINAL_PROMPT=0 git -c credential.helper= fetch -q \
+            --no-tags --no-recurse-submodules --depth=1 \
+            https://github.com/vjsequi/renewable-energy-intelligence.git "$GITHUB_SHA"
+          fetched=$(git rev-parse --verify 'FETCH_HEAD^{commit}')
+          test "$fetched" = "$GITHUB_SHA"
+
+          first=$(git archive --format=tar "$fetched" | sha256sum)
+          second=$(git archive --format=tar "$fetched" | sha256sum)
+          test "$first" = "$second"
+
+          # Read blobs, not paths. Keep filenames, source and diagnostics out of the log.
+          python3 -I -S -B - "$fetched" <<'PY'
+          import subprocess
+          import sys
+
+          tree = subprocess.check_output(["git", "ls-tree", "-rz", sys.argv[1]])
+          python = javascript = 0
+          for entry in tree.rstrip(b"\0").split(b"\0"):
+              meta, path = entry.split(b"\t", 1)
+              mode, kind, oid = meta.split()
+              if mode not in (b"100644", b"100755") or kind != b"blob":
+                  sys.exit("Unexpected file type")
+              if not path.endswith((b".py", b".js", b".mjs")):
+                  continue
+              data = subprocess.check_output(["git", "cat-file", "blob", oid])
+              if path.endswith(b".py"):
+                  try:
+                      # Let Python validate the file's encoding declaration against the bytes.
+                      compile(data, "<source>", "exec")
+                  except (SyntaxError, ValueError):
+                      print("Python compilation failed")
+                      sys.exit(1)
+                  python += 1
+              else:
+                  result = subprocess.run(["node", "--input-type=module", "--check"],
+                                          input=data, capture_output=True)
+                  if result.returncode:
+                      print("JavaScript syntax check failed")
+                      sys.exit(1)
+                  javascript += 1
+          if not python or not javascript:
+              sys.exit("Missing Python or JavaScript inputs")
+          print(f"Checked {python} Python and {javascript} JavaScript files")
+          PY
+          printf 'PR archive SHA-256 %s\n' "${first%% *}"

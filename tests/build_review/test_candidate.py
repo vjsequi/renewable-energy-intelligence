@@ -116,3 +116,40 @@ def test_st10c_missing_node_tool_never_reports_success(tmp_path):
     )
     assert result.returncode != 0 and not result.stdout
     assert result.stderr == b"HOLD. Candidate check failed.\n"
+
+
+@pytest.mark.parametrize(
+    ("status", "should_build"),
+    [("clean", True), ("dirty", False), ("unavailable", False)],
+)
+def test_st10b_checkout_must_be_confirmed_clean(tmp_path, status, should_build):
+    """Exercise the build shell with a local Git double and a marker in place of the builder."""
+    flow = yaml.load(FLOW.read_text(), Loader=yaml.BaseLoader)
+    build = flow["jobs"]["source"]["steps"][1]["run"]
+    doubles = """
+    git() {
+      case "$1" in
+        checkout) return 0 ;;
+        status)
+          case "$FIXTURE" in
+            clean) return 0 ;;
+            dirty) echo ' M ci/replay.py' ;;
+            unavailable) return 128 ;;
+          esac ;;
+        *) return 2 ;;
+      esac
+    }
+    env() { touch "$RUNNER_TEMP/started"; echo 'synthetic report'; }
+    """
+    run = subprocess.run(
+        ["bash", "--noprofile", "--norc"],
+        cwd=tmp_path,
+        env={"FIXTURE": status, "GITHUB_SHA": "a" * 40, "RUNNER_TEMP": str(tmp_path)},
+        input=doubles + build,
+        text=True,
+        capture_output=True,
+        check=False,
+        timeout=5,
+    )
+    assert (tmp_path / "started").exists() is should_build
+    assert (run.returncode == 0) is should_build

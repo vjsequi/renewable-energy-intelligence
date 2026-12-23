@@ -7,6 +7,38 @@ The [historical packet](../ops/evidence/7b20d84/README.md) was added in
 `3c185a920873b1d203d08df3018f22a26e420e86`. The replay recipe comes later.
 No image, installed runtime, later change or deployed service is covered.
 
+## Pull request build
+
+The [pr-build job](../.github/workflows/rei-pr.yml) checks GitHub's proposed
+merge commit for pull requests into `main` or `codex/001-portfolio-lld`. It
+uses a standard Ubuntu runner with an empty permissions map, fetches the
+public commit anonymously into bare Git and compares two full archive hashes.
+It compiles Python from the original bytes so the interpreter checks each
+encoding declaration. It checks JavaScript module syntax on stdin.
+The job never checks out the tree, runs application code, loads dependencies
+or uploads files. Logs show counts and the PR archive digest on success.
+That digest covers a different export from the candidate build.
+
+Run `python -B -m pytest -p no:cacheprovider -q tests/build_review/test_pr_check.py`
+for file-only examples, including a moved tip and invalid source. Review workflow
+changes as executable code. A PR can change the very checks it proposes.
+
+For a full offline regression in the locked environment, use a fresh private
+`TMPDIR` and run the following from the clean checkout. Pytest removes each
+passing test's scratch directory and retains failures for investigation.
+Keep the test report outside the checkout and the scratch directory.
+
+~~~bash
+python -B -m pytest -p no:cacheprovider -o tmp_path_retention_policy=failed \
+  -o tmp_path_retention_count=1 -q -rs
+~~~
+
+After observing a successful run, use `pr-build` from GitHub Actions for a
+required PR check where the workflow is available. Verify the same check runs
+on PRs into each target before requiring it there. Keep `source` separate.
+It runs after a protected push or dispatch and still requires explicit opt-in.
+A PR build provides no runtime, provenance or release approval.
+
 ## Run locally
 
 Use a private, independently reviewed checkout containing the recipe, checker,
@@ -330,11 +362,19 @@ For the reproducibility exercise add `--pinned`. This requires the [recorded Git
 
 ### Hosted execution and independent review
 
-Before executing the candidate, a reviewer can [compare the complete checkout](../ops/security-review/README.md#verify-a-clean-reviewer-checkout) against a separately pinned full export. Keep `-B` in the Python command and repeat the comparison afterwards. A [local control](../ops/validation.md#full-checkout-regression) left ignored bytecode while producing the same report. The [fetch correction](../ops/validation.md#fetch-isolation-regression) at 7befb48 is on a separate branch. Neither this workflow nor a55de2c contains that correction.
+Before executing the candidate, a reviewer can [compare the complete checkout](../ops/security-review/README.md#verify-a-clean-reviewer-checkout) against a separately pinned full export. Keep `-B` in the Python command and repeat the comparison afterwards. A [local control](../ops/validation.md#full-checkout-regression) left ignored bytecode while producing the same report.
+
+This workflow includes the [fetch correction](../ops/validation.md#fetch-isolation-regression)
+introduced in `7befb48`. The historical build at `a55de2c` predates it.
+Checkout and status checks suppress Git diagnostics because they can include
+commit subjects and file paths. A failed command or dirty tree stops the job
+before the candidate runs.
 
 The workflow recognises pushes to `main` and `codex/001-portfolio-lld`. Manual dispatch requires the workflow on the default branch. The job requires this repository, an allowed protected branch and the explicit repository variable `REI_CI_ENABLED=true`. No variable or permission was changed. A skipped job supplies no test evidence, even if a status display appears green.
 
 - Before activation the owner must authorise runner use within the cost limit. A platform reviewer must verify the actual protection, required independent review of source, workflow and locks, restrictions on bypass and control of the opt-in variable. Check that the job has no pilot credentials, deployment rights or write access. A protected flag alone cannot establish those controls.
+- Before starting Git, the fetch step requires the runner's `GITHUB_WORKFLOW_SHA` to match the event commit. It also checks `GITHUB_WORKFLOW_REF` against this repository, the exact workflow path and `GITHUB_REF`. Both push and manual dispatch must use the same workflow revision as the source. Missing or inconsistent values stop the job. The [offline tests](../tests/build_review/test_workflow_fetch.py) use file-only Git and synthetic values. These comparisons cannot authenticate the runner or establish that the workflow was independently reviewed.
+- The public build step logs only the SHA-256 of the candidate's stdout, including the final newline. It discards builder diagnostics. A failed builder or an empty stream stops the job before the digest is printed. Reproduce failures privately. The digest cannot authenticate the runner or replace an independently collected report.
 - Only the fetch step receives the built-in read token. It retrieves the event SHA from the fixed repository without running project code or saving the token. The next step checks out the commit and uses a minimal environment. No external actions, package installs, shared caches or publication steps are used. The hosted runner label and its preinstalled tools can change. Environment filtering cannot establish network isolation. Treat all output as preliminary developer evidence.
 - If protected branches are unavailable, leave the job disabled. An independent reviewer can retain the reviewed source ID, tree, workflow and lock hashes in a separately controlled record, then repeat the pinned build in isolation and compare all material and output digests. The reviewer must confirm whether this meets CTRL-10. Preserve unresolved findings and complete the [independent verification record](../ops/release.md#independent-verification-record-for-t045). Do not promote a candidate based on this check.
 
@@ -404,8 +444,8 @@ done
 
 The `source` job runs after a push or dispatch. Requiring it before merge
 would leave the pull request waiting for a check it cannot start. Keep it
-out of the required status checks. A pull request check would need its own
-reviewed trigger and isolated job.
+out of the required status checks. The [pull request build](#pull-request-build)
+uses its own trigger and isolated job.
 
 Before activation, independently review the [checkout and public log changes](https://github.com/vjsequi/renewable-energy-intelligence/blob/71f867a7021f3b3f83b30a543962a1cdfd890b57/.github/workflows/rei-ci.yml)
 and the resulting tree. The earlier workflow prints the private report to

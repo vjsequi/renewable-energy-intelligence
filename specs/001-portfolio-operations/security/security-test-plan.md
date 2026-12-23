@@ -12,6 +12,12 @@ For each control suffix A covers permitted operation, B denial and C failure. Ad
 
 [Solar refresh at 2af36e5](stage-5.md#solar-refresh-and-replay) adds local checks relevant to ST-03, ST-06A/B and ST-06D. Compare direct and cached results at each revision, including grants, weather expiry and late evidence. The 500-request exercise used 12 threads in one process. Distributed publication, independent load and assurance tests remain open.
 
+### ST-10B · Pull request build
+
+At [c0223f4](https://github.com/vjsequi/renewable-energy-intelligence/commit/c0223f494c2171cb4af0a201eccfc9678f56571c) the [13 local checks](../../../tests/build_review/test_pr_check.py) passed after fixing a synthetic Git attribute warning that printed input text. The initial test also failed when the workflow was absent. Repeat with a moving tip, bad syntax, missing language inputs, a link, wrong event metadata and a missing commit. Require no application execution or diagnostic input in job output.
+
+The [first hosted job](https://github.com/vjsequi/renewable-energy-intelligence/actions/runs/51179258222/job/158069144067) completed setup, the archive and syntax step, and teardown on `ubuntu-24.04`. The logged archive SHA-256 was `0ad6c032072af527403fd4f3ea3b4bab88a2f2d6341a2a22124da359765bcae3`. Reproduce with `git archive --format=tar a148b8b0c689dba0053a7b41d6e7d88b136f9a1b | sha256sum` using the retained GitHub preview object. Its tree `d2cfd6cd073ef179b00f8b5a17df43598149a84b` matched the local preview. New pushes change the preview. The independent platform reviewer must check each selected revision, the token permissions and the effective rules separately.
+
 ## Generation identity
 
 **D1 a7cd8dc · 20 December 2026 · Planned, unrun.** The project owner confirmed [SEC-01](security-requirements.md). Use isolated synthetic identities and a recording transport for these [CTRL-01](security-architecture.md) checks. Keep sanitized evidence by test and revision. Extend [C05, C06 and C78](../test-plan.md) without changing their expected results.

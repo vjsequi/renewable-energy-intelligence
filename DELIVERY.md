@@ -12,6 +12,18 @@ On 22 December 2026 the owner selected Project 3 for day-to-day planning. At eac
 
 **First reconciliation pending.** Start with [T045 and its blockers](DELIVERY.md#release-evidence-and-blockers), then [T039 and its separate reviews](ops/validation.md#separate-review-records). Match existing project items and views before adding work. The initial project read was denied, so the results below have not yet been checked against the board.
 
+### PR 6 review fixes · 23 December 2026
+
+The [review fixes](https://github.com/vjsequi/renewable-energy-intelligence/commit/8cb1f241f1f4a96f88232c58721665a0fd7520f5) check Python's declared encoding against the source bytes, suppress Git checkout diagnostics and correct the history of the fetch fix. Six new regression cases failed before the fixes. All 69 workflow and candidate tests passed on the corrected tree `4cccf5c5848084acd6019daea2b2584f3943c49a`. The candidate check rejected an earlier working copy whose workflow differed from its commit.
+
+The first technical review of the build suite recorded 211 passes and 95 setup errors when disk space ran out. Use the [bounded scratch settings](ci/README.md#pull-request-build) for the full rerun. The build lead owns the rerun and comparison with GitHub's new preview. The platform reviewer should repeat the three checks against that preview. The active [source review ruleset](https://github.com/vjsequi/renewable-energy-intelligence/rules/30267085) requires one approval on both targets. Keep the protected build disabled pending independent review. T045 and T039 remain on hold. Project 3 reconciliation remains pending.
+
+### First pull request build · 22 December 2026
+
+[PR 6](https://github.com/vjsequi/renewable-energy-intelligence/pull/6) adds the [pre-merge build](ci/README.md#pull-request-build) and includes the 71f867a checkout and public log changes. For head `c0223f494c2171cb4af0a201eccfc9678f56571c` against `cde059d1ecbe7e58be3be5a9f667b9090c622a4b`, [GitHub Actions attempt 1](https://github.com/vjsequi/renewable-energy-intelligence/actions/runs/51179258222/job/158069144067) built the proposed merge archive twice and checked 157 Python and 13 JavaScript files. The SHA-256 matched a separate local Git export of GitHub's temporary merge commit `a148b8b0c689dba0053a7b41d6e7d88b136f9a1b` (see [ST-10B](specs/001-portfolio-operations/security/security-test-plan.md#st-10b--pull-request-build)). The same tree passed 306 local build-review tests.
+
+Both target branches reported no effective rules at the time of this build. Verify each target before requiring `pr-build` from GitHub Actions. The platform reviewer should check the workflow and settings before enabling the separate protected `source` job. The [earlier skipped job](https://github.com/vjsequi/renewable-energy-intelligence/actions/runs/51175702643) has no test results. Keep T045 and T039 on hold and queue this evidence for Project 3.
+
 ## Workstream results and next actions
 
 The four workstream leads used the original REI kickoff briefs. Each began in a separate worktree at [3c185a9](https://github.com/vjsequi/renewable-energy-intelligence/commit/3c185a920873b1d203d08df3018f22a26e420e86). Their branch prefixes are `codex/rei-stage5-`. Each owner is responsible for preserving failures and submitting the tested revision and reproduction steps.
