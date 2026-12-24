@@ -139,7 +139,15 @@ def test_st10b_checkout_must_be_confirmed_clean(tmp_path, status, should_build):
         *) return 2 ;;
       esac
     }
-    env() { touch "$RUNNER_TEMP/started"; echo 'synthetic report'; }
+    env() {
+      if [[ "$*" == *--report-digests* ]]; then
+        cat >/dev/null
+        printf '%064d %064d %064d\\n' 1 2 3
+      else
+        touch "$RUNNER_TEMP/started"
+        echo 'synthetic report'
+      fi
+    }
     """
     run = subprocess.run(
         ["bash", "--noprofile", "--norc"],

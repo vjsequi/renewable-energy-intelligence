@@ -40,6 +40,7 @@ jobs:
           test "$fetched" = "$GITHUB_SHA"
       - name: Build twice and test the exported source
         run: |
+          set +x
           set -euo pipefail
           umask 077
           # Git can print the commit subject, paths and attribute warnings.
@@ -49,11 +50,16 @@ jobs:
             echo 'Checkout verification failed.' >&2
             exit 1
           fi
-          # Keep the report and diagnostics out of public logs. With pipefail,
-          # the assignment fails even when sha256sum consumes partial output.
-          report=$(
+          # Only log fixed digests after both processes succeed, even if a
+          # failed producer wrote a complete report before exiting.
+          digests=$(
             env -i PATH="$PATH" HOME="$RUNNER_TEMP" LC_ALL=C TZ=UTC \
-              python3 -I -S -B ci/candidate.py "$GITHUB_SHA" 2>/dev/null | sha256sum
+              python3 -I -S -B ci/candidate.py "$GITHUB_SHA" 2>/dev/null |
+            env -i PATH="$PATH" HOME="$RUNNER_TEMP" LC_ALL=C TZ=UTC \
+              python3 -I -S -B ci/candidate.py --report-digests "$GITHUB_SHA" 2>/dev/null
           )
-          test "$report" != "$(sha256sum </dev/null)"
-          printf 'Candidate report SHA-256 %s (HOLD)\n' "${report%% *}"
+          pattern='^([0-9a-f]{64}) ([0-9a-f]{64}) ([0-9a-f]{64})$'
+          [[ "$digests" =~ $pattern ]]
+          printf 'Candidate report SHA-256 %s (HOLD)\n' "${BASH_REMATCH[1]}"
+          printf 'Candidate excluding tools SHA-256 %s\n' "${BASH_REMATCH[2]}"
+          printf 'Tools SHA-256 %s\n' "${BASH_REMATCH[3]}"
