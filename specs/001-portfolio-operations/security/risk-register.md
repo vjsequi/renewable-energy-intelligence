@@ -20,6 +20,15 @@ Treat the three critical integrity risks first. Protect the shared read path and
 | RISK-09 | TH-09 | Low / High. Restricted evidence writers narrow exposure, but loss or excessive retention can undermine accountability. | CTRL-09 · Separate duties, minimize records and enforce deletion on restore. | Evidence custodian | ST-09A through ST-09D |
 | RISK-10 | TH-10 | Medium / High. A shared transitive dependency can alter all clients at once. | CTRL-10 · Pin inputs and verify provenance, checks and approval before promotion. | Release maintainer | ST-10A through ST-10D |
 
+### RISK-10 · Portable build evidence
+
+At [the report comparison revision](https://github.com/vjsequi/renewable-energy-intelligence/commit/c50d12e277ba95146c4111de989936a67e6f5e40), a tool change alone
+can explain a different full hash in the [local test](security-test-plan.md#st-10b--portable-report-comparison).
+The earlier hosted discrepancy remains unexplained. A compromised builder
+could emit consistent measurements. The release maintainer must verify
+builder identity, inputs and reports independently before promotion.
+Keep HOLD even when all three digests match.
+
 ### RISK-10 · Pull request checks
 
 The [pre-merge job at c0223f4](https://github.com/vjsequi/renewable-energy-intelligence/blob/c0223f494c2171cb4af0a201eccfc9678f56571c/.github/workflows/rei-pr.yml) requests no token permissions and reads public Git blobs without checking out the tree. A proposed change can also edit its workflow. The platform owner must enforce independent review of those changes and confirm the expected check source. The [ST-10B retest](security-test-plan.md#st-10b--pull-request-build) covers redaction and syntax. Trusted builder identity, runtime results and release authorization remain separate.
