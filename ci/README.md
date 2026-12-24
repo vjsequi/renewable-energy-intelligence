@@ -403,9 +403,10 @@ Checkout and status checks suppress Git diagnostics because they can include
 commit subjects and file paths. A failed command or dirty tree stops the job
 before the candidate runs.
 
-The workflow recognises pushes to `main` and `codex/001-portfolio-lld`. Manual dispatch requires the workflow on the default branch. The job requires this repository, an allowed protected branch and the explicit repository variable `REI_CI_ENABLED=true`. No variable or permission was changed. A skipped job supplies no test evidence, even if a status display appears green.
+The workflow recognises pushes to `main` and `codex/001-portfolio-lld`. Manual dispatch requires the workflow on the default branch. The job requires this repository, an allowed protected branch and the explicit repository variable `REI_CI_ENABLED=true`. A skipped job supplies no test evidence, even if a status display appears green.
 
-- Before activation the owner must authorise runner use within the cost limit. A platform reviewer must verify the actual protection, required independent review of source, workflow and locks, restrictions on bypass and control of the opt-in variable. Check that the job has no pilot credentials, deployment rights or write access. A protected flag alone cannot establish those controls.
+- For the Stage 5 delivery branch, follow [solo maintainer development builds](#solo-maintainer-development-builds). This procedure covers isolated developer checks only.
+- For other targets, keep the separate platform review before activation. Verify both protected branches, bypass restrictions, independent review of source, workflow and locks, control of the opt-in variable, and owner authorization within the cost limit. Deny pilot credentials, deployment rights and write access.
 - Before starting Git, the fetch step requires the runner's `GITHUB_WORKFLOW_SHA` to match the event commit. It also checks `GITHUB_WORKFLOW_REF` against this repository, the exact workflow path and `GITHUB_REF`. Both push and manual dispatch must use the same workflow revision as the source. Missing or inconsistent values stop the job. The [offline tests](../tests/build_review/test_workflow_fetch.py) use file-only Git and synthetic values. These comparisons cannot authenticate the runner or establish that the workflow was independently reviewed.
 - The public build step logs only the SHA-256 of the candidate's stdout, including the final newline. It discards builder diagnostics. A failed builder or an empty stream stops the job before the digest is printed. Reproduce failures privately. The digest cannot authenticate the runner or replace an independently collected report.
 - Only the fetch step receives the built-in read token. It retrieves the event SHA from the fixed repository without running project code or saving the token. The next step checks out the commit and uses a minimal environment. No external actions, package installs, shared caches or publication steps are used. The hosted runner label and its preinstalled tools can change. Environment filtering cannot establish network isolation. Treat all output as preliminary developer evidence.
@@ -473,6 +474,55 @@ for ref in main codex%2F001-portfolio-lld; do
 done
 ~~~
 
+### Solo maintainer development builds
+
+For Stage 5 on `codex/001-portfolio-lld`, a second agent can perform the
+technical platform review. The owner decides in chat. This lets a solo
+maintainer use the read-only `source` job for feedback without recruiting a
+second person or attesting to checks the agents performed. Keep the result
+as developer evidence with `promotion=HOLD`. The two agents may share
+an environment or miss the same defect. Disclose that limitation to the
+owner when requesting approval. Only the owner can decide whether to
+proceed with this development run. Existing release findings stay open.
+
+1. **Prepare the change.** The implementing agent tests the change, opens
+   the PR and checks the proposed merge tree. Record the PR, base and head
+   commits, preview tree and required GitHub Actions `pr-build` result.
+2. **Check the build.** A different agent who did not implement the change
+   inspects the diff and proposed inputs, including source, Terraform,
+   workflows, build scripts and locks. Check the [live rules on both branches](#protect-the-two-build-branches),
+   empty bypass lists and [required PR check](#require-the-build-on-the-delivery-branch).
+   Verify who can change the workflow and variable and confirm the standard
+   Ubuntu runner is within the approved cost limit. Only the fetch step may
+   receive the read token. Confirm no repository writes, pilot secrets,
+   cloud credentials, publishing or deployment. Report failures and any
+   gaps in visibility.
+3. **Ask once.** Explain the change, rationale, test results, risks and
+   recommendation. Identify the exact PR head, base and target. State whether
+   the request includes the review agent submitting its GitHub review, the
+   merge and the resulting source build. An explicit owner approval in chat
+   is sufficient for those named actions. Record the owner role, UTC time,
+   scope and evidence references. Keep private messages out of GitHub.
+   If the variable is true or its value is unknown, assume a merge will
+   start the job. Do not merge unless the decision covers that run.
+4. **Enforce the decision.** Only an eligible, authorized reviewer may
+   submit a GitHub approval. Label an agent review as automated. Never
+   self-approve, impersonate the owner or bypass a rule. Recheck both
+   revisions, the preview tree, required checks and review status before
+   merging. Stop on a changed input, missing control or blocking finding.
+   Refresh the evidence and obtain a new decision if the proposal changes.
+5. **Verify the result.** Compare the merged tree with the reviewed preview.
+   Check the [actual source attempt](#compare-one-actions-attempt-offline)
+   against the merge commit and record its outcome. Reading the variable may
+   be unavailable. Distinguish an owner-reported setting from an API
+   observation. Verify execution separately. A skipped job supplies no
+   test evidence.
+
+This procedure confers no independent human sign-off. Preserve the
+[separate verification roles](../ops/release.md#independent-verification-record-for-t045),
+Stage 6 assurance, Stage 7 QA and separate stage, risk and release decisions.
+It does not authorize changes to `main`, permissions, spend or deployment.
+
 #### First build
 
 The `source` job runs after a push or dispatch. Requiring it before merge
@@ -483,16 +533,15 @@ uses its own trigger and isolated job.
 The [integrated workflow at 242e5ec](https://github.com/vjsequi/renewable-energy-intelligence/blob/242e5ec6a25e6068bfef38becd8664026f6ef954/.github/workflows/rei-ci.yml)
 includes the report digest change from `71f867a` and suppresses checkout
 diagnostics as of `8cb1f24`. Earlier versions can expose private output.
-Keep them disabled. Before activation, independently review the workflow,
-source and locks at the proposed revision. Verify the [hosted execution prerequisites](#hosted-execution-and-independent-review)
-on the actual target. Confirm the standard Linux runner fits the owner's cost limit and that
-only authorized maintainers can change the variable and workflow. Treat any
-unverified condition as a hold.
+Keep them disabled. Apply the [hosted execution prerequisites](#hosted-execution-and-independent-review)
+to the actual target before the first build and on each subsequent change.
+The repository variable applies to both allowed branches. Review the effect
+on both before enabling it or introducing the workflow on another branch.
 
-Only then set the **repository variable** `REI_CI_ENABLED` to `true` under
-**Settings → Secrets and variables → Actions → Variables**. Setting it does
-not trigger a run. With a README-only default branch, use the next separately
-authorized, independently reviewed change to the delivery branch. Manual
+The **repository variable** `REI_CI_ENABLED` under **Settings → Secrets and
+variables → Actions → Variables** must be `true` for the job to run. Setting
+it does not trigger a run or grant merge approval. With a README-only default
+branch, use the next reviewed, owner-authorized delivery change. Manual
 dispatch requires the workflow on the default branch. Do not push an empty
 commit or merge to `main` to start a build.
 
