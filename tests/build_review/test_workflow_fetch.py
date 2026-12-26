@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 import subprocess
+import sys
 import uuid
 from pathlib import Path
 
@@ -14,15 +15,129 @@ FLOW = Path(__file__).resolve().parents[2] / ".github/workflows/rei-ci.yml"
 REMOTE = "https://github.com/vjsequi/renewable-energy-intelligence.git"
 WORKFLOW = "vjsequi/renewable-energy-intelligence/.github/workflows/rei-ci.yml"
 REF = "refs/heads/codex/001-portfolio-lld"
+BUILDER = FLOW.parents[2] / "ci/candidate.py"
+SAMPLE = {
+    "source": "a" * 40,
+    "digest": "1" * 64,
+    "inventory": "2" * 64,
+    "testInputs": "3" * 64,
+    "materials": dict.fromkeys(
+        ("pyproject.toml", "uv.lock", "terraform/.terraform.lock.hcl"), "4" * 64
+    ),
+    "recipe": dict.fromkeys(
+        ("ci/candidate.py", "ci/replay.py", ".github/workflows/rei-ci.yml"), "5" * 64
+    ),
+    "tools": dict.fromkeys(("git", "python", "node"), "6" * 64),
+    "target": "isolated-test",
+    "checks": {"dashboard": 26, "releaseSmoke": 4},
+    "profile": "portable",
+    "authenticatedBuilder": False,
+    "approved": False,
+    "promotion": "HOLD",
+}
 PROBE = """
 import json, os, sys
 from pathlib import Path
+if sys.argv[1] == "--report-digests":
+    os.execv(sys.executable, [sys.executable, "-I", "-S", "-B", BUILDER, *sys.argv[1:]])
 Path(os.environ["HOME"], "probe.json").write_text(json.dumps([sys.argv[1:], sorted(os.environ), any(
     value.startswith('fixture-') for value in os.environ.values()
 )]))
-print("fixture-private-report")
+print(json.dumps(SAMPLE | {"source": sys.argv[1]}, sort_keys=True))
 print("fixture-private-diagnostic", file=sys.stderr)
 """
+
+
+def encode(record):
+    return (json.dumps(record, sort_keys=True) + "\n").encode()
+
+
+def expected_output(revision):
+    record = SAMPLE | {"source": revision}
+    full = hashlib.sha256(encode(record)).hexdigest()
+    tools = record.pop("tools")
+
+    def compact_hash(data):
+        return hashlib.sha256(
+            json.dumps(data, sort_keys=True, separators=(",", ":")).encode()
+        ).hexdigest()
+
+    return (
+        f"Candidate report SHA-256 {full} (HOLD)\n"
+        f"Candidate excluding tools SHA-256 {compact_hash(record)}\n"
+        f"Tools SHA-256 {compact_hash(tools)}\n"
+    )
+
+
+def measure(raw):
+    return subprocess.run(
+        [sys.executable, "-I", "-S", "-B", BUILDER, "--report-digests", SAMPLE["source"]],
+        check=False,
+        input=raw,
+        capture_output=True,
+        timeout=5,
+    )
+
+
+@pytest.mark.parametrize(
+    "field,key",
+    [
+        ("digest", None),
+        ("testInputs", None),
+        ("inventory", None),
+        ("materials", "uv.lock"),
+        ("recipe", "ci/candidate.py"),
+        ("tools", "git"),
+    ],
+)
+def test_only_tool_measurements_are_separated(field, key):
+    value = "f" * 64
+    change = {field: SAMPLE[field] | {key: value} if key else value}
+    original, changed = (measure(encode(data)) for data in (SAMPLE, SAMPLE | change))
+    assert original.returncode == changed.returncode == 0
+    assert not original.stderr and not changed.stderr
+    full, candidate, tools = original.stdout.split()
+    full2, candidate2, tools2 = changed.stdout.split()
+    assert full != full2
+    assert (candidate == candidate2) is (field == "tools")
+    assert (tools != tools2) is (field == "tools")
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        pytest.param(b"", id="empty"),
+        pytest.param(b"\xff", id="invalid-utf8"),
+        pytest.param(b"private", id="diagnostic"),
+        pytest.param(encode(SAMPLE)[:-1], id="missing-newline"),
+        pytest.param(encode(SAMPLE) * 2, id="two-reports"),
+        pytest.param(b'{"approved": true, ' + encode(SAMPLE)[1:], id="duplicate-key"),
+        pytest.param(encode(SAMPLE) + b" " * 65536, id="oversized"),
+        *[
+            pytest.param(encode(SAMPLE | change), id=name)
+            for name, change in {
+                "other-commit": {"source": "b" * 40},
+                "false-as-int": {"approved": 0},
+                "authenticated": {"authenticatedBuilder": True},
+                "release": {"promotion": "RELEASE"},
+                "pinned": {"profile": "pinned"},
+                "production": {"target": "production"},
+                "missing-tools": {"tools": {}},
+                "invalid-tool": {"tools": SAMPLE["tools"] | {"node": "private"}},
+                "recipe-type": {"recipe": []},
+                "missing-materials": {"materials": {"uv.lock": "1" * 64}},
+                "null-digest": {"inventory": None},
+                "noninteger": {"checks": {"dashboard": 26.0, "releaseSmoke": 4}},
+                "missing-test": {"checks": {"dashboard": 25, "releaseSmoke": 4}},
+                "unknown-field": {"extra": "private"},
+            }.items()
+        ],
+    ],
+)
+def test_invalid_report_is_rejected_privately(raw):
+    result = measure(raw)
+    assert result.returncode == 1 and not result.stdout
+    assert result.stderr == b"HOLD. Candidate check failed.\n"
 
 
 def run(args, directory, env, *, check=False, script=None):
@@ -60,7 +175,7 @@ def lab(tmp_path):
     git("init", "-q")
     probe = source / "ci/candidate.py"
     probe.parent.mkdir()
-    probe.write_text(PROBE)
+    probe.write_text(f"BUILDER = {str(BUILDER)!r}\nSAMPLE = {SAMPLE!r}\n" + PROBE)
     git("add", "ci/candidate.py")
     git("commit", "-qm", "Event")
     event = git("rev-parse", "HEAD")
@@ -117,8 +232,7 @@ def test_fetches_only_event_and_builds_without_marker(lab, branch):
     assert "credential" not in (repo / "config").read_text().lower()
     result = step(1, event, context=context)
     assert result.returncode == 0 and (repo / "HEAD").read_text().strip() == event
-    expected = hashlib.sha256(b"fixture-private-report\n").hexdigest()
-    assert result.stdout == f"Candidate report SHA-256 {expected} (HOLD)\n"
+    assert result.stdout == expected_output(event)
     assert "fixture-private" not in result.stderr
     probe = checkout.parent / "home" / "probe.json"
     args, keys, marked = json.loads(probe.read_text())
@@ -135,9 +249,8 @@ def test_build_keeps_commit_subject_and_attribute_warnings_private(lab):
     revision = git("rev-parse", "HEAD")
     assert step(0, revision, marker).returncode == 0
     result = step(1, revision)
-    expected = hashlib.sha256(b"fixture-private-report\n").hexdigest()
     assert result.returncode == 0
-    assert result.stdout == f"Candidate report SHA-256 {expected} (HOLD)\n"
+    assert result.stdout == expected_output(revision)
     assert not result.stderr
 
 
@@ -258,12 +371,16 @@ def test_successful_fetch_of_another_commit_stops_before_checkout(lab):
     assert not (checkout / "ci").exists()
 
 
-@pytest.mark.parametrize("exit_code,output", [(17, "partial"), (17, ""), (0, "")])
+@pytest.mark.parametrize(
+    "exit_code,output", [(17, "partial"), (17, ""), (0, ""), (0, "private"), (17, "valid")]
+)
 def test_unusable_build_never_prints_a_digest_or_private_output(lab, exit_code, output):
     _, event, marker, step, _ = lab
     assert step(0, event, marker).returncode == 0
     prefix = f"""
     env() {{
+      if [[ "$*" == *--report-digests* ]]; then command env "$@"; return; fi
+      if [[ "{output}" == valid ]]; then command env "$@"; return {exit_code}; fi
       printf '%s' '{output}'
       echo 'fixture-private-diagnostic' >&2
       return {exit_code}
@@ -272,4 +389,23 @@ def test_unusable_build_never_prints_a_digest_or_private_output(lab, exit_code, 
     result = step(1, event, prefix=prefix)
     assert result.returncode != 0
     assert not result.stdout
+    assert "fixture-private" not in result.stderr
+
+
+def test_invalid_filter_output_cannot_reach_the_log(lab):
+    _, event, marker, step, _ = lab
+    assert step(0, event, marker).returncode == 0
+    prefix = """
+    set -x
+    env() {
+      if [[ "$*" == *--report-digests* ]]; then
+        cat >/dev/null
+        echo 'fixture-private-filter'
+      else
+        command env "$@"
+      fi
+    }
+    """
+    result = step(1, event, prefix=prefix)
+    assert result.returncode != 0 and not result.stdout
     assert "fixture-private" not in result.stderr

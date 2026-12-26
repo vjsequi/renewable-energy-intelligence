@@ -408,9 +408,47 @@ The workflow recognises pushes to `main` and `codex/001-portfolio-lld`. Manual d
 - For the Stage 5 delivery branch, follow [solo maintainer development builds](#solo-maintainer-development-builds). This procedure covers isolated developer checks only.
 - For other targets, keep the separate platform review before activation. Verify both protected branches, bypass restrictions, independent review of source, workflow and locks, control of the opt-in variable, and owner authorization within the cost limit. Deny pilot credentials, deployment rights and write access.
 - Before starting Git, the fetch step requires the runner's `GITHUB_WORKFLOW_SHA` to match the event commit. It also checks `GITHUB_WORKFLOW_REF` against this repository, the exact workflow path and `GITHUB_REF`. Both push and manual dispatch must use the same workflow revision as the source. Missing or inconsistent values stop the job. The [offline tests](../tests/build_review/test_workflow_fetch.py) use file-only Git and synthetic values. These comparisons cannot authenticate the runner or establish that the workflow was independently reviewed.
-- The public build step logs only the SHA-256 of the candidate's stdout, including the final newline. It discards builder diagnostics. A failed builder or an empty stream stops the job before the digest is printed. Reproduce failures privately. The digest cannot authenticate the runner or replace an independently collected report.
+- The public build step logs [three SHA-256 values](#compare-portable-reports) and retains HOLD. Both processes must succeed and the filter must return exactly three lowercase hex digests. Builder output, report contents and diagnostics stay out of the public log. Reproduce failures privately.
 - Only the fetch step receives the built-in read token. It retrieves the event SHA from the fixed repository without running project code or saving the token. The next step checks out the commit and uses a minimal environment. No external actions, package installs, shared caches or publication steps are used. The hosted runner label and its preinstalled tools can change. Environment filtering cannot establish network isolation. Treat all output as preliminary developer evidence.
 - If protected branches are unavailable, leave the job disabled. An independent reviewer can retain the reviewed source ID, tree, workflow and lock hashes in a separately controlled record, then repeat the pinned build in isolation and compare all material and output digests. The reviewer must confirm whether this meets CTRL-10. Preserve unresolved findings and complete the [independent verification record](../ops/release.md#independent-verification-record-for-t045). Do not promote a candidate based on this check.
+
+### Compare portable reports
+
+In the same isolated checkout, compare the hosted build with a portable
+build of **the same event commit**. The PR preview and the eventual merge
+can have identical files but different commit IDs. Use the merge ID for a
+push build. Keep shell tracing off and discard output on any failure.
+
+~~~bash
+set +x
+set -euo pipefail
+umask 077
+digests=$(
+  python3 -I -S -B ci/candidate.py "${REVIEWED_SHA:?full reviewed commit required}" |
+    python3 -I -S -B ci/candidate.py --report-digests "$REVIEWED_SHA"
+)
+printf '%s\n' "$digests"
+~~~
+
+The three values follow the same order as the workflow log.
+
+| Log label | Bytes measured |
+| --- | --- |
+| Candidate report | Exact portable report, including its final newline, as in previous builds |
+| Candidate excluding tools | Every field except the top-level `tools` object, including source, archive, recipe, test inputs, materials, inventory, results and hold flags |
+| Tools | Only the Git, Python and Node executable hashes in `tools` |
+
+The last two use sorted compact JSON without a final newline. The filter
+accepts one exact portable HOLD record under 65,536 bytes for the event
+commit. Keep the report schema and expected test counts in sync with the
+builder. A pinned record has different fields and fails this comparison.
+
+When only the full and tools hashes differ, the recorded difference is
+confined to tool measurements. Compare the executable origins privately.
+A difference outside tools requires checking the source, inputs and results
+even if tools also differ. A single historical hash cannot distinguish
+these cases. Matching values cannot authenticate the runner, prove tool
+origins or authorize a release.
 
 ### Compare one Actions attempt offline
 

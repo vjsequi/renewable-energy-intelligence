@@ -12,6 +12,37 @@ On 22 December 2026 the owner selected Project 3 for day-to-day planning. At eac
 
 **First reconciliation pending.** Start with [T045 and its blockers](DELIVERY.md#release-evidence-and-blockers), then [T039 and its separate reviews](ops/validation.md#separate-review-records). Match existing project items and views before adding work. The initial project read was denied, so the results below have not yet been checked against the board.
 
+### T045 · Compare portable reports · 24 December 2026
+
+The [build change](https://github.com/vjsequi/renewable-energy-intelligence/commit/c50d12e277ba95146c4111de989936a67e6f5e40) keeps the original SHA-256 and separates
+tool measurements so the build lead can narrow a discrepancy without
+publishing report contents. All 471 build and security tests passed on
+tree `3dc3c81ada5979deb85d16953fc5b3d3554ab543`. Both local profiles
+passed 26 dashboard and four release checks each. In file-only trials of
+that commit, switching Git from 2.56.1 to 2.47.3 changed only `tools.git`.
+Both runs gave `92dacc426c0e8816660a7d3a1a0151d6b51894ad715d8bfe03d6c4e3d21f5b31` for the
+[report excluding tools](ci/README.md#compare-portable-reports). A repeat
+with 2.47.3 reproduced all three hashes.
+
+After technical review and owner authorization, compare the next protected
+push with a local build of its exact merge commit. Keep T045 on HOLD and
+refresh T039 for the selected candidate. Queue the result for Project 3.
+
+### Protected source build · 24 December 2026
+
+The owner authorized automated review of [PR 8](https://github.com/vjsequi/renewable-energy-intelligence/pull/8), delivery merge
+and read-only build at 11:20 UTC. The [automated review](https://github.com/vjsequi/renewable-energy-intelligence/pull/8#pullrequestreview-6495436037)
+covered `0584fcbc21244236aab36d89222a1c39021c1cbb`. The [merge](https://github.com/vjsequi/renewable-energy-intelligence/commit/b2f6a38b53c3e95ce3a06694ef6b87c8a34cbf65)
+matched the reviewed preview tree. All four steps of [attempt 1](https://github.com/vjsequi/renewable-energy-intelligence/actions/runs/51574551252/job/159401208897)
+succeeded. The offline checker matched the attempt metadata and retained HOLD.
+
+Hosted report SHA-256 `2e00be4f04901b50d1c043ca28f8dd617777bb63e87e3e91fa8d5f124a273a4d` differs from the local portable report
+`624ed49f6eaf4e430899847431bf3c74a49078c6724366a0ae4377e4175dbcf0`. Both local profiles agreed on the source
+archive and passed 26 dashboard and four release checks each. The hosted
+log cannot establish which report fields differ. The build lead retains
+T045 pending independent verification. Refresh T039 for the selected
+candidate and reconcile Project 3 when accessible.
+
 ### Solo maintainer development checks · 24 December 2026
 
 The owner requested agent-run verification and one scoped decision in chat

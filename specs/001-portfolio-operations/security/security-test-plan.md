@@ -12,6 +12,21 @@ For each control suffix A covers permitted operation, B denial and C failure. Ad
 
 [Solar refresh at 2af36e5](stage-5.md#solar-refresh-and-replay) adds local checks relevant to ST-03, ST-06A/B and ST-06D. Compare direct and cached results at each revision, including grants, weather expiry and late evidence. The 500-request exercise used 12 threads in one process. Distributed publication, independent load and assurance tests remain open.
 
+### ST-10B · Portable report comparison
+
+The [implementation](https://github.com/vjsequi/renewable-energy-intelligence/commit/c50d12e277ba95146c4111de989936a67e6f5e40) passed the
+[offline workflow tests](../../../tests/build_review/test_workflow_fetch.py).
+The development run covered both protected ref names, a change to Git,
+changes outside tools and 21 invalid report cases. A producer that wrote
+a complete record and then failed emitted no public digest. Shell tracing
+initially exposed invalid filter output in a test. Disabling tracing before
+checkout kept the marker private on retest.
+
+The platform reviewer should repeat the [comparison](../../../ci/README.md#compare-portable-reports)
+on the same push commit and check the actual log for unexpected output.
+The offline tests use synthetic credentials and file-only Git. Independent
+assurance remains open.
+
 ### ST-10B · Pull request build
 
 At [c0223f4](https://github.com/vjsequi/renewable-energy-intelligence/commit/c0223f494c2171cb4af0a201eccfc9678f56571c) the [13 local checks](../../../tests/build_review/test_pr_check.py) passed after fixing a synthetic Git attribute warning that printed input text. The initial test also failed when the workflow was absent. Repeat with a moving tip, bad syntax, missing language inputs, a link, wrong event metadata and a missing commit. Require no application execution or diagnostic input in job output.

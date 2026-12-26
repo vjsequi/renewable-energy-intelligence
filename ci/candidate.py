@@ -17,6 +17,8 @@ from ci import replay
 from ci.replay import digest, require, run
 
 ROOT = replay.ROOT
+RECIPE_FILES = ("ci/candidate.py", "ci/replay.py", ".github/workflows/rei-ci.yml")
+REPORT_LIMIT = 65536
 PATHS = (
     "analytics",
     "clients",
@@ -57,7 +59,7 @@ def unpack(raw, revision, dest):
 
 def recipe(read_blob):
     measured = {}
-    for path in ("ci/candidate.py", "ci/replay.py", ".github/workflows/rei-ci.yml"):
+    for path in RECIPE_FILES:
         source = ROOT / path
         raw = read_blob(path)
         require(not source.is_symlink() and source.read_bytes() == raw, "recipe differs")
@@ -157,11 +159,66 @@ def smoke(dest, binary, record):
     return 4
 
 
+def report_line(record):
+    return (json.dumps(record, sort_keys=True, allow_nan=False) + "\n").encode()
+
+
+def compact_digest(value):
+    return digest(
+        json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+    )
+
+
+def report_digests(raw, revision):
+    """Split one portable HOLD report for diagnosis. No authentication or release decision."""
+    require(len(raw) < REPORT_LIMIT, "report too large")
+    require(re.fullmatch("[a-f0-9]{40}", revision), "expected full commit")
+    record = json.loads(raw.decode("utf-8"))
+    require(isinstance(record, dict), "expected report")
+    # Compare exact bytes to reject duplicate keys, type substitutions and extra output.
+    fixed = {
+        "source": revision,
+        "profile": "portable",
+        "target": "isolated-test",
+        "promotion": "HOLD",
+        "approved": False,
+        "authenticatedBuilder": False,
+        "checks": {"dashboard": 26, "releaseSmoke": 4},
+    }
+    inputs = ("digest", "inventory", "testInputs")
+    groups = {"materials": PINS.keys(), "recipe": RECIPE_FILES, "tools": ("git", "python", "node")}
+    measured = {key: record[key] for key in (*inputs, *groups)}
+    require(report_line(fixed | measured) == raw, "unexpected report")
+    hashes = [record[key] for key in inputs]
+    for key, names in groups.items():
+        group = record[key]
+        require(isinstance(group, dict) and group.keys() == set(names), "unexpected fields")
+        hashes.extend(group.values())
+    require(all(re.fullmatch("[a-f0-9]{64}", value) for value in hashes), "invalid digest")
+    tools = record.pop("tools")
+    return digest(raw), compact_digest(record), compact_digest(tools)
+
+
+def main():
+    if len(sys.argv) == 3 and sys.argv[1] == "--report-digests":
+        print(*report_digests(sys.stdin.buffer.read(REPORT_LIMIT), sys.argv[2]))
+        return
+    require(len(sys.argv) == 2 or (len(sys.argv) == 3 and sys.argv[2] == "--pinned"), "usage")
+    with tempfile.TemporaryDirectory() as work:
+        result = build(sys.argv[1], Path(work), len(sys.argv) == 3)
+    sys.stdout.buffer.write(report_line(result))
+
+
 if __name__ == "__main__":
     try:
-        require(len(sys.argv) == 2 or (len(sys.argv) == 3 and sys.argv[2] == "--pinned"), "usage")
-        with tempfile.TemporaryDirectory() as work:
-            result = build(sys.argv[1], Path(work), len(sys.argv) == 3)
-        print(json.dumps(result, sort_keys=True))
-    except (ValueError, KeyError, OSError, tarfile.TarError, subprocess.SubprocessError):
+        main()
+    except (
+        ValueError,
+        TypeError,
+        RecursionError,
+        KeyError,
+        OSError,
+        tarfile.TarError,
+        subprocess.SubprocessError,
+    ):
         sys.exit("HOLD. Candidate check failed.")
