@@ -306,6 +306,8 @@ def build(tmp_path, records):
 
     job = records[1]["jobs"][0]
     job.update(started_at="2026-12-26T19:46:00Z", completed_at="2026-12-26T19:46:07Z")
+    for step in job["steps"]:
+        step.update(started_at="2026-12-26T19:46:03Z", completed_at="2026-12-26T19:46:03Z")
     save(tmp_path, records)
     steps = yaml.load((ROOT / WORKFLOW).read_text(), Loader=yaml.BaseLoader)["jobs"]["source"][
         "steps"
@@ -392,6 +394,10 @@ def test_protected_build_compares_report_and_archive_but_keeps_hold(tmp_path, bu
         ("GITHUB_TOKEN Permissions", "Extra permissions"),
         ("ubuntu-24.04", "ubuntu-22.04"),
         ("20261129.29.1", "private-text"),
+        ("20261129.29.1", "20261129.29.1\n2026-12-26T19:46:03.1234567Z Image: ubuntu-22.04"),
+        ("20261129.29.1", "20261129.29.1\n2026-12-26T19:46:03.1234567Z Version: 20261130.30.1"),
+        ("03.1234567Z Tools SHA-256", "03.1234566Z Tools SHA-256"),
+        ("03.1234567Z Cleaning up", "04.1234567Z Cleaning up"),
         (COMMIT, "b" * 40),
         (REPO, "other/repo"),
         ("name: source", "name: other"),
@@ -426,6 +432,15 @@ def test_single_changed_fingerprint_is_inconsistent(tmp_path, build, index):
     log, pin = build
     digest = log.splitlines()[index].split("SHA-256 ")[1].split()[0]
     denied(verify_build(tmp_path, (log.replace(digest, "f" * 64), pin)))
+
+
+@pytest.mark.parametrize("step", [0, 1, 2, 3])
+def test_log_must_fit_the_step_it_describes(tmp_path, build, records, step):
+    records[1]["jobs"][0]["steps"][step].update(
+        started_at="2026-12-26T19:46:04Z", completed_at="2026-12-26T19:46:05Z"
+    )
+    save(tmp_path, records)
+    denied(verify_build(tmp_path, build))
 
 
 @pytest.mark.parametrize("flag", ["job-log", "log-sha256", "archive", "archive-sha256", "report"])

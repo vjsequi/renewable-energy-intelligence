@@ -78,18 +78,37 @@ def command_group(block):
     ]
 
 
+def check_times(stamps, job, fetch, build):
+    """Compare every group to its own REST interval at whole-second precision."""
+    fmt = "%Y-%m-%dT%H:%M:%SZ"
+    previous = datetime.strptime(job["started_at"], fmt)
+    end = datetime.strptime(job["completed_at"], fmt)
+    boundaries = (0, fetch, build, len(stamps) - 1, len(stamps))
+    for i, step in enumerate(job["steps"]):
+        start = datetime.strptime(step["started_at"], fmt)
+        finish = datetime.strptime(step["completed_at"], fmt)
+        first = datetime.strptime(stamps[boundaries[i]][:19] + "Z", fmt)
+        last = datetime.strptime(stamps[boundaries[i + 1] - 1][:19] + "Z", fmt)
+        if not previous <= start <= first <= last <= finish <= end:
+            raise ValueError
+        previous = finish
+
+
 def log_measurements(data, job, commit, workflow):
     """Accept the protected job's output, never the printed shell script or an earlier step."""
-    start = datetime.strptime(job["started_at"], "%Y-%m-%dT%H:%M:%SZ")
-    end = datetime.strptime(job["completed_at"], "%Y-%m-%dT%H:%M:%SZ")
+    stamps = []
     lines = []
     for row in data.decode("utf-8-sig").splitlines():
         stamp, _, message = row.partition(" ")
-        if not re.fullmatch(r"[0-9T:-]{19}\.[0-9]{7}Z", stamp):
+        if not re.fullmatch(
+            r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{7}Z", stamp
+        ):
             raise ValueError
-        # GitHub's REST job times have whole-second precision.
-        if not start <= datetime.strptime(stamp[:19], "%Y-%m-%dT%H:%M:%S") <= end:
+        # Preserve the seventh fractional digit when checking order within a second.
+        if stamps and stamp < stamps[-1]:
             raise ValueError
+        datetime.strptime(stamp[:19], "%Y-%m-%dT%H:%M:%S")
+        stamps.append(stamp)
         lines.append(message)
 
     def unique_line(value):
@@ -103,7 +122,11 @@ def log_measurements(data, job, commit, workflow):
     source = unique_line(f"From https://github.com/{REPOSITORY['full_name']}")
     if not image < permissions < fetch < source < build:
         raise ValueError
-    if lines[image + 1] != "Image: ubuntu-24.04":
+    check_times(stamps, job, fetch, build)
+    image_end = lines.index("##[endgroup]", image)
+    if image_end >= permissions or lines[image + 1] != "Image: ubuntu-24.04":
+        raise ValueError
+    if any(line.startswith(("Image:", "Version:")) for line in lines[image + 3 : permissions]):
         raise ValueError
     version = re.fullmatch(r"Version: ([0-9]{8}\.[0-9]+\.[0-9]+)", lines[image + 2])
     if not version or lines[permissions + 1 : permissions + 4] != [
