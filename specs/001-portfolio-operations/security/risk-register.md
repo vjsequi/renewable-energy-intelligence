@@ -20,6 +20,16 @@ Treat the three critical integrity risks first. Protect the shared read path and
 | RISK-09 | TH-09 | Low / High. Restricted evidence writers narrow exposure, but loss or excessive retention can undermine accountability. | CTRL-09 · Separate duties, minimize records and enforce deletion on restore. | Evidence custodian | ST-09A through ST-09D |
 | RISK-10 | TH-10 | Medium / High. A shared transitive dependency can alter all clients at once. | CTRL-10 · Pin inputs and verify provenance, checks and approval before promotion. | Release maintainer | ST-10A through ST-10D |
 
+### RISK-10 · Protected job log
+
+**27 December 2026 · Open.** At [554a9d0](https://github.com/vjsequi/renewable-energy-intelligence/commit/554a9d02ad4d1740d2d4c3f9775c8e9bce84f917) an unrelated log, changed recipe or
+substituted archive can invalidate a [comparison](security-test-plan.md#st-10b--protected-build-evidence)
+even when the job reports success. The release maintainer must retain the
+job and archive hashes outside the builder's control. The log lacks a
+unique job ID and its tool hash hides individual versions. A compromised
+worker could fabricate consistent records. Require independent authentication
+of the builder, tools, reports and artifact before promotion.
+
 ### RISK-10 · Portable build evidence
 
 At [the report comparison revision](https://github.com/vjsequi/renewable-energy-intelligence/commit/c50d12e277ba95146c4111de989936a67e6f5e40), a tool change alone

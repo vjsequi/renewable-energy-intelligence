@@ -9,6 +9,35 @@
 
 Every release instance appears in the larger selection. All 265 identifiers matched the [492-test regression](../../../ops/validation.md#journal-and-advisory-retest) with no skips, errors or failures. This includes 245 distinct instances across the 37 security cases and 20 evidence-handling checks. Shared functions appear in multiple cases. Run each function once.
 
+## Protected build regression
+
+**27 December 2026 · T039 developer retest.** The original 265 test IDs
+matched on [the PR 9 merge](https://github.com/vjsequi/renewable-energy-intelligence/commit/d0ec5c49a293c3bcd0ff15b0ffd96f666cdd792b).
+All 473 files matched the complete checkout before and after the isolated
+run. The full Git export had SHA-256
+`371f77c2c969f13d88686d7cb8dd08f0a8272d25fdd235e640e146e7589e8c08`.
+The smaller source tar used by the build has a [separate digest](security-test-plan.md#st-10b--protected-build-evidence).
+
+For [554a9d0](https://github.com/vjsequi/renewable-energy-intelligence/commit/554a9d02ad4d1740d2d4c3f9775c8e9bce84f917), tree `dc226e41e3d2c7410b86c9302be0dd37c5f5685d`,
+the combined run passed all 519 build and security review tests plus the
+same handoff selection. There were 115 shared IDs and 669 distinct passes.
+No cases failed, skipped or errored. The sorted ID digest was
+`acaa013972905e8869c3e66d8a35324a68d040a2d434aa817c21225c1c84b460`
+using the encoding below. To reproduce, keep the full handoff selection
+and run the two review directories once, omitting selectors from those
+directories in the argument file.
+
+~~~bash
+awk -F '\t' '$1 ~ /^(ST-|T039$)/ && $2 !~ /^tests\/(build_review|security_review)\// {print $2}' "$map" |
+  LC_ALL=C sort -u > "$scratch/other.txt"
+python3 -I -B -m pytest -p no:cacheprovider -o tmp_path_retention_policy=failed \
+  -q -rs --junitxml="$scratch/combined.xml" tests/build_review tests/security_review @"$scratch/other.txt"
+~~~
+
+The historical case map, original findings and candidate selection stay
+unchanged. This is a regression comparison for development. Independent
+assurance, QA and owner decisions remain open.
+
 ## What changed since integration
 
 The [previous handoff](https://github.com/vjsequi/renewable-energy-intelligence/blob/b478206f951de7fb5343d09a43e9f941849a9cb4/specs/001-portfolio-operations/security/stage-5-handoff.md) and [map](https://github.com/vjsequi/renewable-energy-intelligence/blob/b478206f951de7fb5343d09a43e9f941849a9cb4/specs/001-portfolio-operations/security/stage-5-handoff.tsv) retain 241 results at `fffec0e`. This revision adds 14 journal and 10 advisory or review-clock checks. The case list stays fixed. Compare within a revision.

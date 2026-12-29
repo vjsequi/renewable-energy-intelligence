@@ -12,6 +12,33 @@ For each control suffix A covers permitted operation, B denial and C failure. Ad
 
 [Solar refresh at 2af36e5](stage-5.md#solar-refresh-and-replay) adds local checks relevant to ST-03, ST-06A/B and ST-06D. Compare direct and cached results at each revision, including grants, weather expiry and late evidence. The 500-request exercise used 12 threads in one process. Distributed publication, independent load and assurance tests remain open.
 
+### ST-10B · Protected build evidence
+
+**27 December 2026 · ST-10B/C · Developer evidence.** The [comparison](../../../ci/README.md#compare-the-logged-build-with-a-source-archive) at [554a9d0](https://github.com/vjsequi/renewable-energy-intelligence/commit/554a9d02ad4d1740d2d4c3f9775c8e9bce84f917)
+passed 142 [Actions tests](../../../tests/build_review/test_actions_evidence.py),
+including 48 new cases. The original CLI accepted only metadata. The
+first implementation passed synthetic tests but rejected the actual log
+because it confused the runner provisioner with the runner image. Exact
+section names fixed this. Retest both sections, altered commands, extra
+permissions, late output, missing evidence and a matching report and log
+that disagree with the reviewed inputs.
+
+The [PR 9 job](https://github.com/vjsequi/renewable-energy-intelligence/actions/runs/51999221449/job/160775238729)
+reported Ubuntu 24.04 image version `20261129.29.1` with read access to
+contents and metadata. The original and refreshed attempt records agreed.
+The repeated local export and retained log gave the following
+developer measurements for `d0ec5c49a293c3bcd0ff15b0ffd96f666cdd792b`.
+
+| Input | SHA-256 |
+| --- | --- |
+| Source tar | `b99603d0eb83a761e9d61799ac288f21be3c1508cbc372f78352489b63d732e8` |
+| Job log as retained, UTF-8 with BOM and LF | `213db45fb50ec34f82422e753821dd988549e6ac9132622a0db091cac8a4f198` |
+| Portable report excluding tools, both builds | `c5838134ae85508baaefc17c1d808a53764c744de6b932bea9b23d6057c572f3` |
+
+Both the tool and full report digests differed. The platform reviewer
+must authenticate the job and establish the tool origins separately.
+These measurements preserve HOLD and supply no release decision.
+
 ### ST-10B · Portable report comparison
 
 The [implementation](https://github.com/vjsequi/renewable-energy-intelligence/commit/c50d12e277ba95146c4111de989936a67e6f5e40) passed the

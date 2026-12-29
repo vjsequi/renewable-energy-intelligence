@@ -471,6 +471,64 @@ The [comparison tests](../tests/build_review/test_actions_evidence.py) cover `pu
 
 A match returns `metadataMatched=true` and both file digests with `promotion=HOLD`. The command reads local records only. A reviewer must separately authenticate their origin, check freshness, verify the protected workflow bytes and builder, and match the actual test reports and artifact digest. Matching step names cannot identify which version of a script ran.
 
+### Compare the logged build with a source archive
+
+A successful metadata comparison establishes which steps GitHub reported.
+To compare the build itself, supply **all five additional arguments** below.
+Keep the original job log private. Record its SHA-256 against the job ID
+when collecting it through an authenticated channel. The log lacks a
+unique job ID, so a separate record must bind those bytes to the attempt.
+Keep the original UTF-8 bytes, including any byte order mark, timestamps,
+colour codes and final newline.
+
+Use a separately reviewed copy of this checker with the reviewed
+`ci/candidate.py`, `ci/replay.py` and `.github/workflows/rei-ci.yml`.
+Keep the checkout, records and expected hashes outside the builder's
+control. Obtain the expected source tar digest from the protected review
+record. A hash copied from an unverified input cannot establish its origin.
+
+In a clean, offline checkout of the exact push commit, follow the
+[candidate procedure](#build-and-test-a-candidate) to create the local
+portable report and selected source tar in a new private directory.
+The tar excludes the separate test inputs and build recipe.
+
+~~~bash
+set -euo pipefail
+umask 077
+test "$(git rev-parse HEAD)" = "$commit"
+git -c tar.umask=0002 archive --format=tar "$commit" -- \
+  analytics clients collectors config ops services simulator terraform pyproject.toml uv.lock \
+  > "$scratch/source.tar"
+python3 -I -S -B ci/candidate.py "$commit" > "$scratch/portable.json"
+~~~
+
+Transfer those two files to the verifier without executing their contents.
+From the verifier checkout, use the same attempt identifiers as above.
+
+~~~bash
+python3 -I -S -B ci/check_actions.py "$records/run.json" "$records/jobs.json" \
+  --commit "$commit" --branch "$branch" --event "$event" \
+  --run "$run_id" --attempt "$attempt" --job "$job_id" \
+  --job-log "$records/job.log" --log-sha256 "$log_sha" \
+  --report "$scratch/portable.json" \
+  --archive "$scratch/source.tar" --archive-sha256 "$archive_sha"
+~~~
+
+The checker reads at most 1 MiB of log content and accepts the current
+Ubuntu runner transcript format. It compares job times to whole seconds,
+the runner label, logged token permissions, both echoed shell blocks,
+the fetch commit, the three output lines, local recipe and material
+hashes, the inventory pin and the source tar bytes. Changed formatting,
+unexpected build output or a difference outside tools stops comparison.
+Preserve the original evidence for review if this happens.
+
+A successful full comparison includes `excludingToolsMatched=true`.
+If `toolsMatched` and `fullReportMatched` are both false, investigate
+tool origins. The log contains aggregate hashes only. It cannot identify
+the particular executable that changed or reconstruct the hosted report.
+The recorded image version is a label. This comparison cannot authenticate
+the builder, prove isolation or authorize a release. Every result retains HOLD.
+
 ### Protect the two build branches
 
 The [repository ruleset](source-review.json) covers only `main` and
